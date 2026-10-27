@@ -8,7 +8,9 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.time.Duration.Companion.milliseconds
 
 class PendingOperationsMonitor(private val appContext: Context) {
     enum class Operation(val uniqueId: String, val isPeriodic: Boolean) {
@@ -16,6 +18,17 @@ class PendingOperationsMonitor(private val appContext: Context) {
         CORE_UPDATE(LibraryIndexScheduler.CORE_UPDATE_WORK_ID, false),
         SAVES_SYNC_PERIODIC(SaveSyncWork.UNIQUE_PERIODIC_WORK_ID, true),
         SAVES_SYNC_ONE_SHOT(SaveSyncWork.UNIQUE_WORK_ID, false),
+    }
+
+    data class ActiveOperation(val operation: Operation, val message: String?)
+
+    fun activeOperations(): Flow<List<ActiveOperation>> {
+        return activeOperations(*Operation.entries.toTypedArray())
+    }
+
+    private fun activeOperations(vararg operations: Operation): Flow<List<ActiveOperation>> {
+        val operationFlows = operations.map { activeOperation(it) }
+        return combine(operationFlows) { active -> active.filterNotNull() }
     }
 
     fun anyOperationInProgress(): Flow<Boolean> {
@@ -36,29 +49,24 @@ class PendingOperationsMonitor(private val appContext: Context) {
 
     @OptIn(FlowPreview::class)
     private fun operationsInProgress(vararg operations: Operation): Flow<Boolean> {
-        val operationFlows = operations.map { operationInProgress(it) }
-        val result =
-            combine(operationFlows) { operationInProgress ->
-                operationInProgress.any { it }
-            }
-        return result.debounce(100)
+        return activeOperations(*operations)
+            .map { it.isNotEmpty() }
+            .distinctUntilChanged()
+            .debounce(100.milliseconds)
     }
 
-    private fun operationInProgress(operation: Operation): Flow<Boolean> {
+    private fun activeOperation(operation: Operation): Flow<ActiveOperation?> {
         return WorkManager.getInstance(appContext)
             .getWorkInfosForUniqueWorkFlow(operation.uniqueId)
-            .map { if (operation.isPeriodic) isPeriodicJobRunning(it) else isJobRunning(it) }
+            .map { workInfos ->
+                val running = workInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }
+                val enqueued = workInfos.firstOrNull { it.state == WorkInfo.State.ENQUEUED }
+                val active = running ?: enqueued.takeUnless { operation.isPeriodic }
+                active?.let { ActiveOperation(operation, it.progress.getString(PROGRESS_MESSAGE)) }
+            }
     }
 
-    private fun isJobRunning(workInfos: List<WorkInfo>): Boolean {
-        return workInfos
-            .map { it.state }
-            .any { it in listOf(WorkInfo.State.RUNNING, WorkInfo.State.ENQUEUED) }
-    }
-
-    private fun isPeriodicJobRunning(workInfos: List<WorkInfo>): Boolean {
-        return workInfos
-            .map { it.state }
-            .any { it in listOf(WorkInfo.State.RUNNING) }
+    companion object {
+        const val PROGRESS_MESSAGE = "message"
     }
 }

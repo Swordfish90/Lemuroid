@@ -20,6 +20,7 @@
 package com.swordfish.lemuroid.ext.feature.core
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
@@ -30,9 +31,9 @@ import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import timber.log.Timber
@@ -51,15 +52,21 @@ class CoreUpdaterImpl(
 
     private val api = retrofit.create(CoreUpdater.CoreManagerApi::class.java)
 
-    override suspend fun downloadCores(
+    override fun openStoreAction(context: Context): Intent? = null
+
+    override fun downloadCores(
         context: Context,
         coreIDs: List<CoreID>,
-    ) {
+    ): Flow<CoreUpdater.CoreProgress> {
         val sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        coreIDs.asFlow()
-            .onEach { retrieveAssets(it, sharedPreferences) }
-            .onEach { retrieveFile(context, it) }
-            .collect()
+        return coreIDs
+            .withIndex()
+            .asFlow()
+            .map { (index, coreID) ->
+                retrieveAssets(coreID, sharedPreferences)
+                retrieveFile(context, coreID)
+                CoreUpdater.CoreProgress(index + 1, coreIDs.size)
+            }
     }
 
     private suspend fun retrieveFile(

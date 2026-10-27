@@ -13,9 +13,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
+import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
 import com.swordfish.lemuroid.lib.injection.AndroidWorkerInjection
 import com.swordfish.lemuroid.lib.injection.WorkerInjectorMap
 import com.swordfish.lemuroid.lib.injection.WorkerKey
@@ -24,8 +26,10 @@ import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -53,7 +57,18 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
                 .toSet()
 
         try {
-            saveSyncManager.sync(coresToSync)
+            val notificationsManager = NotificationsManager(applicationContext)
+            val progressMessages =
+                saveSyncManager.sync(coresToSync).map { count ->
+                    applicationContext.getString(R.string.background_sync_progress, count)
+                }
+            reportBackgroundProgress(
+                progressMessages,
+                NotificationsManager.SAVE_SYNC_NOTIFICATION_ID,
+                notificationsManager::saveSyncNotification,
+            )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             Timber.e(e, "Error in saves sync")
         }
@@ -79,15 +94,15 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
         return settingsManager.autoSaveSync() && isAutoSync || isManualSync
     }
 
-    private fun displayNotification() {
+    private suspend fun displayNotification() {
         val notificationsManager = NotificationsManager(applicationContext)
 
         val foregroundInfo =
             createSyncForegroundInfo(
                 NotificationsManager.SAVE_SYNC_NOTIFICATION_ID,
-                notificationsManager.saveSyncNotification(),
+                notificationsManager.saveSyncNotification(applicationContext.getString(R.string.save_sync_notification_message)),
             )
-        setForegroundAsync(foregroundInfo)
+        setForeground(foregroundInfo)
     }
 
     companion object {

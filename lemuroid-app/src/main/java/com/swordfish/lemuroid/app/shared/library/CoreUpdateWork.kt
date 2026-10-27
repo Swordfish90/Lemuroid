@@ -1,11 +1,13 @@
 package com.swordfish.lemuroid.app.shared.library
 
 import android.content.Context
+import com.swordfish.lemuroid.R
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
+import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
 import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.core.CoresSelection
 import com.swordfish.lemuroid.lib.injection.AndroidWorkerInjection
@@ -39,14 +41,18 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
         Timber.i("Starting core update/install work")
 
         val notificationsManager = NotificationsManager(applicationContext)
+        val openStoreAction = coreUpdater.openStoreAction(applicationContext)
 
         val foregroundInfo =
             createSyncForegroundInfo(
                 NotificationsManager.CORE_INSTALL_NOTIFICATION_ID,
-                notificationsManager.installingCoresNotification(),
+                notificationsManager.installingCoresNotification(
+                    applicationContext.getString(com.swordfish.lemuroid.ext.R.string.installing_core_notification_message),
+                    openStoreAction,
+                ),
             )
 
-        setForegroundAsync(foregroundInfo)
+        setForeground(foregroundInfo)
 
         try {
             val cores =
@@ -57,7 +63,21 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
                     .map { it.coreID }
                     .toList()
 
-            coreUpdater.downloadCores(applicationContext, cores)
+            val progressMessages =
+                coreUpdater.downloadCores(applicationContext, cores.distinct())
+                    .map { progress ->
+                        applicationContext.getString(
+                            R.string.background_cores_progress,
+                            progress.completed,
+                            progress.total
+                        )
+                    }
+
+            reportBackgroundProgress(
+                progressMessages,
+                NotificationsManager.CORE_INSTALL_NOTIFICATION_ID,
+                { message -> notificationsManager.installingCoresNotification(message, openStoreAction) },
+            )
         } catch (e: Throwable) {
             Timber.e(e, "Core update work failed with exception: ${e.message}")
         }

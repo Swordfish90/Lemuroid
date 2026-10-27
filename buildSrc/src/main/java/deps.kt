@@ -13,7 +13,7 @@ object deps {
         const val kotlin          = "2.2.10"
         const val okHttp          = "4.9.1"
         const val retrofit        = "2.9.0"
-        const val work            = "2.9.0"
+        const val work            = "2.10.5"
         const val navigation      = "2.9.8"
         const val lifecycle       = "2.6.1"
         const val leanback        = "1.1.0-rc01"

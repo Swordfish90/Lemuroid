@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.feature.home
 
 import android.Manifest
+import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -8,10 +9,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.common.paging.buildFlowPaging
 import com.swordfish.lemuroid.lib.core.CoresSelection
+import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
@@ -28,24 +32,29 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
 class HomeViewModel(
-    appContext: Context,
+    private val appContext: Context,
     retrogradeDb: RetrogradeDatabase,
     private val coresSelection: CoresSelection,
+    coreUpdater: CoreUpdater,
+    private val notificationsManager: NotificationsManager,
 ) : ViewModel() {
     companion object {
-        const val DEBOUNCE_TIME = 100L
+        val DEBOUNCE_DURATION = 100.milliseconds
     }
 
     class Factory(
         val appContext: Context,
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
+        val coreUpdater: CoreUpdater,
+        val notificationsManager: NotificationsManager,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return HomeViewModel(appContext, retrogradeDb, coresSelection) as T
+            return HomeViewModel(appContext, retrogradeDb, coresSelection, coreUpdater, notificationsManager) as T
         }
     }
 
@@ -55,11 +64,14 @@ class HomeViewModel(
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
+        val activeOperation: PendingOperationsMonitor.ActiveOperation? = null,
+        val operationNotification: Notification? = null,
     )
 
     val games = buildFlowPaging(20, viewModelScope) { retrogradeDb.gameDao().selectByLastPlayed() }
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
+    private val openStoreAction = coreUpdater.openStoreAction(appContext)
     private val notificationsPermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
 
@@ -102,18 +114,39 @@ class HomeViewModel(
 
     private fun buildViewState(
         noGames: Boolean,
-        indexInProgress: Boolean,
+        operations: Pair<Boolean, PendingOperationsMonitor.ActiveOperation?>,
         notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
     ): UIState {
         return UIState(
-            indexInProgress = indexInProgress,
+            indexInProgress = operations.first,
             showNoNotificationPermissionCard = !notificationsPermissionEnabled,
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
+            activeOperation = operations.second,
+            operationNotification = operations.second?.let(::buildOperationNotification),
         )
+    }
+
+    private fun buildOperationNotification(active: PendingOperationsMonitor.ActiveOperation): Notification {
+        return when (active.operation) {
+            PendingOperationsMonitor.Operation.LIBRARY_INDEX ->
+                notificationsManager.libraryIndexingNotification(
+                    active.message ?: appContext.getString(R.string.library_index_notification_message),
+                )
+            PendingOperationsMonitor.Operation.CORE_UPDATE ->
+                notificationsManager.installingCoresNotification(
+                    active.message ?: appContext.getString(com.swordfish.lemuroid.ext.R.string.installing_core_notification_message),
+                    openStoreAction,
+                )
+            PendingOperationsMonitor.Operation.SAVES_SYNC_PERIODIC,
+            PendingOperationsMonitor.Operation.SAVES_SYNC_ONE_SHOT ->
+                notificationsManager.saveSyncNotification(
+                    active.message ?: appContext.getString(R.string.save_sync_notification_message),
+                )
+        }
     }
 
     init {
@@ -121,7 +154,7 @@ class HomeViewModel(
             val uiStatesFlow =
                 combine(
                     retrogradeDb.gameDao().selectSystemsWithCount().map { it.isEmpty() },
-                    indexingInProgress(appContext),
+                    pendingOperations(appContext),
                     notificationsPermissionEnabledState,
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
@@ -129,14 +162,21 @@ class HomeViewModel(
                 )
 
             uiStatesFlow
-                .debounce(DEBOUNCE_TIME)
+                .debounce(DEBOUNCE_DURATION)
                 .flowOn(Dispatchers.IO)
                 .collect { uiStates.value = it }
         }
     }
 
-    private fun indexingInProgress(appContext: Context) =
-        PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()
+    private fun pendingOperations(appContext: Context): Flow<Pair<Boolean, PendingOperationsMonitor.ActiveOperation?>> {
+        return PendingOperationsMonitor(appContext).activeOperations().map { operations ->
+            val indexing = operations.any {
+                it.operation == PendingOperationsMonitor.Operation.LIBRARY_INDEX ||
+                    it.operation == PendingOperationsMonitor.Operation.CORE_UPDATE
+            }
+            indexing to operations.firstOrNull()
+        }
+    }
 
     private fun dsGamesCount(retrogradeDb: RetrogradeDatabase): Flow<Int> {
         return retrogradeDb.gameDao().selectSystemsWithCount()

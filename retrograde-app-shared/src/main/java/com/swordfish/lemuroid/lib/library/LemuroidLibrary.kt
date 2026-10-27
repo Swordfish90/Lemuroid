@@ -37,10 +37,10 @@ import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
 import timber.log.Timber
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LemuroidLibrary(
     private val retrogradedb: RetrogradeDatabase,
     private val storageProviderRegistry: Lazy<StorageProviderRegistry>,
@@ -55,11 +56,19 @@ class LemuroidLibrary(
     private val biosManager: BiosManager,
     private val customCoverManager: CustomCoverManager,
 ) {
-    suspend fun indexLibrary() {
+    data class IndexProgress(val filesProcessed: Int, val gamesFound: Int)
+
+    fun indexLibrary(): Flow<IndexProgress> = flow {
         val startedAtMs = System.currentTimeMillis()
+        var filesProcessed = 0
+        var gamesFound = 0
 
         try {
-            indexProviders(startedAtMs)
+            indexProviders(startedAtMs).collect { batch ->
+                filesProcessed += batch.filesProcessed
+                gamesFound += batch.gamesFound
+                emit(IndexProgress(filesProcessed, gamesFound))
+            }
         } catch (e: Throwable) {
             Timber.e(e, "Library indexing stopped due to exception")
         } finally {
@@ -71,12 +80,11 @@ class LemuroidLibrary(
     }
 
     @OptIn(FlowPreview::class)
-    private suspend fun indexProviders(startedAtMs: Long) {
+    private fun indexProviders(startedAtMs: Long): Flow<IndexProgress> {
         val gameMetadata = gameMetadataProvider.get()
         val enabledProviders = storageProviderRegistry.get().enabledProviders
-        enabledProviders.asFlow()
+        return enabledProviders.asFlow()
             .flatMapConcat { indexSingleProvider(it, startedAtMs, gameMetadata) }
-            .collect()
     }
 
     @OptIn(FlowPreview::class)
@@ -84,29 +92,27 @@ class LemuroidLibrary(
         provider: StorageProvider,
         startedAtMs: Long,
         gameMetadata: GameMetadataProvider,
-    ): Flow<Unit> {
+    ): Flow<IndexProgress> {
         return provider.listBaseStorageFiles()
             .flatMapConcat { StorageFilesMerger.mergeDataFiles(provider, it).asFlow() }
             .batchWithSizeAndTime(MAX_BUFFER_SIZE, MAX_TIME)
             .flatMapMerge { processBatch(it, provider, startedAtMs, gameMetadata) }
     }
 
-    private suspend fun processBatch(
+    private fun processBatch(
         batch: List<GroupedStorageFiles>,
         provider: StorageProvider,
         startedAtMs: Long,
         gameMetadata: GameMetadataProvider,
-    ) = flow<Unit> {
+    ) = flow {
         val entries = batch.map { fetchEntriesFromDatabase(it) }
-
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
         handleExistingEntries(existingEntries, startedAtMs)
 
-        val newEntries =
-            entries.filterIsInstance<ScanEntry.File>()
-                .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
-
+        val newEntries = entries.filterIsInstance<ScanEntry.File>()
+            .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
         handleNewEntries(newEntries, startedAtMs, provider)
+        emit(IndexProgress(batch.sumOf { it.allFiles().size }, existingEntries.size + newEntries.filterIsInstance<ScanEntry.GameFile>().size))
     }
 
     private fun fetchEntriesFromDatabase(storageFile: GroupedStorageFiles): ScanEntry {

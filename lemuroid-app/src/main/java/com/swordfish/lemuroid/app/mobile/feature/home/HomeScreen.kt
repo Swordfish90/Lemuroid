@@ -1,19 +1,26 @@
 package com.swordfish.lemuroid.app.mobile.feature.home
 
 import android.Manifest
+import android.app.Notification
+import android.app.PendingIntent
+import android.util.Log
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -36,6 +43,7 @@ import com.swordfish.lemuroid.app.utils.android.ComposableLifecycle
 import com.swordfish.lemuroid.common.displayDetailsSettingsScreen
 import com.swordfish.lemuroid.lib.library.CoverArtPolicy
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import timber.log.Timber
 
 @Composable
 fun HomeScreen(
@@ -103,6 +111,15 @@ private fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         spacing = 16.dp,
     ) {
+        if (state.operationNotification != null) {
+            item(
+                key = "background-operation",
+                contentType = "notice",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
+                BackgroundOperationNotification(state.operationNotification)
+            }
+        }
         if (state.showNoNotificationPermissionCard) {
             item(
                 key = "notice-notification-permission",
@@ -217,6 +234,48 @@ private fun HomeNotification(
                 enabled = enabled,
             ) {
                 Text(stringResource(id = actionId))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackgroundOperationNotification(notification: Notification) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                text = notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            FlowRow(
+                modifier = Modifier.align(Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                notification.actions?.forEach { action ->
+                    OutlinedButton(
+                        onClick = {
+                            runCatching { action.actionIntent.send() }
+                        },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondaryContainer),
+                    ) {
+                        Text(action.title.toString())
+                    }
+                }
             }
         }
     }

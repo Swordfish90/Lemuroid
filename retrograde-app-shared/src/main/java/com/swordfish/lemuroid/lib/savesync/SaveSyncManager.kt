@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
+import kotlinx.coroutines.flow.Flow
 
 abstract class SaveSyncManager {
     abstract fun getProvider(): String
@@ -18,7 +19,7 @@ abstract class SaveSyncManager {
 
     abstract fun getConfigInfo(): String
 
-    abstract suspend fun sync(cores: Set<CoreID>)
+    abstract fun sync(cores: Set<CoreID>): Flow<Int>
 
     abstract fun computeSavesSpace(): String
 
