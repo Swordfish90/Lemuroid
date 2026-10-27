@@ -1,6 +1,8 @@
 package com.swordfish.lemuroid.ext.feature.core
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import com.google.android.play.core.ktx.hasTerminalStatus
 import com.google.android.play.core.ktx.requestCancelInstall
@@ -15,6 +17,8 @@ import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
@@ -25,6 +29,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.takeWhile
 import retrofit2.Retrofit
 import kotlin.time.Duration.Companion.seconds
+import androidx.core.net.toUri
 
 class CoreUpdaterImpl(
     private val directoriesManager: DirectoriesManager,
@@ -32,10 +37,19 @@ class CoreUpdaterImpl(
 ) : CoreUpdater {
     private val api = retrofit.create(CoreUpdater.CoreManagerApi::class.java)
 
-    override suspend fun downloadCores(
+    override fun openStoreAction(context: Context): Intent? {
+        val intent =
+            Intent(
+                Intent.ACTION_VIEW,
+                "https://play.google.com/store/apps/details?id=com.swordfish.lemuroid".toUri(),
+            ).setPackage("com.android.vending")
+        return intent.takeIf { it.resolveActivity(context.packageManager) != null }
+    }
+
+    override fun downloadCores(
         context: Context,
         coreIDs: List<CoreID>,
-    ) {
+    ): Flow<CoreUpdater.CoreProgress> = flow {
         val installManager = SplitInstallManagerFactory.create(context)
         val installSession = installCores(installManager, coreIDs, context)
 

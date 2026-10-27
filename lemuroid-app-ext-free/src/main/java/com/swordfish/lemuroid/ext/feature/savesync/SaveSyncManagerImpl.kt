@@ -5,6 +5,8 @@ import android.content.Context
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 class SaveSyncManagerImpl(
     private val appContext: Context,
@@ -22,7 +24,7 @@ class SaveSyncManagerImpl(
 
     override fun getConfigInfo(): String = ""
 
-    override suspend fun sync(cores: Set<CoreID>) {}
+    override fun sync(cores: Set<CoreID>): Flow<Int> = emptyFlow()
 
     override fun computeSavesSpace() = ""
 

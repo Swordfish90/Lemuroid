@@ -45,7 +45,7 @@ class NotificationsManager(private val applicationContext: Context) {
         return builder.build()
     }
 
-    fun libraryIndexingNotification(): Notification {
+    fun libraryIndexingNotification(message: String): Notification {
         createDefaultNotificationChannel()
 
         val broadcastIntent = Intent(applicationContext, LibraryIndexBroadcastReceiver::class.java)
@@ -61,7 +61,7 @@ class NotificationsManager(private val applicationContext: Context) {
             NotificationCompat.Builder(applicationContext, DEFAULT_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_lemuroid_tiny)
                 .setContentTitle(applicationContext.getString(R.string.library_index_notification_title))
-                .setContentText(applicationContext.getString(R.string.library_index_notification_message))
+                .setContentText(message)
                 .setProgress(100, 0, true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .addAction(
@@ -75,7 +75,7 @@ class NotificationsManager(private val applicationContext: Context) {
         return builder.build()
     }
 
-    fun installingCoresNotification(): Notification {
+    fun installingCoresNotification(message: String, openStoreAction: Intent? = null): Notification {
         createDefaultNotificationChannel()
 
         val broadcastIntent = Intent(applicationContext, CoreUpdateBroadcastReceiver::class.java)
@@ -96,9 +96,7 @@ class NotificationsManager(private val applicationContext: Context) {
                     ),
                 )
                 .setContentText(
-                    applicationContext.getString(
-                        com.swordfish.lemuroid.ext.R.string.installing_core_notification_message,
-                    ),
+                    message,
                 )
                 .setProgress(100, 0, true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -110,17 +108,31 @@ class NotificationsManager(private val applicationContext: Context) {
                     ),
                 )
 
+        openStoreAction?.let {
+            val pendingIntent =
+                PendingIntent.getActivity(
+                    applicationContext,
+                    0,
+                    it,
+                    PendingIntent.FLAG_IMMUTABLE,
+                )
+            builder.addAction(
+                0,
+                applicationContext.getString(R.string.background_open_play),
+                pendingIntent,
+            )
+        }
         return builder.build()
     }
 
-    fun saveSyncNotification(): Notification {
+    fun saveSyncNotification(message: String): Notification {
         createDefaultNotificationChannel()
 
         val builder =
             NotificationCompat.Builder(applicationContext, DEFAULT_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_lemuroid_tiny)
                 .setContentTitle(applicationContext.getString(R.string.save_sync_notification_title))
-                .setContentText(applicationContext.getString(R.string.save_sync_notification_message))
+                .setContentText(message)
                 .setProgress(100, 0, true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
 

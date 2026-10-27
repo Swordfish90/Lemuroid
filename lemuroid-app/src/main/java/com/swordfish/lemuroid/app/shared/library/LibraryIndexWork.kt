@@ -1,11 +1,13 @@
 package com.swordfish.lemuroid.app.shared.library
 
 import android.content.Context
+import com.swordfish.lemuroid.R
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
+import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
 import com.swordfish.lemuroid.lib.injection.AndroidWorkerInjection
 import com.swordfish.lemuroid.lib.injection.WorkerInjectorMap
 import com.swordfish.lemuroid.lib.injection.WorkerKey
@@ -15,6 +17,7 @@ import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -31,20 +34,33 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
         val foregroundInfo =
             createSyncForegroundInfo(
                 NotificationsManager.LIBRARY_INDEXING_NOTIFICATION_ID,
-                notificationsManager.libraryIndexingNotification(),
+                notificationsManager.libraryIndexingNotification(applicationContext.getString(R.string.library_index_notification_message)),
             )
 
-        setForegroundAsync(foregroundInfo)
+        setForeground(foregroundInfo)
 
         val result =
             withContext(Dispatchers.IO) {
                 kotlin.runCatching {
-                    lemuroidLibrary.indexLibrary()
+                    val progressMessages =
+                        lemuroidLibrary.indexLibrary()
+                            .map { progress ->
+                                applicationContext.getString(
+                                    R.string.background_scan_progress,
+                                    progress.filesProcessed,
+                                    progress.gamesFound
+                                )
+                            }
+                    reportBackgroundProgress(
+                        progressMessages,
+                        NotificationsManager.LIBRARY_INDEXING_NOTIFICATION_ID,
+                        notificationsManager::libraryIndexingNotification,
+                    )
                 }
             }
 
-        result.exceptionOrNull()?.let {
-            Timber.e("Library indexing work terminated with an exception:", it)
+        result.onFailure {
+            Timber.e(it, "Library indexing work terminated with an exception:")
         }
 
         LibraryIndexScheduler.scheduleCoreUpdate(applicationContext)

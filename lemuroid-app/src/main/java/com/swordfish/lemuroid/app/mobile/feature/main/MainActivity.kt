@@ -85,6 +85,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import com.swordfish.lemuroid.app.mobile.feature.editgame.EditGameScreen
 import com.swordfish.lemuroid.app.mobile.feature.editgame.EditGameViewModel
+import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -114,6 +115,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     @Inject
     lateinit var coresSelection: CoresSelection
+
+    @Inject
+    lateinit var coreUpdater: com.swordfish.lemuroid.lib.core.CoreUpdater
 
     @Inject
     lateinit var settingsInteractor: SettingsInteractor
@@ -250,6 +254,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                                 applicationContext,
                                                 retrogradeDb,
                                                 coresSelection,
+                                                coreUpdater,
+                                                NotificationsManager(applicationContext),
                                             ),
                                     ),
                                 onGameClick = onGameClick,

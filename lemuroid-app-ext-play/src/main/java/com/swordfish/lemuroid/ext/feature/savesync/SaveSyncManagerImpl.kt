@@ -14,7 +14,14 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 import java.io.File
 import java.text.SimpleDateFormat
@@ -56,28 +63,35 @@ class SaveSyncManagerImpl(
         }
     }
 
-    override suspend fun sync(cores: Set<CoreID>): Unit =
-        withContext(Dispatchers.IO) {
-            synchronized(SYNC_LOCK) {
-                val saveSyncResult =
-                    runCatching {
-                        performSaveSyncForCores(cores)
+    override fun sync(cores: Set<CoreID>): Flow<Int> {
+        return flow {
+                syncLock.withLock {
+                    val result = runCatching {
+                        currentCoroutineContext().ensureActive()
+                        performSaveSyncForCores(cores) { emit(it) }
                     }
 
-                saveSyncResult.onFailure {
-                    Timber.e(it, "Error while performing save sync.")
+                    result.onFailure {
+                        if (it is kotlinx.coroutines.CancellationException) throw it
+                        Timber.e(it, "Error while performing save sync.")
+                    }
                 }
             }
-        }
+            .conflate()
+            .flowOn(Dispatchers.IO)
+    }
 
-    private fun performSaveSyncForCores(cores: Set<CoreID>) {
+    private suspend fun performSaveSyncForCores(cores: Set<CoreID>, onProgress: suspend (Int) -> Unit) {
         val drive = DriveFactory(appContext).create() ?: return
+        var transferred = 0
+        val reportTransfer: suspend () -> Unit = { onProgress(++transferred) }
 
         syncLocalAndRemoteFolder(
             drive,
             getOrCreateAppDataFolder("saves"),
             directoriesManager.getSavesDirectory(),
             null,
+            reportTransfer,
         )
 
         if (cores.isNotEmpty()) {
@@ -86,15 +100,18 @@ class SaveSyncManagerImpl(
                 getOrCreateAppDataFolder("states"),
                 directoriesManager.getStatesDirectory(),
                 cores.map { it.coreName }.toSet(),
+                reportTransfer,
             )
             syncLocalAndRemoteFolder(
                 drive,
                 getOrCreateAppDataFolder("state-previews"),
                 directoriesManager.getStatesPreviewDirectory(),
                 cores.map { it.coreName }.toSet(),
+                reportTransfer,
             )
         }
 
+        currentCoroutineContext().ensureActive()
         lastSyncTimestamp = System.currentTimeMillis()
     }
 
@@ -110,19 +127,30 @@ class SaveSyncManagerImpl(
         return android.text.format.Formatter.formatShortFileSize(appContext, size)
     }
 
-    private fun syncLocalAndRemoteFolder(
+    private suspend fun syncLocalAndRemoteFolder(
         drive: Drive,
         remoteFolderId: String,
         localFolder: File,
         prefixes: Set<String>?,
+        onFileTransfer: suspend () -> Unit,
     ) {
+        currentCoroutineContext().ensureActive()
         val remoteFiles = getRemoteFiles(drive, remoteFolderId)
         val remoteFilesMap = buildRemoteFileMap(remoteFiles)
         val localFilesMap = buildLocalFileMap(localFolder)
 
-        getFilteredKeys(remoteFilesMap.keys + localFilesMap.keys, prefixes).forEach {
-            handleFileSync(drive, remoteFolderId, localFolder, remoteFilesMap[it], localFilesMap[it])
-        }
+        getFilteredKeys(remoteFilesMap.keys + localFilesMap.keys, prefixes)
+            .forEach {
+                currentCoroutineContext().ensureActive()
+                handleFileSync(
+                    drive,
+                    remoteFolderId,
+                    localFolder,
+                    remoteFilesMap[it],
+                    localFilesMap[it],
+                    onFileTransfer
+                )
+            }
     }
 
     private fun getFilteredKeys(
@@ -133,29 +161,36 @@ class SaveSyncManagerImpl(
         return keys.filter { key -> prefixes.any { key.startsWith(it) } }.toSet()
     }
 
-    private fun handleFileSync(
+    private suspend fun handleFileSync(
         drive: Drive,
         remoteParentFolderId: String,
         localParentFolder: File,
         remoteFile: com.google.api.services.drive.model.File?,
         localFile: File?,
+        onFileTransfer: suspend () -> Unit,
     ) {
         Timber.i("Handling file pair: $localFile $remoteFile")
 
         runCatching {
             if (remoteFile != null && localFile == null) {
                 onRemoteOnly(localParentFolder, remoteFile, drive)
+                onFileTransfer()
             } else if (remoteFile == null && localFile != null) {
                 onLocalOnly(remoteParentFolderId, localFile, localParentFolder, drive)
+                onFileTransfer()
             } else if (remoteFile != null && localFile != null) {
                 if (areFileDifferent(remoteFile, localFile)) {
                     if (remoteFile.modifiedTime.value < localFile.lastModified()) {
                         onLocalUpdated(localFile, drive, remoteFile)
+                        onFileTransfer()
                     } else if (remoteFile.modifiedTime.value > localFile.lastModified()) {
                         onRemoteUpdated(drive, remoteFile, localFile)
+                        onFileTransfer()
                     }
                 }
             }
+        }.onFailure {
+            if (it is kotlinx.coroutines.CancellationException) throw it
         }
     }
 
@@ -328,6 +363,6 @@ class SaveSyncManagerImpl(
 
     companion object {
         const val GDRIVE_PROPERTY_LOCAL_PATH = "localPath"
-        private val SYNC_LOCK = Object()
+        private val syncLock = Mutex()
     }
 }

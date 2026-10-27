@@ -2,6 +2,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingLeanbackLauncher,ImpliedTouchscreenHardware,MissingLeanbackSupport">
 
+    <queries>
+        <package android:name="com.android.vending" />
+    </queries>
+
     <application>
         <activity
             android:name="com.swordfish.lemuroid.ext.feature.savesync.ActivateGoogleDriveActivity"
