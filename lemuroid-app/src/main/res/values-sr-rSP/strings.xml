@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Настави</string>
     <string name="game_context_menu_restart">Рестартуј</string>
     <string name="game_context_menu_create_shortcut">Закачи на покретач</string>
-    <string name="home_notification_title">Омогући обавештења</string>
-    <string name="home_notification_message">Lemuroid користи обавештења да бисте знали када игра или операције ради у позадини.</string>
-    <string name="home_notification_action">Омогући</string>
     <string name="home_microphone_title">Омогући микрофон</string>
     <string name="home_microphone_message">Nintendo DS игре могу користити микрофон да би пружиле одређене функционалности.</string>
     <string name="home_microphone_action">Омогући</string>

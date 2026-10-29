@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Reprendre</string>
     <string name="game_context_menu_restart">Redémarrer</string>
     <string name="game_context_menu_create_shortcut">Épingler à l\'accueil</string>
-    <string name="home_notification_title">Activer les notifications</string>
-    <string name="home_notification_message">Lemuroid utilise des notifications pour vous informer lorsqu\'un jeu ou une opération est en cours d\'exécution en arrière-plan.</string>
-    <string name="home_notification_action">Activer</string>
     <string name="home_microphone_title">Activer le microphone</string>
     <string name="home_microphone_message">Les jeux Nintendo DS peuvent utiliser le microphone pour fournir certaines fonctionnalités.</string>
     <string name="home_microphone_action">Activer</string>

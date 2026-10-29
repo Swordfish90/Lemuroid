@@ -77,9 +77,6 @@
     <string name="game_context_menu_resume">繼續遊戲</string>
     <string name="game_context_menu_restart">重新啟動</string>
     <string name="game_context_menu_create_shortcut">新增桌布捷徑</string>
-    <string name="home_notification_title">啟用通知</string>
-    <string name="home_notification_message">Lemuroid 使用通知來讓您知道遊戲或操作在背景中運行時的狀態。</string>
-    <string name="home_notification_action">啟用</string>
     <string name="home_microphone_title">啟用麥克風</string>
     <string name="home_microphone_message">Nintendo DS 遊戲可以使用麥克風來提供一些功能。</string>
     <string name="home_microphone_action">啟用</string>

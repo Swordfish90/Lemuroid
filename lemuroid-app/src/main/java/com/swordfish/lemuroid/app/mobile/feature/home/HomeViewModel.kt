@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -60,7 +59,6 @@ class HomeViewModel(
 
     data class UIState(
         val indexInProgress: Boolean = true,
-        val showNoNotificationPermissionCard: Boolean = false,
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
@@ -72,7 +70,6 @@ class HomeViewModel(
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val openStoreAction = coreUpdater.openStoreAction(appContext)
-    private val notificationsPermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
 
     fun getViewStates(): Flow<UIState> {
@@ -83,23 +80,8 @@ class HomeViewModel(
         StorageFrameworkPickerLauncher.pickFolder(context)
     }
 
-    fun updatePermissions(context: Context) {
-        notificationsPermissionEnabledState.value = isNotificationsPermissionGranted(context)
+    fun updateMicrophonePermission(context: Context) {
         microphonePermissionEnabledState.value = isMicrophonePermissionGranted(context)
-    }
-
-    private fun isNotificationsPermissionGranted(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return true
-        }
-
-        val permissionResult =
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            )
-
-        return permissionResult == PackageManager.PERMISSION_GRANTED
     }
 
     private fun isMicrophonePermissionGranted(context: Context): Boolean {
@@ -115,13 +97,11 @@ class HomeViewModel(
     private fun buildViewState(
         noGames: Boolean,
         operations: Pair<Boolean, PendingOperationsMonitor.ActiveOperation?>,
-        notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
     ): UIState {
         return UIState(
             indexInProgress = operations.first,
-            showNoNotificationPermissionCard = !notificationsPermissionEnabled,
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
@@ -155,7 +135,6 @@ class HomeViewModel(
                 combine(
                     retrogradeDb.gameDao().selectSystemsWithCount().map { it.isEmpty() },
                     pendingOperations(appContext),
-                    notificationsPermissionEnabledState,
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
                     ::buildViewState,

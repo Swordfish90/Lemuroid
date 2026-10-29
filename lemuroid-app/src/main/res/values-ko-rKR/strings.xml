@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">계속하기</string>
     <string name="game_context_menu_restart">다시 시작</string>
     <string name="game_context_menu_create_shortcut">런처에 고정</string>
-    <string name="home_notification_title">알림 사용</string>
-    <string name="home_notification_message">Lemuroid가 게임 또는 배경 작업을 실행 중일 때 알림을 표시합니다.</string>
-    <string name="home_notification_action">활성화</string>
     <string name="home_microphone_title">마이크 활성화</string>
     <string name="home_microphone_message">Nintendo DS 게임들의 마이크를 활용하는 기능을 사용할 수 있습니다.</string>
     <string name="home_microphone_action">활성화</string>
@@ -154,7 +151,6 @@
     <string name="tv_game_message_missing_gamepad">게임패드가 필요합니다. 게임패드를 연결해주세요.</string>
     <string name="game_edit_touch_controls_error_not_visible">터치 컨트롤을 변경하려면 게임패드 연결을 해제해주세요</string>
     <string name="game_interactory_busy">현재 작업이 완료될 때까지 기다려주세요</string>
-    <string name="game_interactor_notification_permission_required">계속하려면 홈에서 알림 사용을 허용해주세요</string>
     <string name="game_process_another_game_running">다른 게임을 시작하려면 먼저 실행중인 게임을 종료해주세요</string>
     <string name="mobile_settings_help">도움말</string>
     <string name="mobile_settings_support">지원</string>
