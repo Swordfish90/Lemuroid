@@ -34,14 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.layout.LazyWeightedVerticalGrid
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
 import com.swordfish.lemuroid.app.utils.android.ComposableLifecycle
 import com.swordfish.lemuroid.common.displayDetailsSettingsScreen
-import com.swordfish.lemuroid.lib.library.CoverArtPolicy
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import timber.log.Timber
 
@@ -177,13 +175,7 @@ private fun HomeScreen(
                 )
             }
         }
-        items(
-            count = games.itemCount,
-            key = games.itemKey { it.id },
-            contentType = games.itemContentType { "game" },
-            itemRowWeight = { index -> games.peek(index)?.let(CoverArtPolicy::aspectRatio) ?: 1f },
-        ) { index ->
-            val game = games[index]
+        games(games) { game ->
             if (game == null) {
                 Box(
                     modifier = Modifier
