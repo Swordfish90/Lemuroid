@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Fortsetzen</string>
     <string name="game_context_menu_restart">Neustart</string>
     <string name="game_context_menu_create_shortcut">Zum Startbildschirm hinzufügen</string>
-    <string name="home_notification_title">Alle Benachrichtigungen aktivieren</string>
-    <string name="home_notification_message">Lemuroid verwendet Benachrichtigungen, um dich darüber zu informieren, wenn ein Spiel oder eine Operation im Hintergrund läuft.</string>
-    <string name="home_notification_action">Aktivieren</string>
     <string name="home_microphone_title">Mikrofon aktivieren</string>
     <string name="home_microphone_message">Nintendo DS Spiele können das Mikrofon verwenden, um einige Funktionen bereitzustellen.</string>
     <string name="home_microphone_action">Aktivieren</string>

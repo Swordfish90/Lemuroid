@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">继续</string>
     <string name="game_context_menu_restart">重新开始</string>
     <string name="game_context_menu_create_shortcut">添加到桌面</string>
-    <string name="home_notification_title">开启推送</string>
-    <string name="home_notification_message">Lemuroid 使用通知让您知道游戏或操作正在后台运行。</string>
-    <string name="home_notification_action">启用</string>
     <string name="home_microphone_title">启用麦克风</string>
     <string name="home_microphone_message">Nintendo DS 游戏可以利用麦克风提供一些功能。</string>
     <string name="home_microphone_action">启用</string>

@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Fortsæt</string>
     <string name="game_context_menu_restart">Genstart</string>
     <string name="game_context_menu_create_shortcut">Føj til Startskærm</string>
-    <string name="home_notification_title">Aktiver notifikationer</string>
-    <string name="home_notification_message">Lemuroid bruger notifikationer til at lade dig vide, når et spil eller en operation kører i baggrunden.</string>
-    <string name="home_notification_action">Aktiver</string>
     <string name="home_microphone_title">Aktiver mikrofon</string>
     <string name="home_microphone_message">Nintendo DS spil kan bruge mikrofonen til at give nogle funktionaliteter.</string>
     <string name="home_microphone_action">Aktiver</string>

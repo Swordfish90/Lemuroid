@@ -77,9 +77,6 @@
     <string name="game_context_menu_resume">Tiếp tục</string>
     <string name="game_context_menu_restart">Bắt đầu lại</string>
     <string name="game_context_menu_create_shortcut">Ghim vào launcher</string>
-    <string name="home_notification_title">Bật thông báo</string>
-    <string name="home_notification_message">Lemuroid sử dụng thông báo để cho bạn biết khi có trò chơi hoặc hoạt động chạy trong nền.</string>
-    <string name="home_notification_action">Bật</string>
     <string name="home_empty_title">Chọn thư mục chứa ROM</string>
     <string name="home_empty_message">Lemuroid cần quét một thư mục chứa các tệp ROM.\nViệc này có thể sẽ mất tối đa một vài phút.</string>
     <string name="home_empty_action">Chọn thư mục</string>

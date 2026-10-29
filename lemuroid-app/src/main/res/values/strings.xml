@@ -103,11 +103,6 @@
     <string name="game_context_menu_restart">Restart</string>
     <string name="game_context_menu_create_shortcut">Pin to launcher</string>
 
-
-    <string name="home_notification_title">Enable notifications</string>
-    <string name="home_notification_message">Lemuroid uses notifications to let you know when a game or operation is running in background.</string>
-    <string name="home_notification_action">Enable</string>
-
     <string name="home_microphone_title">Enable microphone</string>
     <string name="home_microphone_message">Nintendo DS games can use the microphone to provide some functionalities.</string>
     <string name="home_microphone_action">Enable</string>
@@ -201,7 +196,6 @@
     <string name="game_edit_touch_controls_error_not_visible">Disconnect your pad to edit your touch controls</string>
 
     <string name="game_interactory_busy">Wait for the pending operations to complete</string>
-    <string name="game_interactor_notification_permission_required">Please enable notifications from Home to continue</string>
 
     <string name="game_process_another_game_running">Please close the current game before starting another</string>
 

@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Fortsett</string>
     <string name="game_context_menu_restart">Start på nytt</string>
     <string name="game_context_menu_create_shortcut">Fest til hjemskjermen</string>
-    <string name="home_notification_title">Aktiver varsler</string>
-    <string name="home_notification_message">Lemuroid bruker varsler for å fortelle deg når et spill eller en operasjon kjører i bakgrunnen.</string>
-    <string name="home_notification_action">Aktiver</string>
     <string name="home_microphone_title">Aktiver mikrofon</string>
     <string name="home_microphone_message">Nintendo DS spill kan bruke mikrofonen til å gi funksjonalitet.</string>
     <string name="home_microphone_action">Aktiver</string>

@@ -2,9 +2,6 @@ package com.swordfish.lemuroid.app.mobile.feature.home
 
 import android.Manifest
 import android.app.Notification
-import android.app.PendingIntent
-import android.util.Log
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -41,7 +38,6 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
 import com.swordfish.lemuroid.app.utils.android.ComposableLifecycle
 import com.swordfish.lemuroid.common.displayDetailsSettingsScreen
 import com.swordfish.lemuroid.lib.library.db.entity.Game
-import timber.log.Timber
 
 @Composable
 fun HomeScreen(
@@ -57,7 +53,7 @@ fun HomeScreen(
     ComposableLifecycle { _, event ->
         when (event) {
             Lifecycle.Event.ON_RESUME -> {
-                viewModel.updatePermissions(applicationContext)
+                viewModel.updateMicrophonePermission(applicationContext)
             }
             else -> { }
         }
@@ -80,13 +76,6 @@ fun HomeScreen(
         onGameClick,
         onGameLongClick,
         onOpenCoreSelection,
-        {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                return@HomeScreen
-            }
-
-            permissionsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        },
         { permissionsLauncher.launch(Manifest.permission.RECORD_AUDIO) },
         { viewModel.changeLocalStorageFolder(context) },
     ) // TODO COMPOSE We need to understand what's going to happen here.
@@ -100,7 +89,6 @@ private fun HomeScreen(
     onGameClicked: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onOpenCoreSelection: () -> Unit,
-    onEnableNotificationsClicked: () -> Unit,
     onEnableMicrophoneClicked: () -> Unit,
     onSetDirectoryClicked: () -> Unit,
 ) {
@@ -116,20 +104,6 @@ private fun HomeScreen(
                 span = { GridItemSpan(maxLineSpan) }
             ) {
                 BackgroundOperationNotification(state.operationNotification)
-            }
-        }
-        if (state.showNoNotificationPermissionCard) {
-            item(
-                key = "notice-notification-permission",
-                contentType = "notice",
-                span = { GridItemSpan(maxLineSpan) }
-            ) {
-                HomeNotification(
-                    titleId = R.string.home_notification_title,
-                    messageId = R.string.home_notification_message,
-                    actionId = R.string.home_notification_action,
-                    onAction = onEnableNotificationsClicked,
-                )
             }
         }
         if (state.showNoGamesCard) {

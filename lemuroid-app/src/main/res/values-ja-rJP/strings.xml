@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">再開</string>
     <string name="game_context_menu_restart">再起動</string>
     <string name="game_context_menu_create_shortcut">ランチャーに追加</string>
-    <string name="home_notification_title">通知を有効化</string>
-    <string name="home_notification_message">Lemuroid は、ゲームや操作がバックグラウンドで実行されているときに通知を使用します。</string>
-    <string name="home_notification_action">有効にする</string>
     <string name="home_microphone_title">マイクを有効化</string>
     <string name="home_microphone_message">ニンテンドーDSゲームはマイクを使っていくつかの機能を提供することができます。</string>
     <string name="home_microphone_action">有効にする</string>

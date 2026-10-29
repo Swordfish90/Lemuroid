@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Devam Et</string>
     <string name="game_context_menu_restart">Yeniden Başlat</string>
     <string name="game_context_menu_create_shortcut">Ana Ekrana Sabitle</string>
-    <string name="home_notification_title">Bildirimleri Aç</string>
-    <string name="home_notification_message">Lemuroid, bir oyun veya işlemin arka planda çalıştığını size bildirmek için bildirimleri kullanır.</string>
-    <string name="home_notification_action">Aç</string>
     <string name="home_microphone_title">Mikrofonu etkinleştir</string>
     <string name="home_microphone_message">Nintendo DS oyunları, bazı işlevleri sağlamak için mikrofonu kullanabilir.</string>
     <string name="home_microphone_action">Etkinleştir</string>

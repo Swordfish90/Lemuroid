@@ -81,9 +81,6 @@
     <string name="game_context_menu_resume">Riprendi</string>
     <string name="game_context_menu_restart">Riavvia</string>
     <string name="game_context_menu_create_shortcut">Aggiungi al launcher</string>
-    <string name="home_notification_title">Attiva notifiche</string>
-    <string name="home_notification_message">Lemuroid utilizza le notifiche per farti sapere quando una gioco o un\'operazione sono in esecuzione in background.</string>
-    <string name="home_notification_action">Attiva</string>
     <string name="home_microphone_title">Abilita microfono</string>
     <string name="home_microphone_message">I giochi Nintendo DS possono utilizzare il microfono per fornire alcune funzionalità.</string>
     <string name="home_microphone_action">Abilita</string>
@@ -155,7 +152,6 @@
     <string name="tv_game_message_missing_gamepad">I controller sono necessari per giocare. Si prega di collegarne uno.</string>
     <string name="game_edit_touch_controls_error_not_visible">Disconnetti il tuo controller per modificare i controlli touch</string>
     <string name="game_interactory_busy">Attendere che le operazioni in sospeso siano completate</string>
-    <string name="game_interactor_notification_permission_required">Abilita le notifiche da Home per continuare</string>
     <string name="mobile_settings_help">Aiuto</string>
     <string name="mobile_settings_support">Supporta</string>
     <string name="lemuroid_help_content"><![CDATA[        <b>&#8226;Come si usa Lemuroid?</b><br/>

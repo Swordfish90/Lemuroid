@@ -80,9 +80,6 @@
     <string name="game_context_menu_resume">Reluaţi</string>
     <string name="game_context_menu_restart">Reporniţi</string>
     <string name="game_context_menu_create_shortcut">Fixează în lansator</string>
-    <string name="home_notification_title">Activați notificările</string>
-    <string name="home_notification_message">Lemuroid folosește notificări pentru a te anunța când un joc sau o activitate rulează în fundal.</string>
-    <string name="home_notification_action">Activați</string>
     <string name="home_microphone_title">Activează microfonul</string>
     <string name="home_microphone_message">Jocurile Nintendo DS pot folosi microfonul pentru a oferi unele funcționalități.</string>
     <string name="home_microphone_action">Activare</string>
