@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -27,8 +28,8 @@ fun GamesScreen(
     }
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
-        items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
-            val game = games[index] ?: return@items
+        games(games) { game ->
+            game ?: return@games
 
             LemuroidGameListRow(
                 modifier = Modifier.animateItem(),

@@ -46,10 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import androidx.window.core.layout.WindowSizeClass
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.LemuroidSearchView
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.DiscardUnsavedChangesDialog
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
@@ -292,12 +292,11 @@ private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
                         .fillMaxSize()
                         .padding(padding)
                 ) {
-                    items(
-                        count = results.itemCount, key = results.itemKey { it.id }) { index ->
-                        val candidate = results[index] ?: return@items
+                    games(results) { game ->
+                        game ?: return@games
                         LemuroidGameListRow(
-                            game = candidate,
-                            onClick = { viewModel.chooseGame(candidate) },
+                            game = game,
+                            onClick = { viewModel.chooseGame(game) },
                         )
                     }
                 }

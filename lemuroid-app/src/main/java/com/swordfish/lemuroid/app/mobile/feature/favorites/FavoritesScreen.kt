@@ -9,11 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import com.swordfish.lemuroid.app.mobile.shared.compose.layout.LazyWeightedVerticalGrid
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
-import com.swordfish.lemuroid.lib.library.CoverArtPolicy
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 @Composable
@@ -35,15 +34,10 @@ fun FavoritesScreen(
         contentPadding = PaddingValues(16.dp),
         spacing = 16.dp,
     ) {
-        items(
-            count = games.itemCount,
-            key = games.itemKey { it.id },
-            itemRowWeight = { index -> games.peek(index)?.let(CoverArtPolicy::aspectRatio) ?: 1f },
-        ) { index ->
-            val game = games[index]
+        games(games) { game ->
             if (game == null) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f))
-                return@items
+                return@games
             }
             LemuroidGameCard(
                 modifier = Modifier.animateItem(),
