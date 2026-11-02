@@ -1,20 +1,26 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScope
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 
-fun NavigationSuiteScope.mainNavigationItems(
+@Composable
+fun MainNavigationBar(
     currentRoute: MainRoute,
     navController: NavHostController,
+    navigationSuiteType: NavigationSuiteType,
 ) {
     MainNavigationRoutes.entries.forEach { destination ->
         val isSelected = currentRoute.root == destination.route
         val iconDrawable = if (isSelected) destination.selectedIcon else destination.unselectedIcon
 
-        item(
+        NavigationSuiteItem(
+            navigationSuiteType = navigationSuiteType,
+            label = null,
             icon = {
                 Icon(
                     imageVector = iconDrawable,
