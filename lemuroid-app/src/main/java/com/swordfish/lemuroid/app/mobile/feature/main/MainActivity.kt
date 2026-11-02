@@ -9,6 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -212,15 +213,17 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             }
 
         NavigationSuiteScaffold(
-            layoutType = navigationSuiteType,
+            navigationSuiteType = navigationSuiteType,
+            navigationItemVerticalArrangement = Arrangement.Center,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
                 navigationBarContainerColor = BottomAppBarDefaults.containerColor,
                 navigationRailContainerColor = BottomAppBarDefaults.containerColor,
             ),
-            navigationSuiteItems = {
-                mainNavigationItems(
+            navigationItems = {
+                MainNavigationBar(
                     currentRoute = currentRoute,
                     navController = navController,
+                    navigationSuiteType = navigationSuiteType,
                 )
             },
         ) {
