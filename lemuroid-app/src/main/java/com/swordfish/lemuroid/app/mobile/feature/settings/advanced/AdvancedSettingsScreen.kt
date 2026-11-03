@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.advanced
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +16,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
@@ -27,6 +29,26 @@ import com.swordfish.lemuroid.app.utils.android.settings.intPreferenceState
 
 @Composable
 fun AdvancedSettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: AdvancedSettingsViewModel,
+    navController: NavHostController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.settings_title_advanced_settings)) },
+        content = { padding ->
+            AdvancedSettingsScreenContent(
+                modifier = Modifier.padding(padding),
+                viewModel = viewModel,
+                navController = navController,
+            )
+        },
+    )
+}
+
+@Composable
+private fun AdvancedSettingsScreenContent(
     modifier: Modifier = Modifier,
     viewModel: AdvancedSettingsViewModel,
     navController: NavHostController,

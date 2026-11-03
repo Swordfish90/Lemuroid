@@ -5,7 +5,7 @@ import com.swordfish.lemuroid.R
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
-import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
+import com.swordfish.lemuroid.app.mobile.shared.background.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
 import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
 import com.swordfish.lemuroid.lib.injection.AndroidWorkerInjection

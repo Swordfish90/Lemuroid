@@ -1,11 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
-import android.content.Context
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,16 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -32,93 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTopAppBar
-import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainTopBar(
-    currentRoute: MainRoute,
-    navController: NavController,
-    onHelpPressed: () -> Unit,
-    onUpdateQueryString: (String) -> Unit,
-    mainUIState: MainViewModel.UiState,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-
-    LemuroidTopAppBar(
-        modifier = modifier,
-        title = {
-            if (currentRoute == MainRoute.SEARCH) {
-                LemuroidSearchView(
-                    query = mainUIState.searchQuery,
-                    onUpdateQueryString = onUpdateQueryString,
-                )
-            } else {
-                Text(text = stringResource(currentRoute.titleId))
-            }
-        },
-        navigationIcon = {
-            AnimatedVisibility(
-                visible = currentRoute.parent != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
-            ) {
-                IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        stringResource(id = R.string.back),
-                    )
-                }
-            }
-        },
-        actions = {
-            LemuroidTopBarActions(
-                context = context,
-                saveSyncEnabled = mainUIState.saveSyncEnabled,
-                onHelpPressed = onHelpPressed,
-                operationsInProgress = mainUIState.operationInProgress,
-            )
-        },
-    )
-}
-
-@Composable
-fun LemuroidTopBarActions(
-    context: Context,
-    saveSyncEnabled: Boolean,
-    operationsInProgress: Boolean,
-    onHelpPressed: () -> Unit,
-) {
-    Row {
-        IconButton(
-            onClick = { onHelpPressed() },
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                stringResource(R.string.mobile_settings_help),
-            )
-        }
-        if (saveSyncEnabled) {
-            IconButton(
-                onClick = { SaveSyncWork.enqueueManualWork(context.applicationContext) },
-                enabled = !operationsInProgress,
-            ) {
-                Icon(
-                    Icons.Outlined.CloudSync,
-                    stringResource(R.string.save_sync),
-                )
-            }
-        }
-    }
-}
 
 @Composable
 fun LemuroidSearchView(

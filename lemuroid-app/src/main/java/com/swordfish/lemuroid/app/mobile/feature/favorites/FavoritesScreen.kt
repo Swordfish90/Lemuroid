@@ -1,11 +1,18 @@
 package com.swordfish.lemuroid.app.mobile.feature.favorites
 
+import androidx.navigation.NavController
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -17,6 +24,26 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 @Composable
 fun FavoritesScreen(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    commonActions: @Composable RowScope.() -> Unit,
+    viewModel: FavoritesViewModel,
+    onGameClick: (Game) -> Unit,
+    onGameLongClick: (Game) -> Unit,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.favorites)) },
+        actions = commonActions,
+        content = { padding ->
+            FavoritesScreenContent(Modifier.padding(padding), viewModel, onGameClick, onGameLongClick)
+        },
+    )
+}
+
+@Composable
+private fun FavoritesScreenContent(
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel,
     onGameClick: (Game) -> Unit,

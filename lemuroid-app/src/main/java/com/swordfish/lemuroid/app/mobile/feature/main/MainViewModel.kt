@@ -4,51 +4,86 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.swordfish.lemuroid.app.mobile.shared.background.BackgroundOperation
+import com.swordfish.lemuroid.app.mobile.shared.background.BackgroundOperationAction
+import com.swordfish.lemuroid.app.mobile.shared.background.BackgroundOperationFactory
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
+import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlin.time.Duration.Companion.milliseconds
 
-class MainViewModel(appContext: Context, private val saveSyncManager: SaveSyncManager) : ViewModel() {
+class MainViewModel(
+    private val appContext: Context,
+    private val saveSyncManager: SaveSyncManager,
+    coreUpdater: CoreUpdater
+) : ViewModel() {
+
     class Factory(
         private val appContext: Context,
         private val saveSyncManager: SaveSyncManager,
+        private val coreUpdater: CoreUpdater,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MainViewModel(appContext, saveSyncManager) as T
+            return MainViewModel(appContext, saveSyncManager, coreUpdater) as T
         }
     }
+
+    data class ActiveBackgroundOperation(
+        val type: PendingOperationsMonitor.Operation,
+        val details: BackgroundOperation,
+    )
 
     data class UiState(
         val operationInProgress: Boolean = false,
         val saveSyncEnabled: Boolean = false,
-        val displaySearch: Boolean = false,
-        val searchQuery: String = "",
+        val backgroundOperation: ActiveBackgroundOperation? = null,
     )
 
-    private val currentRouteFlow = MutableStateFlow(MainRoute.HOME)
     private val saveSyncEnabledFlow = MutableStateFlow(false)
-    private val operationInProgressFlow = PendingOperationsMonitor(appContext).anyOperationInProgress()
-    private val searchQueryFlow = MutableStateFlow("")
+    private val operationFactory = BackgroundOperationFactory(appContext)
+    private val openStoreAction = coreUpdater.openStoreAction(appContext)
 
     val state = buildStateFlow()
 
+    @OptIn(FlowPreview::class)
     private fun buildStateFlow(): StateFlow<UiState> {
+        val operationsMonitor = PendingOperationsMonitor(appContext)
+
+        val pendingOperationsFlow = operationsMonitor.activeOperations()
+            .map { it.isNotEmpty() }
+            .distinctUntilChanged()
+            .onStart { emit(true) }
+
+        val currentOperationFlow = operationsMonitor.activeOperations()
+            .map { operations ->
+                val current = operations.firstOrNull() ?: return@map null
+                ActiveBackgroundOperation(
+                    type = current.operation,
+                    details = operationFactory.create(current, openStoreAction),
+                )
+            }
+            .debounce(500.milliseconds)
+
         val combinedFlows =
             combine(
-                currentRouteFlow,
                 saveSyncEnabledFlow,
-                operationInProgressFlow,
-                searchQueryFlow,
-            ) { currentRoute, saveSyncEnabled, operationInProgress, searchQuery ->
+                pendingOperationsFlow,
+                currentOperationFlow
+            ) { saveSyncEnabled, pendingOperations, backgroundOperation ->
                 UiState(
-                    operationInProgress = operationInProgress,
+                    operationInProgress = pendingOperations,
+                    backgroundOperation = backgroundOperation,
                     saveSyncEnabled = saveSyncEnabled,
-                    displaySearch = currentRoute == MainRoute.SEARCH,
-                    searchQuery = searchQuery,
                 )
             }
 
@@ -60,14 +95,12 @@ class MainViewModel(appContext: Context, private val saveSyncManager: SaveSyncMa
             )
     }
 
-    fun changeRoute(currentRoute: MainRoute) {
+    fun refreshSaveSyncEnabled() {
         val current = saveSyncManager.isSupported() && saveSyncManager.isConfigured()
         saveSyncEnabledFlow.value = current
-
-        currentRouteFlow.value = currentRoute
     }
 
-    fun changeQueryString(newSearchQuery: String) {
-        searchQueryFlow.value = newSearchQuery
+    fun onBackgroundOperationAction(action: BackgroundOperationAction) {
+        runCatching { action.intent.send() }
     }
 }

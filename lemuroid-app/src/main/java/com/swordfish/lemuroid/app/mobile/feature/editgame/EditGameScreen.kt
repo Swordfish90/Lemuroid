@@ -28,9 +28,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -53,10 +52,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.DiscardUnsavedChangesDialog
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTopAppBar
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.SystemBarProtection
-import com.swordfish.lemuroid.app.mobile.shared.compose.utils.rememberSlideAwayTopBarScrollBehavior
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 @Composable
@@ -74,7 +70,6 @@ fun EditGameScreen(viewModel: EditGameViewModel, onDismiss: () -> Unit) {
             viewModel = viewModel,
             state = state,
         )
-        SystemBarProtection()
     }
 
     if (state.choosingGame) {
@@ -102,57 +97,55 @@ private fun EditGameScreenContent(
     }
     LemuroidScaffold(
         modifier = Modifier.fillMaxSize(),
+        title = { Text(stringResource(R.string.game_context_menu_edit)) },
+        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
         loading = state.busy,
-        topBar = {
-            LemuroidTopAppBar(
-                title = { Text(stringResource(R.string.game_context_menu_edit)) },
-                navigationIcon = {
-                    IconButton(onClick = onDismiss, enabled = !state.busy) {
-                        Icon(Icons.Default.Close, stringResource(R.string.close))
-                    }
-                },
-                actions = {
-                    TextButton(onClick = onSave, enabled = !state.busy && state.draft.title.isNotBlank()) {
-                        Text(stringResource(R.string.game_edit_save))
-                    }
-                },
-            )
+        navigationIcon = {
+            IconButton(onClick = onDismiss, enabled = !state.busy) {
+                Icon(Icons.Default.Close, stringResource(R.string.close))
+            }
         },
-    ) { padding ->
-        val useTwoColumns = currentWindowAdaptiveInfo().windowSizeClass
-            .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+        actions = {
+            TextButton(onClick = onSave, enabled = !state.busy && state.draft.title.isNotBlank()) {
+                Text(stringResource(R.string.game_edit_save))
+            }
+        },
+        content = { padding ->
+            val useTwoColumns = currentWindowAdaptiveInfo().windowSizeClass
+                .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
-        Grid(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            config = {
-                if (useTwoColumns) {
-                    column(160.dp)
-                }
-                column(1.fr)
-                gap(16.dp)
-            },
-        ) {
-            EditGameArtwork(
-                game = state.draft.copy(coverFrontUrl = state.pickedImage ?: state.draft.coverFrontUrl),
-                enabled = !state.busy,
-                onPickImage = { imagePicker.launch("image/*") },
-                modifier = Modifier.gridItem(alignment = Alignment.TopCenter),
-            )
-            EditGameDetails(
-                game = state.draft,
-                enabled = !state.busy,
-                onTitleChange = viewModel::changeTitle,
-                onDeveloperChange = viewModel::changeDeveloper,
-                onChooseDatabase = { viewModel.showDatabase(true) },
-                onRestoreDefaults = viewModel::restoreDefaults,
-            )
-        }
-    }
+            Grid(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                config = {
+                    if (useTwoColumns) {
+                        column(160.dp)
+                    }
+                    column(minmax(0.dp, 1.fr))
+                    gap(16.dp)
+                },
+            ) {
+                EditGameArtwork(
+                    game = state.draft.copy(coverFrontUrl = state.pickedImage ?: state.draft.coverFrontUrl),
+                    enabled = !state.busy,
+                    onPickImage = { imagePicker.launch("image/*") },
+                    modifier = Modifier.gridItem(alignment = Alignment.TopCenter),
+                )
+                EditGameDetails(
+                    game = state.draft,
+                    enabled = !state.busy,
+                    onTitleChange = viewModel::changeTitle,
+                    onDeveloperChange = viewModel::changeDeveloper,
+                    onChooseDatabase = { viewModel.showDatabase(true) },
+                    onRestoreDefaults = viewModel::restoreDefaults,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -264,31 +257,24 @@ private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
     val results = viewModel.candidates.collectAsLazyPagingItems()
     val onDismiss = { viewModel.showDatabase(false) }
 
-    val scrollBehavior = rememberSlideAwayTopBarScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Scaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
-                topBar = {
-                    LemuroidTopAppBar(
-                        title = { LemuroidSearchView(query, viewModel::changeQuery) },
-                        modifier = with(scrollBehavior) { Modifier.slideAwayTopBar() },
-                        navigationIcon = {
-                            IconButton(onClick = onDismiss) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                            }
-                        },
-                    )
-                },
-            ) { padding ->
+        LemuroidScaffold(
+            modifier = Modifier.fillMaxSize(),
+            title = { LemuroidSearchView(query, viewModel::changeQuery) },
+            navigationIcon = {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                }
+            },
+            scrollBehavior = scrollBehavior,
+            content = { padding ->
                 LazyColumn(
-                    Modifier
+                    modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
                 ) {
@@ -300,8 +286,7 @@ private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
                         )
                     }
                 }
-            }
-            SystemBarProtection()
-        }
+            },
+        )
     }
 }

@@ -1,16 +1,19 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
-import android.net.Uri
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavController
-import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
@@ -27,6 +30,24 @@ import com.swordfish.lemuroid.app.utils.android.stringListResource
 
 @Composable
 fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    commonActions: @Composable RowScope.() -> Unit,
+    viewModel: SettingsViewModel,
+    navController: NavController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.title_settings)) },
+        actions = commonActions,
+        content = { padding ->
+            SettingsScreenContent(Modifier.padding(padding), viewModel, navController)
+        },
+    )
+}
+
+@Composable
+private fun SettingsScreenContent(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel,
     navController: NavController,

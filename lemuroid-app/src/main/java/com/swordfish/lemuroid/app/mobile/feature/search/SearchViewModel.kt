@@ -29,6 +29,10 @@ class SearchViewModel(private val retrogradeDb: RetrogradeDatabase) : ViewModel(
 
     val queryString = MutableStateFlow("")
 
+    fun changeQueryString(query: String) {
+        queryString.value = query
+    }
+
     enum class UIState { Idle, Loading, Ready }
 
     val searchResults =

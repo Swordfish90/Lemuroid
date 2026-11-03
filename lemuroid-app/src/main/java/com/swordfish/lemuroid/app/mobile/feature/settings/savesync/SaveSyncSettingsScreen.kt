@@ -1,7 +1,9 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.savesync
 
 import android.content.Intent
+import androidx.navigation.NavController
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -9,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsListMultiSelect
@@ -20,6 +23,25 @@ import com.swordfish.lemuroid.app.utils.android.settings.stringsSetPreferenceSta
 
 @Composable
 fun SaveSyncSettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: SaveSyncSettingsViewModel,
+    navController: NavController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.settings_title_save_sync)) },
+        content = { padding ->
+            SaveSyncSettingsScreenContent(
+                modifier = Modifier.padding(padding),
+                viewModel = viewModel,
+            )
+        },
+    )
+}
+
+@Composable
+private fun SaveSyncSettingsScreenContent(
     modifier: Modifier = Modifier,
     viewModel: SaveSyncSettingsViewModel,
 ) {
