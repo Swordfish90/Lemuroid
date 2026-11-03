@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.view.InputDevice
 import android.view.KeyEvent
+import androidx.navigation.NavController
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -14,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.input.GamePadBindingActivity
 import com.swordfish.lemuroid.app.mobile.feature.input.GamePadShortcutBindingActivity
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.shared.input.InputBindingUpdater
 import com.swordfish.lemuroid.app.shared.input.InputKey
 import com.swordfish.lemuroid.app.shared.input.ShortcutBindingUpdater
@@ -27,6 +30,25 @@ import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 
 @Composable
 fun InputDevicesSettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: InputDevicesSettingsViewModel,
+    navController: NavController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.settings_title_gamepad_settings)) },
+        content = { padding ->
+            InputDevicesSettingsScreenContent(
+                modifier = Modifier.padding(padding),
+                viewModel = viewModel,
+            )
+        },
+    )
+}
+
+@Composable
+private fun InputDevicesSettingsScreenContent(
     modifier: Modifier = Modifier,
     viewModel: InputDevicesSettingsViewModel,
 ) {

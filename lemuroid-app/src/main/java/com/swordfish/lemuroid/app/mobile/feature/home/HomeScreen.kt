@@ -1,27 +1,24 @@
 package com.swordfish.lemuroid.app.mobile.feature.home
 
 import android.Manifest
-import android.app.Notification
+import androidx.navigation.NavController
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +32,7 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.layout.LazyWeightedVerticalGrid
 import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.utils.android.ComposableLifecycle
 import com.swordfish.lemuroid.common.displayDetailsSettingsScreen
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -42,6 +40,8 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    navController: NavController,
+    commonActions: @Composable RowScope.() -> Unit,
     viewModel: HomeViewModel,
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
@@ -69,21 +69,32 @@ fun HomeScreen(
         }
 
     val state = viewModel.getViewStates().collectAsState(HomeViewModel.UIState())
-    HomeScreen(
-        modifier,
-        state.value,
-        viewModel.games.collectAsLazyPagingItems(),
-        onGameClick,
-        onGameLongClick,
-        onOpenCoreSelection,
-        { permissionsLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-        { viewModel.changeLocalStorageFolder(context) },
-    ) // TODO COMPOSE We need to understand what's going to happen here.
+
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.title_home)) },
+        actions = commonActions,
+        content = { paddingValues ->
+            HomeScreenContent(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                state = state.value,
+                games = viewModel.games.collectAsLazyPagingItems(),
+                onGameClicked = onGameClick,
+                onGameLongClick = onGameLongClick,
+                onOpenCoreSelection = onOpenCoreSelection,
+                onEnableMicrophoneClicked = { permissionsLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+                onSetDirectoryClicked = { viewModel.changeLocalStorageFolder(context) },
+            )
+        },
+    )
 }
 
 @Composable
-private fun HomeScreen(
-    modifier: Modifier = Modifier,
+private fun HomeScreenContent(
+    modifier: Modifier,
     state: HomeViewModel.UIState,
     games: LazyPagingItems<Game>,
     onGameClicked: (Game) -> Unit,
@@ -93,19 +104,10 @@ private fun HomeScreen(
     onSetDirectoryClicked: () -> Unit,
 ) {
     LazyWeightedVerticalGrid(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         spacing = 16.dp,
     ) {
-        if (state.operationNotification != null) {
-            item(
-                key = "background-operation",
-                contentType = "notice",
-                span = { GridItemSpan(maxLineSpan) }
-            ) {
-                BackgroundOperationNotification(state.operationNotification)
-            }
-        }
         if (state.showNoGamesCard) {
             item(
                 key = "notice-empty-library",
@@ -200,48 +202,6 @@ private fun HomeNotification(
                 enabled = enabled,
             ) {
                 Text(stringResource(id = actionId))
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackgroundOperationNotification(notification: Notification) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Text(
-                text = notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            FlowRow(
-                modifier = Modifier.align(Alignment.End),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                notification.actions?.forEach { action ->
-                    OutlinedButton(
-                        onClick = {
-                            runCatching { action.actionIntent.send() }
-                        },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondaryContainer),
-                    ) {
-                        Text(action.title.toString())
-                    }
-                }
             }
         }
     }

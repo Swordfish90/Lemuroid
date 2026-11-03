@@ -1,19 +1,48 @@
 package com.swordfish.lemuroid.app.mobile.feature.games
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.navigation.NavController
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GamesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: GamesViewModel,
+    onGameClick: (Game) -> Unit,
+    onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit,
+    navController: NavController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.title_games)) },
+        content = { padding ->
+            GamesScreenContent(
+                modifier = Modifier.padding(padding),
+                viewModel = viewModel,
+                onGameClick = onGameClick,
+                onGameLongClick = onGameLongClick,
+                onGameFavoriteToggle = onGameFavoriteToggle,
+            )
+        },
+    )
+}
+
+@Composable
+private fun GamesScreenContent(
     modifier: Modifier = Modifier,
     viewModel: GamesViewModel,
     onGameClick: (Game) -> Unit,

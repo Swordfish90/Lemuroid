@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.coreselection
 
+import androidx.navigation.NavController
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
@@ -14,12 +15,32 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 
 @Composable
 fun CoresSelectionScreen(
+    modifier: Modifier = Modifier,
+    viewModel: CoresSelectionViewModel,
+    navController: NavController,
+) {
+    LemuroidScaffold(
+        modifier = modifier,
+        navController = navController,
+        title = { Text(stringResource(R.string.settings_title_open_cores_selection)) },
+        content = { padding ->
+            CoresSelectionScreenContent(
+                modifier = Modifier.padding(padding),
+                viewModel = viewModel,
+            )
+        },
+    )
+}
+
+@Composable
+private fun CoresSelectionScreenContent(
     modifier: Modifier = Modifier,
     viewModel: CoresSelectionViewModel,
 ) {
