@@ -11,6 +11,7 @@ import coil.request.CachePolicy
 import com.swordfish.lemuroid.common.drawable.CompactCoverPlaceholderDrawable
 import com.swordfish.lemuroid.common.drawable.DetailedCoverPlaceholderDrawable
 import com.swordfish.lemuroid.common.graphics.ColorUtils
+import com.swordfish.lemuroid.common.kotlin.megaBytes
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ object CoverUtils {
                 DiskCache.Builder()
                     .directory(applicationContext.cacheDir.resolve("image_cache"))
                     .maxSizePercent(0.20)
+                    .maximumMaxSizeBytes(500L.megaBytes())
                     .build(),
             )
             .memoryCache {
@@ -45,7 +47,7 @@ object CoverUtils {
             }
             .okHttpClient {
                 OkHttpClient.Builder()
-                    .addNetworkInterceptor(ThrottleFailedThumbnailsInterceptor)
+                    .addInterceptor(LibretroThumbnailInterceptor())
                     .build()
             }
             .crossfade(true)
