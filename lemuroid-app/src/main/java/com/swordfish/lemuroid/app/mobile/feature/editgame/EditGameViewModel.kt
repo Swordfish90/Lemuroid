@@ -1,10 +1,14 @@
 package com.swordfish.lemuroid.app.mobile.feature.editgame
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.map
 import com.swordfish.lemuroid.common.paging.buildFlowPaging
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
@@ -23,9 +27,9 @@ import timber.log.Timber
 import java.io.Serializable
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, SavedStateHandleSaveableApi::class)
 class EditGameViewModel(
-    private val savedState: SavedStateHandle,
+    savedState: SavedStateHandle,
     private val game: Game,
     private val library: LemuroidLibrary,
     private val provider: LibretroDBMetadataProvider,
@@ -52,12 +56,14 @@ class EditGameViewModel(
                 current.pickedImage != null
         }
 
-    val query = savedState.getStateFlow("query", "")
+    val query by savedState.saveable(saver = TextFieldState.Saver) { TextFieldState() }
 
-    val candidates = query
+    val candidates = snapshotFlow { query.text.toString() }
         .debounce(250.milliseconds)
         .flatMapLatest { query ->
-            buildFlowPaging(30, viewModelScope) { provider.searchGames(game.systemId, query) }
+            buildFlowPaging(30, viewModelScope) {
+                provider.searchGames(game.systemId, query)
+            }
         }
         .map { page -> page.map(::toGame) }
 
@@ -85,10 +91,6 @@ class EditGameViewModel(
 
     fun pickImage(uri: String) {
         updateDraft(state.value.draft, uri)
-    }
-
-    fun changeQuery(query: String) {
-        savedState["query"] = query
     }
 
     fun showDatabase(show: Boolean) {

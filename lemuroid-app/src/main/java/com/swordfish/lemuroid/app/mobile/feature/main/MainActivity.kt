@@ -275,13 +275,13 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                             onGameLongClick = onGameLongClick,
                         )
                     }
-                    composable(MainRoute.SEARCH) {
+                    composable(MainRoute.SEARCH) { entry ->
                         SearchScreen(
                             navController = navController,
                             commonActions = commonActions,
                             viewModel =
                                 viewModel(
-                                    factory = SearchViewModel.Factory(retrogradeDb),
+                                    factory = SearchViewModel.Factory(retrogradeDb, entry.savedStateHandle),
                                 ),
                             onGameClick = onGameClick,
                             onGameLongClick = onGameLongClick,
