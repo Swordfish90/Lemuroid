@@ -47,7 +47,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowSizeClass
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.feature.main.LemuroidSearchView
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSearchView
 import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.DiscardUnsavedChangesDialog
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
@@ -253,7 +253,6 @@ private fun EditGameActions(
 
 @Composable
 private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
-    val query by viewModel.query.collectAsState()
     val results = viewModel.candidates.collectAsLazyPagingItems()
     val onDismiss = { viewModel.showDatabase(false) }
 
@@ -265,7 +264,7 @@ private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
     ) {
         LemuroidScaffold(
             modifier = Modifier.fillMaxSize(),
-            title = { LemuroidSearchView(query, viewModel::changeQuery) },
+            title = { LemuroidSearchView(viewModel.query) },
             navigationIcon = {
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))

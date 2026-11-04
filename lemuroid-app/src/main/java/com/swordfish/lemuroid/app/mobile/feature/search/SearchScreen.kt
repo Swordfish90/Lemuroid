@@ -1,29 +1,29 @@
 package com.swordfish.lemuroid.app.mobile.feature.search
 
-import androidx.navigation.NavController
-import androidx.compose.foundation.layout.padding
-import com.swordfish.lemuroid.app.mobile.feature.main.LemuroidSearchView
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSearchView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 @Composable
@@ -36,20 +36,26 @@ fun SearchScreen(
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
 ) {
-    val searchQuery = viewModel.queryString.collectAsState().value
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
+
+    val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
+    val searchState = viewModel.searchState.collectAsState(SearchViewModel.UIState.Idle).value
 
     LemuroidScaffold(
         modifier = modifier,
         navController = navController,
-        title = { LemuroidSearchView(searchQuery, viewModel::changeQueryString) },
+        title = { LemuroidSearchView(viewModel.query, modifier = Modifier.focusRequester(focusRequester)) },
+        loading = searchState == SearchViewModel.UIState.Loading,
         actions = commonActions,
         content = { padding ->
             SearchScreenContent(
                 modifier = Modifier.padding(padding),
-                viewModel = viewModel,
+                searchGames = searchResults,
                 onGameClick = onGameClick,
                 onGameLongClick = onGameLongClick,
                 onGameFavoriteToggle = onGameFavoriteToggle,
+                searchState = searchState,
             )
         },
     )
@@ -58,16 +64,14 @@ fun SearchScreen(
 @Composable
 private fun SearchScreenContent(
     modifier: Modifier = Modifier,
-    viewModel: SearchViewModel,
+    searchGames: LazyPagingItems<Game>,
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
+    searchState: SearchViewModel.UIState,
 ) {
-    val searchState = viewModel.searchState.collectAsState(SearchViewModel.UIState.Idle)
-    val searchGames = viewModel.searchResults.collectAsLazyPagingItems()
-
     AnimatedContent(
-        targetState = searchState.value,
+        targetState = searchState,
         label = "SearchContent",
         transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) { state ->
@@ -76,7 +80,7 @@ private fun SearchScreenContent(
                 SearchEmptyView(modifier, stringResource(R.string.game_page_search_suggestion))
             }
             SearchViewModel.UIState.Loading -> {
-                SearchLoadingView(modifier)
+                SearchEmptyView(modifier, "")
             }
             SearchViewModel.UIState.Ready if searchGames.itemCount == 0 -> {
                 SearchEmptyView(modifier, stringResource(id = R.string.empty_view_default))
@@ -128,14 +132,4 @@ private fun SearchEmptyView(
         modifier = modifier,
         text = text,
     )
-}
-
-@Composable
-private fun SearchLoadingView(modifier: Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator()
-    }
 }
