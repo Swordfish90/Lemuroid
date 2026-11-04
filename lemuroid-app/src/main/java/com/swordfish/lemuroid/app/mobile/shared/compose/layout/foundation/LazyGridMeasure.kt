@@ -300,7 +300,6 @@ internal fun measureLazyGrid(
         val extraItemsBefore =
             calculateExtraItems(
                 pinnedItems = pinnedItems,
-                measuredItemProvider = measuredItemProvider,
                 measuredLineProvider = measuredLineProvider,
                 filter = { it in 0 until firstItemIndex },
             )
@@ -318,7 +317,6 @@ internal fun measureLazyGrid(
         val extraItemsAfter =
             calculateExtraItems(
                 pinnedItems = pinnedItems,
-                measuredItemProvider = measuredItemProvider,
                 measuredLineProvider = measuredLineProvider,
                 filter = {
                     it in (lastItemIndex + 1) until itemsCount &&
@@ -476,31 +474,17 @@ internal fun measureLazyGrid(
 
 private inline fun calculateExtraItems(
     pinnedItems: IntList,
-    measuredItemProvider: LazyGridMeasuredItemProvider,
     measuredLineProvider: WeightedMeasuredLineProvider,
     filter: (Int) -> Boolean,
-): List<LazyGridMeasuredItem> {
-    var items: MutableList<LazyGridMeasuredItem>? = null
-
+): List<LazyGridMeasuredLine> {
+    val lines = sortedSetOf<Int>()
     pinnedItems.forEach { index ->
         if (filter(index)) {
-            val span = measuredLineProvider.spanOf(index)
-            val constraints = measuredLineProvider.childConstraintsForItem(index)
-            val measuredItem =
-                measuredItemProvider.getAndMeasure(
-                    index = index,
-                    constraints = constraints,
-                    lane = 0,
-                    span = span,
-                )
-            if (items == null) {
-                items = mutableListOf()
-            }
-            items?.add(measuredItem)
+            lines.add(measuredLineProvider.lineIndexOf(index))
         }
     }
-
-    return items ?: emptyList()
+    // Beyond-bounds focus search must compare items with their actual row geometry.
+    return lines.map { measuredLineProvider.getAndMeasure(it) }
 }
 
 /**
@@ -559,8 +543,8 @@ private fun linesRetainedForLookahead(
 /** Calculates [LazyGridMeasuredLine]s offsets. */
 private fun calculateItemsOffsets(
     lines: List<LazyGridMeasuredLine>,
-    itemsBefore: List<LazyGridMeasuredItem>,
-    itemsAfter: List<LazyGridMeasuredItem>,
+    itemsBefore: List<LazyGridMeasuredLine>,
+    itemsAfter: List<LazyGridMeasuredLine>,
     layoutWidth: Int,
     layoutHeight: Int,
     finalMainAxisOffset: Int,
@@ -623,8 +607,7 @@ private fun calculateItemsOffsets(
 
         itemsBefore.fastForEachReversed {
             currentMainAxis -= it.mainAxisSizeWithSpacings
-            it.position(currentMainAxis, 0, layoutWidth, layoutHeight)
-            positionedItems.add(it)
+            positionedItems.addAllFromArray(it.position(currentMainAxis, layoutWidth, layoutHeight))
         }
 
         currentMainAxis = firstLineScrollOffset
@@ -634,8 +617,7 @@ private fun calculateItemsOffsets(
         }
 
         itemsAfter.fastForEach {
-            it.position(currentMainAxis, 0, layoutWidth, layoutHeight)
-            positionedItems.add(it)
+            positionedItems.addAllFromArray(it.position(currentMainAxis, layoutWidth, layoutHeight))
             currentMainAxis += it.mainAxisSizeWithSpacings
         }
     }

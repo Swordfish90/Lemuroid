@@ -55,6 +55,8 @@ internal abstract class WeightedMeasuredLineProvider(
 
     fun spanOf(index: Int): Int = spanLayoutProvider.spanOf(index, spanLayoutProvider.slotsPerLine)
 
+    fun lineIndexOf(index: Int): Int = spanLayoutProvider.getLineIndexOfItem(index)
+
     /**
      * Used to subcompose items on lines of lazy grids. Composed placeables will be measured with
      * the correct constraints and wrapped into [LazyGridMeasuredLine].
