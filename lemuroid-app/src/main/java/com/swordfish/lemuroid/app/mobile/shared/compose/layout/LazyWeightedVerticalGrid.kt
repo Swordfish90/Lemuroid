@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.layout
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridSlotsProvider
 import androidx.compose.foundation.lazy.grid.LazyGridSpanLayoutProvider.LineConfiguration
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,10 +20,13 @@ import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.app.mobile.shared.compose.layout.foundation.LazyGrid
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LazyWeightedVerticalGrid(
     modifier: Modifier = Modifier,
-    state: LazyGridState = rememberLazyGridState(),
+    state: LazyGridState = rememberLazyGridState(
+        cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.5f),
+    ),
     targetItemWidth: Dp = 144.dp,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     spacing: Dp = 0.dp,
