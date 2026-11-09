@@ -20,8 +20,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -65,6 +65,8 @@ fun MainGameContextActions(
             sheetState = modalSheetState,
             onDismissRequest = { selectedGameState.value = null },
         ) {
+            LemuroidGameListRow(game = selectedGame)
+            HorizontalDivider()
             ContextActionContent(
                 selectedGame = selectedGame,
                 onGamePlay = onGamePlay,
@@ -97,8 +99,6 @@ private fun ContextActionContent(
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Bottom)),
     ) {
-        LemuroidGameListRow(game = selectedGame)
-        Divider()
         ContextActionEntry(
             label = stringResource(id = R.string.game_context_menu_resume),
             icon = Icons.Default.PlayArrow,
