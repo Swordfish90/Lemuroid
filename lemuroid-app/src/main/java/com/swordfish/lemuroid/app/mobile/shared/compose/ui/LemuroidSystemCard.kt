@@ -1,8 +1,5 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,17 +28,10 @@ fun LemuroidSystemCard(
             )
         }
 
-    ElevatedCard(
+    LemuroidCard(
         modifier = modifier,
         onClick = onClick,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth(),
-        ) {
-            LemuroidSystemImage(system)
-            LemuroidTexts(title = title, subtitle = subtitle)
-        }
-    }
+        image = { LemuroidSystemImage(system) },
+        texts = { LemuroidTexts(title = title, subtitle = subtitle) },
+    )
 }
