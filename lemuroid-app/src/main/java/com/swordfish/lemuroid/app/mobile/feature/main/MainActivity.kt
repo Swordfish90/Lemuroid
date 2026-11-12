@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -215,6 +218,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             }
 
         NavigationSuiteScaffold(
+            modifier = Modifier.onPreviewKeyEvent { handleTabInput(it, currentRoute, navController) },
             navigationSuiteType = navigationSuiteType,
             navigationItemVerticalArrangement = Arrangement.Center,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
@@ -462,6 +466,21 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 confirmButton = { },
             )
         }
+    }
+
+    private fun handleTabInput(event: ComposeKeyEvent, currentRoute: MainRoute, navController: NavHostController): Boolean {
+        val keyEvent = event.nativeKeyEvent
+        val direction = when (keyEvent.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_L1 -> -1
+            KeyEvent.KEYCODE_BUTTON_R1 -> 1
+            else -> return false
+        }
+        if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+            val tabs = MainNavigationRoutes.entries
+            val index = tabs.indexOfFirst { it.route == currentRoute.root }
+            tabs.getOrNull(index + direction)?.let { navController.navigateToTab(it.route) }
+        }
+        return true
     }
 
     override fun activity(): Activity = this

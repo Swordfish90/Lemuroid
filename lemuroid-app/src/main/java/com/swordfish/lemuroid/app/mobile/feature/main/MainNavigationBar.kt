@@ -29,11 +29,15 @@ fun MainNavigationBar(
             },
             selected = isSelected,
             onClick = {
-                navController.navigate(destination.route.route) {
-                    popUpTo(navController.graph.findStartDestination().id)
-                    launchSingleTop = true
-                }
+                navController.navigateToTab(destination.route)
             },
         )
+    }
+}
+
+fun NavHostController.navigateToTab(route: MainRoute) {
+    navigate(route.route) {
+        popUpTo(graph.findStartDestination().id)
+        launchSingleTop = true
     }
 }
