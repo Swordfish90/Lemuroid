@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
+import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsListMultiSelect
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
@@ -58,7 +58,7 @@ private fun SaveSyncSettingsScreenContent(
             .value
 
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
-        LemuroidCardSettingsGroup {
+        LemuroidSettingsGroup {
             LemuroidSettingsMenuLink(
                 title = {
                     Text(
