@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
+import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 import com.swordfish.lemuroid.lib.bios.Bios
@@ -56,7 +56,7 @@ private fun BiosScreenContent(
 
 @Composable
 private fun DetectedEntries(detected: List<Bios>) {
-    LemuroidCardSettingsGroup(
+    LemuroidSettingsGroup(
         title = { Text(text = stringResource(id = R.string.settings_bios_category_detected)) },
     ) {
         detected.forEach {
@@ -67,7 +67,7 @@ private fun DetectedEntries(detected: List<Bios>) {
 
 @Composable
 private fun SupportedEntries(supported: List<Bios>) {
-    LemuroidCardSettingsGroup(
+    LemuroidSettingsGroup(
         title = { Text(text = stringResource(id = R.string.settings_bios_category_not_detected)) },
     ) {
         supported.forEach {

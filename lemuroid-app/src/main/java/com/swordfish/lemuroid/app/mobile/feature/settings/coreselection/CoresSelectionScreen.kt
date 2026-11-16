@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
+import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 
@@ -67,7 +67,7 @@ private fun CoresSelectionScreenContent(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        LemuroidCardSettingsGroup {
+        LemuroidSettingsGroup {
             cores.forEach { (system, core) ->
                 val state = rememberMemoryIntSettingState(system.systemCoreConfigs.indexOf(core))
 
