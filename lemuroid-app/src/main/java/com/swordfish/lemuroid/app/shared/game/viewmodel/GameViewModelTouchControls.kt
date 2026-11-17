@@ -11,10 +11,10 @@ import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.coroutines.safeCollect
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
-import com.swordfish.libretrodroid.GLRetroView
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_LEFT
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_RIGHT
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_DPAD
+import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_LEFT
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_RIGHT
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_DPAD
 import com.swordfish.touchinput.radial.layouts.shared.ComposeTouchLayouts
 import com.swordfish.touchinput.radial.settings.TouchControllerID
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
@@ -38,7 +38,6 @@ import kotlinx.coroutines.withContext
 class GameViewModelTouchControls(
     private val settingsManager: SettingsManager,
     private val touchControllerSettingsManager: TouchControllerSettingsManager,
-    private val retroGameView: GameViewModelRetroGameView,
     private val inputs: GameViewModelInput,
     private val tilt: GameViewModelTilt,
     private val sideEffects: GameViewModelSideEffects,
@@ -170,7 +169,7 @@ class GameViewModelTouchControls(
 
     private fun handleVirtualInputButton(event: InputEvent.Button) {
         val action = if (event.pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
-        retroGameView.retroGameView?.sendKeyEvent(action, event.id)
+        LibretroDroidSession.sendKeyEvent(action, event.id)
     }
 
     private fun handleVirtualInputDirection(
@@ -180,11 +179,11 @@ class GameViewModelTouchControls(
     ) {
         when (id) {
             ComposeTouchLayouts.MOTION_SOURCE_DPAD -> {
-                retroGameView.retroGameView?.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, xAxis, yAxis)
+                LibretroDroidSession.sendMotionEvent(LibretroDroidSession.MOTION_SOURCE_DPAD, xAxis, yAxis)
             }
 
             ComposeTouchLayouts.MOTION_SOURCE_LEFT_STICK -> {
-                retroGameView.retroGameView?.sendMotionEvent(
+                LibretroDroidSession.sendMotionEvent(
                     MOTION_SOURCE_ANALOG_LEFT,
                     xAxis,
                     yAxis,
@@ -192,7 +191,7 @@ class GameViewModelTouchControls(
             }
 
             ComposeTouchLayouts.MOTION_SOURCE_RIGHT_STICK -> {
-                retroGameView.retroGameView?.sendMotionEvent(
+                LibretroDroidSession.sendMotionEvent(
                     MOTION_SOURCE_ANALOG_RIGHT,
                     xAxis,
                     yAxis,
@@ -200,16 +199,16 @@ class GameViewModelTouchControls(
             }
 
             ComposeTouchLayouts.MOTION_SOURCE_DPAD_AND_LEFT_STICK -> {
-                retroGameView.retroGameView?.sendMotionEvent(
+                LibretroDroidSession.sendMotionEvent(
                     MOTION_SOURCE_ANALOG_LEFT,
                     xAxis,
                     yAxis,
                 )
-                retroGameView.retroGameView?.sendMotionEvent(MOTION_SOURCE_DPAD, xAxis, yAxis)
+                LibretroDroidSession.sendMotionEvent(MOTION_SOURCE_DPAD, xAxis, yAxis)
             }
 
             ComposeTouchLayouts.MOTION_SOURCE_RIGHT_DPAD -> {
-                retroGameView.retroGameView?.sendMotionEvent(
+                LibretroDroidSession.sendMotionEvent(
                     MOTION_SOURCE_ANALOG_RIGHT,
                     xAxis,
                     yAxis,

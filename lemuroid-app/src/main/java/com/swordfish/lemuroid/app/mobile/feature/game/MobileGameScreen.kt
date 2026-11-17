@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.RotateLeft
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -41,18 +40,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
+import com.swordfish.lemuroid.app.shared.game.GameSurface
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
+import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.touchinput.controller.R
 import com.swordfish.touchinput.radial.LemuroidPadTheme
 import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
@@ -116,27 +114,21 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             simulatedState = tiltSimulatedStates,
             simulatedControlIds = tiltSimulatedControls,
         ) {
-            val localContext = LocalContext.current
-            val lifecycle = LocalLifecycleOwner.current
-
             val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
             val viewportPosition = remember { mutableStateOf<Rect?>(null) }
 
-            AndroidView(
+            GameSurface(
+                viewModel = viewModel,
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
-                factory = {
-                    viewModel.createRetroView(localContext, lifecycle)
-                },
             )
 
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
 
             LaunchedEffect(fullPos, viewPos) {
-                val gameView = viewModel.retroGameView.retroGameViewFlow()
                 if (fullPos == null || viewPos == null) return@LaunchedEffect
                 val viewport =
                     RectF(
@@ -145,7 +137,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                         (viewPos.right - fullPos.left) / fullPos.width,
                         (viewPos.bottom - fullPos.top) / fullPos.height,
                     )
-                gameView.viewport = viewport
+                LibretroDroidSession.viewport = viewport
             }
 
             ConstraintLayout(
@@ -203,20 +195,6 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                         )
                     }
                 }
-            }
-        }
-
-        val isLoading =
-            viewModel.loadingState
-                .collectAsState(true)
-                .value
-
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
             }
         }
     }

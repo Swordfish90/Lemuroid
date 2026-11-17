@@ -31,14 +31,16 @@ import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
-import com.swordfish.lemuroid.lib.saves.SaveState
 import com.swordfish.lemuroid.lib.saves.SavesCoherencyEngine
 import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import com.swordfish.lemuroid.lib.storage.RomFiles
+import com.swordfish.libretrodroid.session.InitialState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import timber.log.Timber
 import java.io.File
 
@@ -67,8 +69,8 @@ class GameLoader(
         loadSave: Boolean,
         systemCoreConfig: SystemCoreConfig,
         directLoad: Boolean,
-    ): Flow<LoadingState> =
-        flow {
+    ): Flow<LoadingState> {
+        return flow {
             try {
                 emit(LoadingState.LoadingCore)
 
@@ -120,6 +122,10 @@ class GameLoader(
                         }
                     }.getOrElse { throw GameLoaderException(GameLoaderError.Saves) }
 
+                val initialState = quickSaveData
+                    ?.takeIf { it.metadata.version == systemCoreConfig.statesVersion }
+                    ?.let { InitialState(it.state, it.metadata.diskIndex) }
+
                 val coreVariables =
                     coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig)
                         .toTypedArray()
@@ -133,7 +139,7 @@ class GameLoader(
                             game,
                             coreLibrary,
                             gameFiles,
-                            quickSaveData,
+                            initialState,
                             saveRAMData,
                             coreVariables,
                             systemDirectory,
@@ -149,6 +155,8 @@ class GameLoader(
                 throw GameLoaderException(GameLoaderError.Generic)
             }
         }
+            .flowOn(Dispatchers.IO)
+    }
 
     private fun isArchitectureSupported(systemCoreConfig: SystemCoreConfig): Boolean {
         val supportedOnlyArchitectures = systemCoreConfig.supportedOnlyArchitectures ?: return true
@@ -175,7 +183,7 @@ class GameLoader(
         val game: Game,
         val coreLibrary: String,
         val gameFiles: RomFiles,
-        val quickSaveData: SaveState?,
+        val initialState: InitialState?,
         val saveRAMData: ByteArray?,
         val coreVariables: Array<CoreVariable>,
         val systemDirectory: File,

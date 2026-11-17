@@ -43,6 +43,7 @@ dependencies {
     implementation(deps.libs.retrofit)
     implementation(deps.libs.kotlin.serialization)
     implementation(deps.libs.kotlin.serializationJson)
+    implementation(deps.libs.libretrodroid)
     implementation(deps.libs.harmony)
     implementation(deps.libs.material)
     implementation(deps.libs.kotlinxCoroutinesAndroid)

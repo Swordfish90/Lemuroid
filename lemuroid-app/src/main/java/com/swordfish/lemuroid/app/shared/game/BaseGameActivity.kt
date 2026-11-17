@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -10,8 +11,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swordfish.lemuroid.app.mobile.feature.game.GameActivity
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
@@ -25,7 +30,6 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.tv.game.TVGameActivity
-import com.swordfish.lemuroid.common.animationDuration
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.common.dump
@@ -39,16 +43,14 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
+import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import dagger.Lazy
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
-@OptIn(DelicateCoroutinesApi::class)
 abstract class BaseGameActivity : ImmersiveActivity() {
     protected lateinit var game: Game
     private lateinit var system: GameSystem
@@ -97,27 +99,33 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         systemCoreConfig = intent.getSerializableExtra(EXTRA_SYSTEM_CORE_CONFIG) as SystemCoreConfig
         system = GameSystem.findById(game.systemId)
 
+        val loadSave = intent.getBooleanExtra(EXTRA_LOAD_SAVE, false)
+
         val viewModel by viewModels<BaseGameScreenViewModel> {
-            BaseGameScreenViewModel.Factory(
-                applicationContext,
-                game,
-                settingsManager,
-                inputDeviceManager,
-                controllerConfigsManager,
-                system,
-                systemCoreConfig,
-                sharedPreferences.get(),
-                savesManager,
-                statesManager,
-                statesPreviewManager,
-                coreVariablesManager,
-                rumbleManager,
-            )
+            viewModelFactory {
+                initializer {
+                    BaseGameScreenViewModel(
+                        applicationContext,
+                        game,
+                        settingsManager,
+                        inputDeviceManager,
+                        controllerConfigsManager,
+                        system,
+                        systemCoreConfig,
+                        sharedPreferences.get(),
+                        savesManager,
+                        statesManager,
+                        statesPreviewManager,
+                        coreVariablesManager,
+                        rumbleManager,
+                        gameLoader,
+                        loadSave,
+                    )
+                }
+            }
         }
 
         baseGameScreenViewModel = viewModel
-
-        lifecycle.addObserver(baseGameScreenViewModel)
 
         setContent {
             AppTheme {
@@ -125,16 +133,6 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     GameScreen(viewModel)
                 }
             }
-        }
-
-        lifecycleScope.launch {
-            baseGameScreenViewModel.loadGame(
-                applicationContext,
-                game,
-                systemCoreConfig,
-                gameLoader,
-                intent.getBooleanExtra(EXTRA_LOAD_SAVE, false),
-            )
         }
 
         onBackPressedDispatcher.addCallback(
@@ -146,7 +144,27 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             },
         )
 
+        registerLifecycleObservers()
         initialiseFlows()
+    }
+
+    private fun registerLifecycleObservers() {
+        lifecycle.addObserver(baseGameScreenViewModel.tilt)
+        lifecycle.addObserver(baseGameScreenViewModel.touchControls)
+        lifecycleScope.launch {
+            baseGameScreenViewModel.state.first { it.running }
+            lifecycle.addObserver(baseGameScreenViewModel.inputs)
+            lifecycle.addObserver(
+                object : DefaultLifecycleObserver {
+                    override fun onResume(owner: LifecycleOwner) = LibretroDroidSession.start()
+                    override fun onPause(owner: LifecycleOwner) = LibretroDroidSession.stop()
+                },
+            )
+            launchOnState(Lifecycle.State.RESUMED) {
+                baseGameScreenViewModel.updateCoreVariables()
+                baseGameScreenViewModel.processRumbleEvents()
+            }
+        }
     }
 
     @Composable
@@ -175,11 +193,13 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             ?.let { LemuroidCoreOption(exposedSetting, it) }
     }
 
-    private fun displayOptionsDialog(
+    private suspend fun displayOptionsDialog(
         currentTiltConfiguration: TiltConfiguration,
         tiltConfigurations: List<TiltConfiguration>,
     ) {
-        if (baseGameScreenViewModel.loadingState.value) {
+
+        val currentState = baseGameScreenViewModel.state.value
+        if (!currentState.running || currentState.busy) {
             return
         }
 
@@ -199,22 +219,22 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 this.putExtra(GameMenuContract.EXTRA_ADVANCED_CORE_OPTIONS, advancedOptions.toTypedArray())
                 this.putExtra(
                     GameMenuContract.EXTRA_CURRENT_DISK,
-                    baseGameScreenViewModel.retroGameView.retroGameView?.getCurrentDisk() ?: 0,
+                    LibretroDroidSession.getCurrentDisk(),
                 )
                 this.putExtra(
                     GameMenuContract.EXTRA_DISKS,
-                    baseGameScreenViewModel.retroGameView.retroGameView?.getAvailableDisks() ?: 0,
+                    LibretroDroidSession.getAvailableDisks(),
                 )
                 this.putExtra(GameMenuContract.EXTRA_GAME, game)
                 this.putExtra(GameMenuContract.EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
                 this.putExtra(
                     GameMenuContract.EXTRA_AUDIO_ENABLED,
-                    baseGameScreenViewModel.retroGameView.retroGameView?.audioEnabled,
+                    LibretroDroidSession.audioEnabled,
                 )
                 this.putExtra(GameMenuContract.EXTRA_FAST_FORWARD_SUPPORTED, system.fastForwardSupport)
                 this.putExtra(
                     GameMenuContract.EXTRA_FAST_FORWARD,
-                    (baseGameScreenViewModel.retroGameView.retroGameView?.frameSpeed ?: 1) > 1,
+                    LibretroDroidSession.frameSpeed > 1,
                 )
                 this.putExtra(GameMenuContract.EXTRA_CURRENT_TILT_CONFIG, currentTiltConfiguration)
                 // TODO PADS... Make sure to avoid passing this if a physical pad is connected.
@@ -226,15 +246,15 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     protected abstract fun getDialogClass(): Class<out Activity>
 
-    private fun getCoreOptions(): List<CoreOption> {
-        return baseGameScreenViewModel.retroGameView.retroGameView?.getVariables()
-            ?.mapNotNull {
+    private suspend fun getCoreOptions(): List<CoreOption> {
+        return LibretroDroidSession.getVariables()
+            .mapNotNull {
                 val coreOptionResult =
                     runCatching {
                         CoreOption.fromLibretroDroidVariable(it)
                     }
                 coreOptionResult.getOrNull()
-            } ?: listOf()
+            }
     }
 
     private suspend fun initializeViewModelsEffectsFlow() {
@@ -322,10 +342,6 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     private fun finishAndExitProcess() {
         onFinishTriggered()
-        GlobalScope.launch {
-            delay(animationDuration().toLong())
-            GameService.requestTermination()
-        }
         finish()
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
@@ -342,10 +358,10 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     override fun onDestroy() {
+        super.onDestroy()
         if (!isChangingConfigurations) {
             GameService.requestTermination()
         }
-        super.onDestroy()
     }
 
     override fun onActivityResult(
@@ -357,45 +373,35 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         if (requestCode == DIALOG_REQUEST) {
             Timber.i("Game menu dialog response: ${data?.extras.dump()}")
             if (data?.getBooleanExtra(GameMenuContract.RESULT_RESET, false) == true) {
-                GlobalScope.launch {
-                    baseGameScreenViewModel.reset()
-                }
+                baseGameScreenViewModel.reset()
             }
             if (data?.hasExtra(GameMenuContract.RESULT_SAVE) == true) {
-                GlobalScope.launch {
-                    baseGameScreenViewModel.saveSlot(data.getIntExtra(GameMenuContract.RESULT_SAVE, 0))
-                }
+                baseGameScreenViewModel.saveSlot(data.getIntExtra(GameMenuContract.RESULT_SAVE, 0))
             }
             if (data?.hasExtra(GameMenuContract.RESULT_LOAD) == true) {
-                GlobalScope.launch {
-                    baseGameScreenViewModel.loadSlot(data.getIntExtra(GameMenuContract.RESULT_LOAD, 0))
-                }
+                baseGameScreenViewModel.loadSlot(data.getIntExtra(GameMenuContract.RESULT_LOAD, 0))
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_QUIT, false) == true) {
                 baseGameScreenViewModel.requestFinish()
             }
             if (data?.hasExtra(GameMenuContract.RESULT_CHANGE_DISK) == true) {
                 val index = data.getIntExtra(GameMenuContract.RESULT_CHANGE_DISK, 0)
-                baseGameScreenViewModel.retroGameView.retroGameView?.changeDisk(index)
+                lifecycleScope.launch { LibretroDroidSession.changeDisk(index) }
             }
             if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_AUDIO) == true) {
-                baseGameScreenViewModel.retroGameView.retroGameView?.apply {
-                    this.audioEnabled =
-                        data.getBooleanExtra(
-                            GameMenuContract.RESULT_ENABLE_AUDIO,
-                            true,
-                        )
-                }
+                LibretroDroidSession.audioEnabled =
+                    data.getBooleanExtra(
+                        GameMenuContract.RESULT_ENABLE_AUDIO,
+                        true,
+                    )
             }
             if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_FAST_FORWARD) == true) {
-                baseGameScreenViewModel.retroGameView.retroGameView?.apply {
-                    val fastForwardEnabled =
-                        data.getBooleanExtra(
-                            GameMenuContract.RESULT_ENABLE_FAST_FORWARD,
-                            false,
-                        )
-                    this.frameSpeed = if (fastForwardEnabled) 2 else 1
-                }
+                val fastForwardEnabled =
+                    data.getBooleanExtra(
+                        GameMenuContract.RESULT_ENABLE_FAST_FORWARD,
+                        false,
+                    )
+                LibretroDroidSession.frameSpeed = if (fastForwardEnabled) 2 else 1
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, false) == true) {
                 baseGameScreenViewModel.showEditControls(true)
@@ -445,8 +451,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     putExtra(EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
                 },
                 REQUEST_PLAY_GAME,
+                ActivityOptions.makeCustomAnimation(activity, android.R.anim.fade_in, android.R.anim.fade_out).toBundle(),
             )
-            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
     }
 }
