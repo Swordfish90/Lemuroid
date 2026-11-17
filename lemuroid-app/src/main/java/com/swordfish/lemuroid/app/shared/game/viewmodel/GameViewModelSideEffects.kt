@@ -2,12 +2,11 @@ package com.swordfish.lemuroid.app.shared.game.viewmodel
 
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class GameViewModelSideEffects(private val scope: CoroutineScope) {
     sealed interface UiEffect {
@@ -29,17 +28,15 @@ class GameViewModelSideEffects(private val scope: CoroutineScope) {
         data object ToggleFastForward : UiEffect
     }
 
-    private val uiEffects = MutableSharedFlow<UiEffect>()
+    private val uiEffects = Channel<UiEffect>(Channel.BUFFERED)
 
     fun getUiEffects(): Flow<UiEffect> {
-        return uiEffects
+        return uiEffects.receiveAsFlow()
     }
 
     fun showToast(message: String) {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.ShowToast(message))
-            }
+            uiEffects.send(UiEffect.ShowToast(message))
         }
     }
 
@@ -51,49 +48,37 @@ class GameViewModelSideEffects(private val scope: CoroutineScope) {
             val currentTiltConfiguration = tilt.getTiltConfiguration().firstOrNull() ?: return@launch
             val tiltConfigurations = inputs.getAllTiltConfigurations()
 
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.ShowMenu(currentTiltConfiguration, tiltConfigurations))
-            }
+            uiEffects.send(UiEffect.ShowMenu(currentTiltConfiguration, tiltConfigurations))
         }
     }
 
     fun loadQuickSave() {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.LoadQuickSave)
-            }
+            uiEffects.send(UiEffect.LoadQuickSave)
         }
     }
 
     fun requestSuccessfulFinish() {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.SuccessfulFinish)
-            }
+            uiEffects.send(UiEffect.SuccessfulFinish)
         }
     }
 
     fun requestFailureFinish(message: String) {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.FailureFinish(message))
-            }
+            uiEffects.send(UiEffect.FailureFinish(message))
         }
     }
 
     fun saveQuickSave() {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.SaveQuickSave)
-            }
+            uiEffects.send(UiEffect.SaveQuickSave)
         }
     }
 
     fun toggleFastForward() {
         scope.launch {
-            withContext(Dispatchers.Main) {
-                uiEffects.emit(UiEffect.ToggleFastForward)
-            }
+            uiEffects.send(UiEffect.ToggleFastForward)
         }
     }
 }

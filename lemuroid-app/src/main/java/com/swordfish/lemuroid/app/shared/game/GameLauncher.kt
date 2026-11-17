@@ -9,7 +9,9 @@ import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class GameLauncher(
     private val coresSelection: CoresSelection,
@@ -31,7 +33,9 @@ class GameLauncher(
             val system = GameSystem.findById(game.systemId)
             val coreConfig = coresSelection.getCoreConfigForSystem(system)
             gameLaunchTaskHandler.handleGameStart(activity.applicationContext)
-            BaseGameActivity.launchGame(activity, coreConfig, game, loadSave, leanback)
+            withContext(Dispatchers.Main) {
+                BaseGameActivity.launchGame(activity, coreConfig, game, loadSave, leanback)
+            }
         }
 
         return true

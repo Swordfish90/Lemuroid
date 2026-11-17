@@ -25,10 +25,10 @@ import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.libretrodroid.Controller
-import com.swordfish.libretrodroid.GLRetroView
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_LEFT
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_RIGHT
-import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_DPAD
+import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_LEFT
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_RIGHT
+import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_DPAD
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -53,7 +53,6 @@ class GameViewModelInput(
     private val systemCoreConfig: SystemCoreConfig,
     private val inputDeviceManager: InputDeviceManager,
     private val controllerConfigsManager: ControllerConfigsManager,
-    private val retroGameView: GameViewModelRetroGameView,
     private val tilt: GameViewModelTilt,
     private val sideEffects: GameViewModelSideEffects,
     private val scope: CoroutineScope,
@@ -103,8 +102,8 @@ class GameViewModelInput(
         val xVal = events.maxByOrNull { abs(it.x) }?.x ?: 0f
         val yVal = events.maxByOrNull { abs(it.y) }?.y ?: 0f
 
-        retroGameView.retroGameView?.sendMotionEvent(MOTION_SOURCE_DPAD, xVal, yVal, port)
-        retroGameView.retroGameView?.sendMotionEvent(MOTION_SOURCE_ANALOG_LEFT, xVal, yVal, port)
+        LibretroDroidSession.sendMotionEvent(MOTION_SOURCE_DPAD, xVal, yVal, port)
+        LibretroDroidSession.sendMotionEvent(MOTION_SOURCE_ANALOG_LEFT, xVal, yVal, port)
 
         sendStickMotion(
             event,
@@ -123,7 +122,7 @@ class GameViewModelInput(
         port: Int,
     ) {
         val coords = retrieveCoordinates(event, xAxis, yAxis)
-        retroGameView.retroGameView?.sendMotionEvent(source, coords.x, coords.y, port)
+        LibretroDroidSession.sendMotionEvent(source, coords.x, coords.y, port)
     }
 
     private fun sendDPADMotion(
@@ -133,7 +132,7 @@ class GameViewModelInput(
         yAxis: Int,
         port: Int,
     ) {
-        retroGameView.retroGameView?.sendMotionEvent(
+        LibretroDroidSession.sendMotionEvent(
             source,
             event.getAxisValue(xAxis),
             event.getAxisValue(yAxis),
@@ -200,14 +199,13 @@ class GameViewModelInput(
         return inputDeviceManager.getEnabledInputsObservable()
     }
 
-    private fun updateControllers(controllers: Map<Int, ControllerConfig>) {
-        retroGameView.retroGameView
-            ?.getControllers()?.toIndexedMap()
-            ?.zipOnKeys(controllers, this::findControllerId)
-            ?.filterNotNullValues()
-            ?.forEach { (port, controllerId) ->
+    private suspend fun updateControllers(controllers: Map<Int, ControllerConfig>) {
+        LibretroDroidSession.getControllers().toIndexedMap()
+            .zipOnKeys(controllers, this::findControllerId)
+            .filterNotNullValues()
+            .forEach { (port, controllerId) ->
                 Timber.i("Controls setting $port to $controllerId")
-                retroGameView.retroGameView?.setControllerType(port, controllerId)
+                LibretroDroidSession.setControllerType(port, controllerId)
             }
     }
 
@@ -253,7 +251,6 @@ class GameViewModelInput(
     }
 
     private suspend fun initializeControllerConfigsFlow() {
-        retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
         controllerConfigsState.safeCollect {
             updateControllers(it)
         }
@@ -331,7 +328,7 @@ class GameViewModelInput(
                 }
 
                 port?.let {
-                    retroGameView.retroGameView?.sendKeyEvent(action, bindKeyCode, it)
+                    LibretroDroidSession.sendKeyEvent(action, bindKeyCode, it)
                 }
             }
     }
@@ -363,7 +360,7 @@ class GameViewModelInput(
             }
             .scan(emptySet<SingleAxisEvent>()) { prev, next ->
                 next.minus(prev).forEach {
-                    retroGameView.retroGameView?.sendKeyEvent(it.action, it.keyCode, it.port)
+                    LibretroDroidSession.sendKeyEvent(it.action, it.keyCode, it.port)
                 }
                 next
             }
@@ -388,7 +385,6 @@ class GameViewModelInput(
 
     private suspend fun initializeControllersConfigFlow() {
         try {
-            retroGameView.waitRetroGameViewInitialized()
             val controllers = controllerConfigsManager.getControllerConfigs(system.id, systemCoreConfig)
             controllerConfigsState.value = controllers
         } catch (e: Exception) {

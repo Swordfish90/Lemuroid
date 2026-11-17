@@ -1,54 +1,69 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelRetroGameView
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import com.swordfish.lemuroid.common.longAnimationDuration
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BaseGameScreen(
     viewModel: BaseGameScreenViewModel,
     gameScreen: @Composable (BaseGameScreenViewModel) -> Unit,
 ) {
-    val gameState =
-        viewModel.getGameState()
-            .collectAsState(GameViewModelRetroGameView.GameState.Uninitialized)
-            .value
+    val state by viewModel.state.collectAsState()
+    val fadeDuration = LocalContext.current.longAnimationDuration()
 
-    val isGameReady =
-        gameState is GameViewModelRetroGameView.GameState.Loaded ||
-            gameState is GameViewModelRetroGameView.GameState.Ready
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+    ) {
+        if (state.running) {
+            gameScreen(viewModel)
+        }
 
-    if (isGameReady) {
-        gameScreen(viewModel)
-    } else {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
+        AnimatedVisibility(
+            visible = state.displayOverlay,
+            enter = fadeIn(tween(fadeDuration)),
+            exit = fadeOut(tween(fadeDuration)),
         ) {
-            Column(
-                modifier = Modifier.wrapContentSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                CircularProgressIndicator()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) { }
+        }
 
-                val message = if (gameState is GameViewModelRetroGameView.GameState.Loading) gameState.message else null
-                AnimatedVisibility(message != null) {
-                    Text(text = message!!, color = MaterialTheme.colorScheme.onBackground)
-                }
-            }
+        AnimatedVisibility(
+            visible = state.displayLoading,
+            modifier = Modifier.align(Alignment.Center),
+            enter = fadeIn(tween(fadeDuration)),
+            exit = fadeOut(tween(fadeDuration)),
+        ) {
+            ContainedLoadingIndicator()
         }
     }
 }
