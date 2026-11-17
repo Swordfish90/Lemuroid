@@ -1,6 +1,8 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import android.os.Build
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.RippleDefaults
@@ -11,6 +13,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import com.swordfish.lemuroid.app.utils.android.compose.CenterFocusedItemSpec
 
 private val LightColorScheme =
     lightColorScheme(
@@ -90,8 +93,9 @@ private val DarkColorScheme =
         surfaceContainerHighest = surfaceContainerHighestDark,
     )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AppTheme(
+fun LemuroidTheme(
     darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
@@ -105,7 +109,10 @@ fun AppTheme(
         }
 
     MaterialTheme(colorScheme = colors) {
-        CompositionLocalProvider(LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingRippleThemeConfiguration) {
+        CompositionLocalProvider(
+            LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingRippleThemeConfiguration,
+            LocalBringIntoViewSpec provides CenterFocusedItemSpec,
+        ) {
             content()
         }
     }

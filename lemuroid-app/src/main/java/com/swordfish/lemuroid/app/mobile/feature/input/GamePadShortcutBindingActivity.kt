@@ -12,7 +12,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.ShortcutBindingUpdater
 import com.swordfish.lemuroid.lib.android.RetrogradeActivity
@@ -31,7 +31,7 @@ class GamePadShortcutBindingActivity : RetrogradeActivity() {
         shortcutBindingUpdater = ShortcutBindingUpdater(inputDeviceManager, intent)
 
         setContent {
-            AppTheme {
+            LemuroidTheme {
                 val focusRequester = remember { FocusRequester() }
 
                 AlertDialog(
