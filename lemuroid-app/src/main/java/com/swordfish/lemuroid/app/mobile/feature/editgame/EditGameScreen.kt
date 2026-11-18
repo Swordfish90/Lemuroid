@@ -3,7 +3,6 @@ package com.swordfish.lemuroid.app.mobile.feature.editgame
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,16 +16,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,9 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -106,7 +106,7 @@ private fun EditGameScreenContent(
             }
         },
         actions = {
-            TextButton(onClick = onSave, enabled = !state.busy && state.draft.title.isNotBlank()) {
+            TextButton(onClick = onSave, enabled = !state.busy && viewModel.title.text.isNotBlank()) {
                 Text(stringResource(R.string.game_edit_save))
             }
         },
@@ -130,16 +130,15 @@ private fun EditGameScreenContent(
                 },
             ) {
                 EditGameArtwork(
-                    game = state.draft.copy(coverFrontUrl = state.pickedImage ?: state.draft.coverFrontUrl),
+                    game = viewModel.gameWithArtwork,
                     enabled = !state.busy,
                     onPickImage = { imagePicker.launch("image/*") },
                     modifier = Modifier.gridItem(alignment = Alignment.TopCenter),
                 )
                 EditGameDetails(
-                    game = state.draft,
+                    title = viewModel.title,
+                    developer = viewModel.developer,
                     enabled = !state.busy,
-                    onTitleChange = viewModel::changeTitle,
-                    onDeveloperChange = viewModel::changeDeveloper,
                     onChooseDatabase = { viewModel.showDatabase(true) },
                     onRestoreDefaults = viewModel::restoreDefaults,
                 )
@@ -155,35 +154,28 @@ private fun EditGameArtwork(
     onPickImage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    Card(
+        onClick = onPickImage,
+        enabled = enabled,
+        modifier = modifier.width(160.dp),
     ) {
         LemuroidSmallGameImage(
-            modifier = Modifier
-                .size(160.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(
-                    enabled = enabled,
-                    role = Role.Button,
-                    onClickLabel = stringResource(R.string.game_edit_pick_artwork),
-                    onClick = onPickImage,
-                ),
+            modifier = Modifier.size(160.dp),
             game = game,
         )
-        TextButton(onClick = onPickImage, enabled = enabled) {
-            Text(stringResource(R.string.game_edit_pick_artwork))
+        Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = stringResource(R.string.game_edit_pick_artwork),
+            )
         }
     }
 }
 
 @Composable
 private fun EditGameDetails(
-    game: Game,
+    title: TextFieldState,
+    developer: TextFieldState,
     enabled: Boolean,
-    onTitleChange: (String) -> Unit,
-    onDeveloperChange: (String) -> Unit,
     onChooseDatabase: () -> Unit,
     onRestoreDefaults: () -> Unit,
 ) {
@@ -191,18 +183,16 @@ private fun EditGameDetails(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         OutlinedTextField(
-            value = game.title,
-            onValueChange = onTitleChange,
+            state = title,
             label = { Text(stringResource(R.string.game_edit_title)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
         )
         OutlinedTextField(
-            value = game.developer.orEmpty(),
-            onValueChange = onDeveloperChange,
+            state = developer,
             label = { Text(stringResource(R.string.game_edit_developer)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
         )

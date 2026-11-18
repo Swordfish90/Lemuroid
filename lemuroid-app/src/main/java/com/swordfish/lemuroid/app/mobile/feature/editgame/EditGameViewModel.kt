@@ -1,6 +1,8 @@
 package com.swordfish.lemuroid.app.mobile.feature.editgame
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
@@ -35,25 +37,38 @@ class EditGameViewModel(
     private val provider: LibretroDBMetadataProvider,
 ) : ViewModel() {
     data class UiState(
-        val draft: Game,
-        val pickedImage: String? = null,
         val choosingGame: Boolean = false,
         val confirmingDiscard: Boolean = false,
         val busy: Boolean = false,
         val shouldDismiss: Boolean = false,
     ) : Serializable
 
-    private val mutableState = savedState.getMutableStateFlow("state", UiState(draft = game)).apply {
+    private val mutableState = savedState.getMutableStateFlow("state", UiState()).apply {
         value = value.copy(busy = false, shouldDismiss = false)
     }
     val state = mutableState.asStateFlow()
+    val title by savedState.saveable(saver = TextFieldState.Saver) {
+        TextFieldState(game.title)
+    }
+    val developer by savedState.saveable(saver = TextFieldState.Saver) {
+        TextFieldState(game.developer.orEmpty())
+    }
+
+    var coverFrontUrl by savedState.saveable { mutableStateOf(game.coverFrontUrl) }
+
+    var pickedImage by savedState.saveable { mutableStateOf<String?>(null) }
+
+    val gameWithArtwork: Game
+        get() = game.copy(coverFrontUrl = pickedImage ?: coverFrontUrl)
+
     val hasUnsavedChanges: Boolean
         get() {
-            val current = state.value
-            return current.draft.title != game.title ||
-                current.draft.developer.orEmpty() != game.developer.orEmpty() ||
-                current.draft.coverFrontUrl != game.coverFrontUrl ||
-                current.pickedImage != null
+            return sequenceOf(
+                title.text.toString() != game.title,
+                developer.text.toString() != game.developer.orEmpty(),
+                coverFrontUrl != game.coverFrontUrl,
+                pickedImage != null,
+            ).any { it }
         }
 
     val query by savedState.saveable(saver = TextFieldState.Saver) { TextFieldState() }
@@ -77,20 +92,8 @@ class EditGameViewModel(
         )
     }
 
-    private fun updateDraft(draft: Game, pickedImage: String? = null) {
-        mutableState.update { it.copy(draft = draft, pickedImage = pickedImage) }
-    }
-
-    fun changeTitle(title: String) {
-        updateDraft(state.value.draft.copy(title = title), state.value.pickedImage)
-    }
-
-    fun changeDeveloper(developer: String) {
-        updateDraft(state.value.draft.copy(developer = developer), state.value.pickedImage)
-    }
-
     fun pickImage(uri: String) {
-        updateDraft(state.value.draft, uri)
+        pickedImage = uri
     }
 
     fun showDatabase(show: Boolean) {
@@ -117,13 +120,10 @@ class EditGameViewModel(
     }
 
     fun chooseGame(game: Game) {
-        updateDraft(
-            state.value.draft.copy(
-                title = game.title,
-                developer = game.developer,
-                coverFrontUrl = game.coverFrontUrl,
-            ),
-        )
+        title.setTextAndPlaceCursorAtEnd(game.title)
+        developer.setTextAndPlaceCursorAtEnd(game.developer.orEmpty())
+        coverFrontUrl = game.coverFrontUrl
+        pickedImage = null
         showDatabase(false)
     }
 
@@ -143,11 +143,17 @@ class EditGameViewModel(
 
     fun save() {
         val current = state.value
-        if (current.busy || current.shouldDismiss || current.draft.title.isBlank()) return
+        if (current.busy || current.shouldDismiss || title.text.isBlank()) return
+        val updatedGame = game.copy(
+            title = title.text.toString(),
+            developer = developer.text.toString(),
+            coverFrontUrl = coverFrontUrl,
+        )
+        val image = pickedImage?.toUri()
         mutableState.update { it.copy(busy = true) }
         viewModelScope.launch {
             try {
-                library.updateGamePresentation(game, current.draft, current.pickedImage?.toUri())
+                library.updateGamePresentation(game, updatedGame, image)
                 mutableState.update { it.copy(shouldDismiss = true) }
             } catch (exception: Exception) {
                 Timber.e(exception, "Could not save game")
