@@ -53,6 +53,7 @@ class HomeViewModel(
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
+        val showCitraDeprecatedCard: Boolean = false,
     )
 
     val games = buildFlowPaging(20, viewModelScope) { retrogradeDb.gameDao().selectByLastPlayed() }
@@ -85,12 +86,14 @@ class HomeViewModel(
         indexInProgress: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
+        showCitraWarning: Boolean,
     ): UIState =
         UIState(
             indexInProgress = indexInProgress,
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
+            showCitraDeprecatedCard = showCitraWarning,
         )
 
     init {
@@ -101,6 +104,7 @@ class HomeViewModel(
                     pendingOperations(appContext),
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
+                    citraWarningNotification(),
                     ::buildViewState,
                 )
 
@@ -146,5 +150,11 @@ class HomeViewModel(
         coresSelection
             .getSelectedCores()
             .map { cores -> cores.any { it.coreConfig.coreID == CoreID.DESMUME } }
+            .distinctUntilChanged()
+
+    private fun citraWarningNotification(): Flow<Boolean> =
+        coresSelection
+            .getSelectedCores()
+            .map { cores -> cores.any { it.coreConfig.coreID == CoreID.CITRA } }
             .distinctUntilChanged()
 }

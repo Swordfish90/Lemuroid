@@ -313,7 +313,8 @@ abstract class LemuroidApplicationModule {
         fun coresSelection(
             sharedPreferences: Lazy<SharedPreferences>,
             desmumeMigrationHandler: DesmumeMigrationHandler,
-        ) = CoresSelection(sharedPreferences, desmumeMigrationHandler)
+            directoriesManager: DirectoriesManager,
+        ) = CoresSelection(sharedPreferences, desmumeMigrationHandler, directoriesManager)
 
         @Provides
         @PerApp

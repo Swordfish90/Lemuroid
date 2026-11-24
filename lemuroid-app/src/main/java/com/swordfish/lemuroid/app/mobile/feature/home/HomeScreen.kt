@@ -147,7 +147,21 @@ private fun HomeScreenContent(
                 HomeNotification(
                     titleId = R.string.home_notification_desmume_deprecated_title,
                     messageId = R.string.home_notification_desmume_deprecated_message,
-                    actionId = R.string.home_notification_desmume_deprecated_action,
+                    actionId = R.string.home_notification_change_core_action,
+                    onAction = onOpenCoreSelection,
+                )
+            }
+        }
+        if (state.showCitraDeprecatedCard) {
+            item(
+                key = "notice-citra-deprecated",
+                contentType = "notice",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
+                HomeNotification(
+                    titleId = R.string.home_notification_citra_deprecated_title,
+                    messageId = R.string.home_notification_citra_deprecated_message,
+                    actionId = R.string.home_notification_change_core_action,
                     onAction = onOpenCoreSelection,
                 )
             }

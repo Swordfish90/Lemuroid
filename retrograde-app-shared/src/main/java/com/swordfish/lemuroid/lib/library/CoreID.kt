@@ -101,9 +101,14 @@ enum class CoreID(
         "Beetle Cygne",
         "libmednafen_wswan_libretro_android.so",
     ),
+    AZAHAR(
+        "azahar",
+        "Azahar",
+        "libazahar_libretro_android.so",
+    ),
     CITRA(
         "citra",
-        "Citra",
+        "Citra (Deprecated)",
         "libcitra_libretro_android.so",
     ),
     DOSBOX_PURE(
