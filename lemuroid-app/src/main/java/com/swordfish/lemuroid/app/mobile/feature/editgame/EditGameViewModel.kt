@@ -43,9 +43,10 @@ class EditGameViewModel(
         val shouldDismiss: Boolean = false,
     ) : Serializable
 
-    private val mutableState = savedState.getMutableStateFlow("state", UiState()).apply {
-        value = value.copy(busy = false, shouldDismiss = false)
-    }
+    private val mutableState =
+        savedState.getMutableStateFlow("state", UiState()).apply {
+            value = value.copy(busy = false, shouldDismiss = false)
+        }
     val state = mutableState.asStateFlow()
     val title by savedState.saveable(saver = TextFieldState.Saver) {
         TextFieldState(game.title)
@@ -73,14 +74,14 @@ class EditGameViewModel(
 
     val query by savedState.saveable(saver = TextFieldState.Saver) { TextFieldState() }
 
-    val candidates = snapshotFlow { query.text.toString() }
-        .debounce(250.milliseconds)
-        .flatMapLatest { query ->
-            buildFlowPaging(30, viewModelScope) {
-                provider.searchGames(game.systemId, query)
-            }
-        }
-        .map { page -> page.map(::toGame) }
+    val candidates =
+        snapshotFlow { query.text.toString() }
+            .debounce(250.milliseconds)
+            .flatMapLatest { query ->
+                buildFlowPaging(30, viewModelScope) {
+                    provider.searchGames(game.systemId, query)
+                }
+            }.map { page -> page.map(::toGame) }
 
     private fun toGame(rom: LibretroRom): Game {
         val metadata = provider.convertToGameMetadata(rom)
@@ -144,11 +145,12 @@ class EditGameViewModel(
     fun save() {
         val current = state.value
         if (current.busy || current.shouldDismiss || title.text.isBlank()) return
-        val updatedGame = game.copy(
-            title = title.text.toString(),
-            developer = developer.text.toString(),
-            coverFrontUrl = coverFrontUrl,
-        )
+        val updatedGame =
+            game.copy(
+                title = title.text.toString(),
+                developer = developer.text.toString(),
+                coverFrontUrl = coverFrontUrl,
+            )
         val image = pickedImage?.toUri()
         mutableState.update { it.copy(busy = true) }
         viewModelScope.launch {
@@ -169,8 +171,7 @@ class EditGameViewModel(
         private val library: LemuroidLibrary,
         private val provider: LibretroDBMetadataProvider,
     ) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return EditGameViewModel(savedState, game, library, provider) as T
-        }
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            EditGameViewModel(savedState, game, library, provider) as T
     }
 }

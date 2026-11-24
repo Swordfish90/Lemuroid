@@ -32,13 +32,15 @@ fun MainBackgroundOperationPanel(
     onAction: (BackgroundOperationAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val icon = when (operation?.type) {
-        PendingOperationsMonitor.Operation.LIBRARY_INDEX -> Icons.Outlined.Folder
-        PendingOperationsMonitor.Operation.CORE_UPDATE -> Icons.Outlined.Downloading
-        PendingOperationsMonitor.Operation.SAVES_SYNC_PERIODIC,
-        PendingOperationsMonitor.Operation.SAVES_SYNC_ONE_SHOT -> Icons.Outlined.CloudSync
-        null -> Icons.Outlined.CloudSync
-    }
+    val icon =
+        when (operation?.type) {
+            PendingOperationsMonitor.Operation.LIBRARY_INDEX -> Icons.Outlined.Folder
+            PendingOperationsMonitor.Operation.CORE_UPDATE -> Icons.Outlined.Downloading
+            PendingOperationsMonitor.Operation.SAVES_SYNC_PERIODIC,
+            PendingOperationsMonitor.Operation.SAVES_SYNC_ONE_SHOT,
+            -> Icons.Outlined.CloudSync
+            null -> Icons.Outlined.CloudSync
+        }
 
     val presentation = operation?.details ?: BackgroundOperation("", "")
     BackgroundOperationNotification(presentation, icon, onAction, modifier)

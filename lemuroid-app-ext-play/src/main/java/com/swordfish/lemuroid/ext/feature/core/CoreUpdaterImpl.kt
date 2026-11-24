@@ -2,8 +2,8 @@ package com.swordfish.lemuroid.ext.feature.core
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import com.google.android.play.core.ktx.hasTerminalStatus
 import com.google.android.play.core.ktx.requestCancelInstall
 import com.google.android.play.core.ktx.requestInstall
@@ -18,18 +18,17 @@ import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.takeWhile
 import retrofit2.Retrofit
 import kotlin.time.Duration.Companion.seconds
-import androidx.core.net.toUri
 
 class CoreUpdaterImpl(
     private val directoriesManager: DirectoriesManager,
@@ -49,18 +48,19 @@ class CoreUpdaterImpl(
     override fun downloadCores(
         context: Context,
         coreIDs: List<CoreID>,
-    ): Flow<CoreUpdater.CoreProgress> = flow {
-        val installManager = SplitInstallManagerFactory.create(context)
-        val installSession = installCores(installManager, coreIDs, context)
+    ): Flow<CoreUpdater.CoreProgress> =
+        flow {
+            val installManager = SplitInstallManagerFactory.create(context)
+            val installSession = installCores(installManager, coreIDs, context)
 
-        try {
-            cancelPendingInstalls(installManager, installSession)
-        } catch (e: Throwable) {
-            log("Error while canceling pending installs: ${e.message}")
+            try {
+                cancelPendingInstalls(installManager, installSession)
+            } catch (e: Throwable) {
+                log("Error while canceling pending installs: ${e.message}")
+            }
+
+            log("downloadCores has terminated")
         }
-
-        log("downloadCores has terminated")
-    }
 
     private suspend fun installCores(
         installManager: SplitInstallManager,
@@ -90,7 +90,8 @@ class CoreUpdaterImpl(
         sessionId: Int,
         installManager: SplitInstallManager,
     ) {
-        installManager.requestProgressFlow()
+        installManager
+            .requestProgressFlow()
             .filter { it.sessionId() == sessionId }
             .onEach { log("Session status for id $sessionId updated to $it") }
             .takeWhile { !it.hasTerminalStatus }
@@ -127,7 +128,8 @@ class CoreUpdaterImpl(
         coreIDs: List<CoreID>,
     ) {
         val sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        coreIDs.asFlow()
+        coreIDs
+            .asFlow()
             .map { CoreID.getAssetManager(it) }
             .onEach { it.retrieveAssetsIfNeeded(api, directoriesManager, sharedPreferences) }
             .collect()

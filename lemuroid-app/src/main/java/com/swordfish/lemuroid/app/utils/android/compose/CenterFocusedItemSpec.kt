@@ -5,7 +5,9 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 
 @OptIn(ExperimentalFoundationApi::class)
 internal object CenterFocusedItemSpec : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        return offset - (containerSize - size) / 2f
-    }
+    override fun calculateScrollDistance(
+        offset: Float,
+        size: Float,
+        containerSize: Float,
+    ): Float = offset - (containerSize - size) / 2f
 }

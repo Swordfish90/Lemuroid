@@ -50,8 +50,8 @@ import com.swordfish.lemuroid.lib.core.CoresSelection
 import com.swordfish.lemuroid.lib.game.GameLoader
 import com.swordfish.lemuroid.lib.injection.PerActivity
 import com.swordfish.lemuroid.lib.injection.PerApp
-import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
+import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.dao.GameSearchDao
 import com.swordfish.lemuroid.lib.library.db.dao.Migrations
@@ -126,7 +126,6 @@ abstract class LemuroidApplicationModule {
 
     @Module
     companion object {
-
         @Provides
         @PerApp
         @JvmStatic
@@ -141,7 +140,8 @@ abstract class LemuroidApplicationModule {
         @PerApp
         @JvmStatic
         fun retrogradeDb(app: LemuroidApplication) =
-            Room.databaseBuilder(app, RetrogradeDatabase::class.java, RetrogradeDatabase.DB_NAME)
+            Room
+                .databaseBuilder(app, RetrogradeDatabase::class.java, RetrogradeDatabase.DB_NAME)
                 .addCallback(GameSearchDao.CALLBACK)
                 .addMigrations(GameSearchDao.MIGRATION, Migrations.VERSION_8_9)
                 .fallbackToDestructiveMigration()
@@ -196,7 +196,8 @@ abstract class LemuroidApplicationModule {
         @PerApp
         @JvmStatic
         fun okHttpClient(): OkHttpClient =
-            OkHttpClient.Builder()
+            OkHttpClient
+                .Builder()
                 .connectTimeout(1, TimeUnit.MINUTES)
                 .readTimeout(1, TimeUnit.MINUTES)
                 .build()
@@ -205,7 +206,8 @@ abstract class LemuroidApplicationModule {
         @PerApp
         @JvmStatic
         fun retrofit(): Retrofit =
-            Retrofit.Builder()
+            Retrofit
+                .Builder()
                 .baseUrl("https://example.com")
                 .addConverterFactory(
                     object : Converter.Factory() {
@@ -227,8 +229,7 @@ abstract class LemuroidApplicationModule {
                             return null
                         }
                     },
-                )
-                .build()
+                ).build()
 
         @Provides
         @PerApp

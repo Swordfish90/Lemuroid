@@ -18,8 +18,9 @@ import java.util.UUID
  *   - The URI never expires (it's a local file we own).
  *   - Cleanup is trivial: delete the file when the game or the custom artwork is removed.
  */
-class CustomCoverManager(private val appContext: Context) {
-
+class CustomCoverManager(
+    private val appContext: Context,
+) {
     /** Returns (and creates if necessary) the directory for custom covers. */
     private fun getCoversDirectory(): File =
         File(appContext.getExternalFilesDir(null), "custom-covers").apply {
@@ -37,11 +38,16 @@ class CustomCoverManager(private val appContext: Context) {
     }
 
     /** Build the cover file path for a given game id and extension. */
-    private fun coverFileForGame(gameId: Int, extension: String): File =
-        File(getCoversDirectory(), "cover_${gameId}.${UUID.randomUUID()}.$extension")
+    private fun coverFileForGame(
+        gameId: Int,
+        extension: String,
+    ): File = File(getCoversDirectory(), "cover_$gameId.${UUID.randomUUID()}.$extension")
 
     /** Copies to a new file so a failed edit preserves the previous cover. */
-    suspend fun importCover(gameId: Int, sourceUri: Uri): String =
+    suspend fun importCover(
+        gameId: Int,
+        sourceUri: Uri,
+    ): String =
         withContext(Dispatchers.IO) {
             val destFile = coverFileForGame(gameId, extensionForUri(sourceUri))
             try {

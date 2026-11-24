@@ -48,10 +48,10 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachReversed
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.fastSumBy
+import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sign
-import kotlinx.coroutines.CoroutineScope
 
 /**
  * Measures and calculates the positions for the currently visible items. The result is produced as
@@ -219,9 +219,12 @@ internal fun measureLazyGrid(
         // offscreen, this can happen if the content padding is larger than the available size.
         while (
             index < itemsCount &&
-                (currentMainAxisOffset < maxMainAxis ||
-                    currentMainAxisOffset <= 0 || // filling beforeContentPadding area
-                    visibleLines.isEmpty())
+            (
+                currentMainAxisOffset < maxMainAxis ||
+                    currentMainAxisOffset <= 0 ||
+                    // filling beforeContentPadding area
+                    visibleLines.isEmpty()
+            )
         ) {
             val measuredLine = measuredLineProvider.getAndMeasure(index)
             if (measuredLine.isEmpty()) {
@@ -231,7 +234,7 @@ internal fun measureLazyGrid(
             currentMainAxisOffset += measuredLine.mainAxisSizeWithSpacings
             if (
                 currentMainAxisOffset <= minOffset &&
-                    measuredLine.items.last().index != itemsCount - 1
+                measuredLine.items.last().index != itemsCount - 1
             ) {
                 // this line is offscreen and will not be visible. advance firstVisibleLineIndex
                 currentFirstLineIndex = index + 1
@@ -274,7 +277,7 @@ internal fun measureLazyGrid(
         val consumedScroll =
             if (
                 scrollToBeConsumed.fastRoundToInt().sign == scrollDelta.sign &&
-                    abs(scrollToBeConsumed.fastRoundToInt()) >= abs(scrollDelta)
+                abs(scrollToBeConsumed.fastRoundToInt()) >= abs(scrollDelta)
             ) {
                 scrollDelta.toFloat()
             } else {
@@ -288,7 +291,9 @@ internal fun measureLazyGrid(
         val scrollBackAmount: Float =
             if (isLookingAhead && scrollDelta > preScrollBackScrollDelta && unconsumedScroll <= 0) {
                 scrollDelta - preScrollBackScrollDelta + unconsumedScroll
-            } else 0f
+            } else {
+                0f
+            }
 
         // the initial offset for lines from visibleLines list
         requirePrecondition(currentFirstLineScrollOffset >= 0) { "negative initial offset" }
@@ -296,7 +301,12 @@ internal fun measureLazyGrid(
         var firstLine = visibleLines.firstOrNull()
 
         val firstItemIndex = firstLine?.items?.firstOrNull()?.index ?: 0
-        val lastItemIndex = visibleLines.lastOrNull()?.items?.lastOrNull()?.index ?: 0
+        val lastItemIndex =
+            visibleLines
+                .lastOrNull()
+                ?.items
+                ?.lastOrNull()
+                ?.index ?: 0
         val extraItemsBefore =
             calculateExtraItems(
                 pinnedItems = pinnedItems,
@@ -320,10 +330,12 @@ internal fun measureLazyGrid(
                 measuredLineProvider = measuredLineProvider,
                 filter = {
                     it in (lastItemIndex + 1) until itemsCount &&
-                        (!isLookingAhead ||
-                            !linesRetainedForLookahead.fastAny { line ->
-                                line.items.any { item -> item.index == it }
-                            })
+                        (
+                            !isLookingAhead ||
+                                !linesRetainedForLookahead.fastAny { line ->
+                                    line.items.any { item -> item.index == it }
+                                }
+                        )
                 },
             )
 
@@ -334,8 +346,8 @@ internal fun measureLazyGrid(
                 val size = visibleLines[i].mainAxisSizeWithSpacings
                 if (
                     currentFirstLineScrollOffset != 0 &&
-                        size <= currentFirstLineScrollOffset &&
-                        i != visibleLines.lastIndex
+                    size <= currentFirstLineScrollOffset &&
+                    i != visibleLines.lastIndex
                 ) {
                     currentFirstLineScrollOffset -= size
                     firstLine = visibleLines[i + 1]
@@ -361,8 +373,11 @@ internal fun measureLazyGrid(
         val positionedItems =
             calculateItemsOffsets(
                 lines =
-                    if (linesRetainedForLookahead.isEmpty()) visibleLines
-                    else visibleLines + linesRetainedForLookahead,
+                    if (linesRetainedForLookahead.isEmpty()) {
+                        visibleLines
+                    } else {
+                        visibleLines + linesRetainedForLookahead
+                    },
                 itemsBefore = extraItemsBefore,
                 itemsAfter = extraItemsAfter,
                 layoutWidth = layoutWidth,
@@ -515,7 +530,7 @@ private fun linesRetainedForLookahead(
                     for (i in size - 1 downTo 0) {
                         if (
                             this[i].index > lastVisibleItemIndex &&
-                                (i == 0 || this[i - 1].index <= lastVisibleItemIndex)
+                            (i == 0 || this[i - 1].index <= lastVisibleItemIndex)
                         ) {
                             found = this[i]
                             break
@@ -567,6 +582,7 @@ private fun calculateItemsOffsets(
     if (hasSpareSpace) {
         requirePrecondition(itemsBefore.isEmpty() && itemsAfter.isEmpty()) { "no items" }
         val linesCount = lines.size
+
         fun Int.reverseAware() = if (!reverseLayout) this else linesCount - this - 1
 
         val sizes = IntArray(linesCount) { index -> lines[index.reverseAware()].mainAxisSize }
@@ -577,7 +593,7 @@ private fun calculateItemsOffsets(
             }
         } else {
             with(
-                requirePreconditionNotNull(horizontalArrangement) { "null horizontalArrangement" }
+                requirePreconditionNotNull(horizontalArrangement) { "null horizontalArrangement" },
             ) {
                 // Enforces Ltr layout direction as it is mirrored with placeRelative later.
                 density.arrange(mainAxisLayoutSize, sizes, LayoutDirection.Ltr, offsets)
@@ -599,7 +615,7 @@ private fun calculateItemsOffsets(
                     absoluteOffset
                 }
             positionedItems.addAllFromArray(
-                line.position(relativeOffset, layoutWidth, layoutHeight)
+                line.position(relativeOffset, layoutWidth, layoutHeight),
             )
         }
     } else {

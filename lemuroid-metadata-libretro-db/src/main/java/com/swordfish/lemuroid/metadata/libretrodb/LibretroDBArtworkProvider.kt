@@ -9,7 +9,9 @@ import com.swordfish.lemuroid.metadata.libretrodb.db.entity.LibretroRom
 import java.text.Normalizer
 import java.util.Locale
 
-class LibretroDBArtworkProvider(private val dbManager: LibretroDBManager) {
+class LibretroDBArtworkProvider(
+    private val dbManager: LibretroDBManager,
+) {
     suspend fun resolve(metadata: GameMetadata): GameMetadata {
         if (metadata.thumbnail != null) return metadata
 
@@ -64,7 +66,10 @@ class LibretroDBArtworkProvider(private val dbManager: LibretroDBManager) {
         return title
     }
 
-    private fun hasRegion(name: String, region: String): Boolean =
+    private fun hasRegion(
+        name: String,
+        region: String,
+    ): Boolean =
         TAGS.findAll(name).any { match ->
             match.groupValues[1].split(',').any { it.trim() == region }
         }

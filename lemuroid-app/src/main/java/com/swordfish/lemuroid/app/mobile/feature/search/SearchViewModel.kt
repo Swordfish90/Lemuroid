@@ -3,11 +3,11 @@ package com.swordfish.lemuroid.app.mobile.feature.search
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewmodel.compose.saveable
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
@@ -23,11 +23,15 @@ import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-class SearchViewModel(private val retrogradeDb: RetrogradeDatabase, savedState: SavedStateHandle) : ViewModel() {
-    class Factory(val retrogradeDb: RetrogradeDatabase, val savedState: SavedStateHandle) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return SearchViewModel(retrogradeDb, savedState) as T
-        }
+class SearchViewModel(
+    private val retrogradeDb: RetrogradeDatabase,
+    savedState: SavedStateHandle,
+) : ViewModel() {
+    class Factory(
+        val retrogradeDb: RetrogradeDatabase,
+        val savedState: SavedStateHandle,
+    ) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = SearchViewModel(retrogradeDb, savedState) as T
     }
 
     enum class UIState { Idle, Loading, Ready }
@@ -42,8 +46,7 @@ class SearchViewModel(private val retrogradeDb: RetrogradeDatabase, savedState: 
             .debounce(400.milliseconds)
             .flatMapLatest {
                 Pager(PagingConfig(20)) { retrogradeDb.gameSearchDao().search(it) }.flow
-            }
-            .cachedIn(viewModelScope)
+            }.cachedIn(viewModelScope)
 
     val searchState: Flow<UIState> = queryText.flatMapLatest { searchStatesForQuery(it) }
 

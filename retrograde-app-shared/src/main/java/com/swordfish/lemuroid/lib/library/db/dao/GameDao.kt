@@ -77,7 +77,12 @@ interface GameDao {
     fun delete(games: List<Game>)
 
     @Query("UPDATE games SET title = :title, developer = :developer, coverFrontUrl = :coverUrl WHERE id = :gameId")
-    suspend fun updatePresentation(gameId: Int, title: String, developer: String?, coverUrl: String?)
+    suspend fun updatePresentation(
+        gameId: Int,
+        title: String,
+        developer: String?,
+        coverUrl: String?,
+    )
 
     @Update
     suspend fun update(game: Game)
@@ -86,4 +91,7 @@ interface GameDao {
     fun update(games: List<Game>)
 }
 
-data class SystemCount(val systemId: String, val count: Int)
+data class SystemCount(
+    val systemId: String,
+    val count: Int,
+)

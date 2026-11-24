@@ -9,9 +9,8 @@ import javax.inject.Qualifier
 annotation class WorkerInjectorMap
 
 interface HasWorkerInjector {
-    fun workerInjector():
-        Map<
-            Class<out ListenableWorker>,
-            @JvmSuppressWildcards AndroidInjector.Factory<out ListenableWorker>,
-        >
+    fun workerInjector(): Map<
+        Class<out ListenableWorker>,
+        @JvmSuppressWildcards AndroidInjector.Factory<out ListenableWorker>,
+    >
 }

@@ -23,19 +23,24 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LemuroidSearchView(state: TextFieldState, modifier: Modifier = Modifier) {
+fun LemuroidSearchView(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+) {
     val focusManager = LocalFocusManager.current
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(TopAppBarDefaults.TopAppBarExpandedHeight),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(TopAppBarDefaults.TopAppBarExpandedHeight),
         contentAlignment = Alignment.Center,
     ) {
         OutlinedTextField(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 8.dp),
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 8.dp),
             state = state,
             shape = RoundedCornerShape(100),
             contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(8.dp, 8.dp, 8.dp, 8.dp),

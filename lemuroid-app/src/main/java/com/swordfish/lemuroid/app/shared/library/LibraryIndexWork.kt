@@ -1,10 +1,10 @@
 package com.swordfish.lemuroid.app.shared.library
 
 import android.content.Context
-import com.swordfish.lemuroid.R
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.background.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
 import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
@@ -16,13 +16,15 @@ import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
-class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
-    CoroutineWorker(context, workerParams) {
+class LibraryIndexWork(
+    context: Context,
+    workerParams: WorkerParameters,
+) : CoroutineWorker(context, workerParams) {
     @Inject
     lateinit var lemuroidLibrary: LemuroidLibrary
 
@@ -34,7 +36,9 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
         val foregroundInfo =
             createSyncForegroundInfo(
                 NotificationsManager.LIBRARY_INDEXING_NOTIFICATION_ID,
-                notificationsManager.libraryIndexingNotification(applicationContext.getString(R.string.library_index_notification_message)),
+                notificationsManager.libraryIndexingNotification(
+                    applicationContext.getString(R.string.library_index_notification_message),
+                ),
             )
 
         setForeground(foregroundInfo)
@@ -43,12 +47,13 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
             withContext(Dispatchers.IO) {
                 kotlin.runCatching {
                     val progressMessages =
-                        lemuroidLibrary.indexLibrary()
+                        lemuroidLibrary
+                            .indexLibrary()
                             .map { progress ->
                                 applicationContext.getString(
                                     R.string.background_scan_progress,
                                     progress.filesProcessed,
-                                    progress.gamesFound
+                                    progress.gamesFound,
                                 )
                             }
                     reportBackgroundProgress(

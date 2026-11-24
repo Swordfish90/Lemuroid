@@ -15,24 +15,26 @@ import android.text.TextPaint
 abstract class BaseCoverPlaceholderDrawable(
     private val backgroundColor: Int,
 ) : Drawable() {
-    protected val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = TEXT_COLOR
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    }
+    protected val paint =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = TEXT_COLOR
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
 
     private var drawableAlpha = 255
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
-        backgroundShader = LinearGradient(
-            bounds.left.toFloat(),
-            bounds.top.toFloat(),
-            bounds.right.toFloat(),
-            bounds.bottom.toFloat(),
-            backgroundColor,
-            backgroundColor.darken(),
-            Shader.TileMode.CLAMP,
-        )
+        backgroundShader =
+            LinearGradient(
+                bounds.left.toFloat(),
+                bounds.top.toFloat(),
+                bounds.right.toFloat(),
+                bounds.bottom.toFloat(),
+                backgroundColor,
+                backgroundColor.darken(),
+                Shader.TileMode.CLAMP,
+            )
     }
 
     private var backgroundShader: LinearGradient? = null
@@ -51,7 +53,11 @@ abstract class BaseCoverPlaceholderDrawable(
         paint.alpha = scaledAlpha(alpha)
     }
 
-    protected fun fitSingleLine(text: String, textSize: Float, maxWidth: Float) {
+    protected fun fitSingleLine(
+        text: String,
+        textSize: Float,
+        maxWidth: Float,
+    ) {
         paint.textSize = textSize
         val measuredWidth = paint.measureText(text)
         if (measuredWidth > maxWidth) {

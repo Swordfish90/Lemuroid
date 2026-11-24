@@ -18,7 +18,10 @@ import dagger.android.AndroidInjector
 import dagger.android.support.DaggerApplication
 import javax.inject.Inject
 
-class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderFactory {
+class LemuroidApplication :
+    DaggerApplication(),
+    HasWorkerInjector,
+    ImageLoaderFactory {
     @Inject
     @WorkerInjectorMap
     lateinit var workerInjector:
@@ -48,17 +51,14 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
         ContextHandler.attachBaseContext(base)
     }
 
-    override fun applicationInjector(): AndroidInjector<out DaggerApplication> {
-        return DaggerLemuroidApplicationComponent.builder().create(this)
-    }
+    override fun applicationInjector(): AndroidInjector<out DaggerApplication> =
+        DaggerLemuroidApplicationComponent.builder().create(this)
 
-    override fun workerInjector():
-        Map<
-            Class<out ListenableWorker>,
-            @JvmSuppressWildcards AndroidInjector.Factory<out ListenableWorker>,
-        > = workerInjector
+    override fun workerInjector(): Map<
+        Class<out ListenableWorker>,
+        @JvmSuppressWildcards AndroidInjector.Factory<out ListenableWorker>,
+    > =
+        workerInjector
 
-    override fun newImageLoader(): ImageLoader {
-        return CoverUtils.buildImageLoader(applicationContext)
-    }
+    override fun newImageLoader(): ImageLoader = CoverUtils.buildImageLoader(applicationContext)
 }

@@ -17,6 +17,7 @@ object AndroidWorkerInjection {
                 ?: throw IllegalArgumentException(
                     "No injector factory bound for Class<${worker.javaClass.name}>",
                 )
+
         @Suppress("UNCHECKED_CAST")
         val injector = factory as dagger.android.AndroidInjector.Factory<ListenableWorker>
         injector.create(worker).inject(worker)

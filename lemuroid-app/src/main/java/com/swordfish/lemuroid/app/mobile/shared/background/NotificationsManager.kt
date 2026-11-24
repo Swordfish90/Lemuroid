@@ -13,7 +13,8 @@ import com.swordfish.lemuroid.R
 
 class NotificationsManager(
     private val applicationContext: Context,
-    private val operationPresentationFactory: BackgroundOperationFactory = BackgroundOperationFactory(applicationContext),
+    private val operationPresentationFactory: BackgroundOperationFactory =
+        BackgroundOperationFactory(applicationContext),
 ) {
     fun gameRunningNotification(gameIntent: Intent): Notification {
         createDefaultNotificationChannel()
@@ -33,7 +34,8 @@ class NotificationsManager(
         val title = applicationContext.getString(R.string.game_running_notification_title_alternative)
 
         val builder =
-            NotificationCompat.Builder(applicationContext, DEFAULT_CHANNEL_ID)
+            NotificationCompat
+                .Builder(applicationContext, DEFAULT_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_lemuroid_tiny)
                 .setContentTitle(title)
                 .setContentText(applicationContext.getString(R.string.game_running_notification_message))
@@ -49,7 +51,10 @@ class NotificationsManager(
     fun libraryIndexingNotification(message: String): Notification =
         operationNotification(operationPresentationFactory.libraryIndexingPresentation(message))
 
-    fun installingCoresNotification(message: String, openStoreAction: Intent? = null): Notification =
+    fun installingCoresNotification(
+        message: String,
+        openStoreAction: Intent? = null,
+    ): Notification =
         operationNotification(operationPresentationFactory.installingCoresPresentation(message, openStoreAction))
 
     fun saveSyncNotification(message: String): Notification =
@@ -57,12 +62,14 @@ class NotificationsManager(
 
     private fun operationNotification(presentation: BackgroundOperation): Notification {
         createDefaultNotificationChannel()
-        val builder = NotificationCompat.Builder(applicationContext, DEFAULT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_lemuroid_tiny)
-            .setContentTitle(presentation.title)
-            .setContentText(presentation.message)
-            .setProgress(100, 0, true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+        val builder =
+            NotificationCompat
+                .Builder(applicationContext, DEFAULT_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_lemuroid_tiny)
+                .setContentTitle(presentation.title)
+                .setContentText(presentation.message)
+                .setProgress(100, 0, true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
         presentation.actions.forEach { action ->
             builder.addAction(NotificationCompat.Action(null, action.title, action.intent))
         }

@@ -29,7 +29,8 @@ class LibretroThumbnailInterceptor : Interceptor {
         val body = response.body
         if (!response.isSuccessful || body?.contentType()?.subtype != "png") return response
         val jpeg = response.use { converter.toJpeg(body.bytes()) }
-        return response.newBuilder()
+        return response
+            .newBuilder()
             .header("Content-Type", "image/jpeg")
             .header("Content-Length", jpeg.size.toString())
             .removeHeader("Content-Encoding")
@@ -42,7 +43,8 @@ class LibretroThumbnailInterceptor : Interceptor {
         val (system, category, filename) = url.pathSegments
         if (system.isEmpty() || category != "Named_Boxarts" || filename.isEmpty()) return null
 
-        return HttpUrl.Builder()
+        return HttpUrl
+            .Builder()
             .scheme("https")
             .host("cdn.jsdelivr.net")
             .addPathSegment("gh")

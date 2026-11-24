@@ -22,17 +22,19 @@ fun LemuroidCard(
     val shape = CardDefaults.elevatedShape
     ElevatedCard(modifier = modifier, shape = shape) {
         Column(
-            modifier = Modifier.combinedClickable(
-                interactionSource = null,
-                indication = ripple(focusRingShape = shape),
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+            modifier =
+                Modifier.combinedClickable(
+                    interactionSource = null,
+                    indication = ripple(focusRingShape = shape),
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape),
             ) {
                 image()
             }

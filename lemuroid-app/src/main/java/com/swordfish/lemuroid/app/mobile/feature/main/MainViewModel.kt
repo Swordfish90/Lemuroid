@@ -25,17 +25,15 @@ import kotlin.time.Duration.Companion.milliseconds
 class MainViewModel(
     private val appContext: Context,
     private val saveSyncManager: SaveSyncManager,
-    coreUpdater: CoreUpdater
+    coreUpdater: CoreUpdater,
 ) : ViewModel() {
-
     class Factory(
         private val appContext: Context,
         private val saveSyncManager: SaveSyncManager,
         private val coreUpdater: CoreUpdater,
     ) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MainViewModel(appContext, saveSyncManager, coreUpdater) as T
-        }
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            MainViewModel(appContext, saveSyncManager, coreUpdater) as T
     }
 
     data class ActiveBackgroundOperation(
@@ -59,26 +57,29 @@ class MainViewModel(
     private fun buildStateFlow(): StateFlow<UiState> {
         val operationsMonitor = PendingOperationsMonitor(appContext)
 
-        val pendingOperationsFlow = operationsMonitor.activeOperations()
-            .map { it.isNotEmpty() }
-            .distinctUntilChanged()
-            .onStart { emit(true) }
+        val pendingOperationsFlow =
+            operationsMonitor
+                .activeOperations()
+                .map { it.isNotEmpty() }
+                .distinctUntilChanged()
+                .onStart { emit(true) }
 
-        val currentOperationFlow = operationsMonitor.activeOperations()
-            .map { operations ->
-                val current = operations.firstOrNull() ?: return@map null
-                ActiveBackgroundOperation(
-                    type = current.operation,
-                    details = operationFactory.create(current, openStoreAction),
-                )
-            }
-            .debounce(500.milliseconds)
+        val currentOperationFlow =
+            operationsMonitor
+                .activeOperations()
+                .map { operations ->
+                    val current = operations.firstOrNull() ?: return@map null
+                    ActiveBackgroundOperation(
+                        type = current.operation,
+                        details = operationFactory.create(current, openStoreAction),
+                    )
+                }.debounce(500.milliseconds)
 
         val combinedFlows =
             combine(
                 saveSyncEnabledFlow,
                 pendingOperationsFlow,
-                currentOperationFlow
+                currentOperationFlow,
             ) { saveSyncEnabled, pendingOperations, backgroundOperation ->
                 UiState(
                     operationInProgress = pendingOperations,

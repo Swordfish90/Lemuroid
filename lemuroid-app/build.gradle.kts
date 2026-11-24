@@ -219,9 +219,10 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     if (!name.contains("Test")) {
         compilerOptions.freeCompilerArgs.addAll(
             libraries.elements.map { files ->
-                val foundationJars = files.map { it.asFile }.filter {
-                    it.name.matches(Regex("(?:jetified-)?foundation(?:-android)?(?:-api)?\\.jar"))
-                }
+                val foundationJars =
+                    files.map { it.asFile }.filter {
+                        it.name.matches(Regex("(?:jetified-)?foundation(?:-android)?(?:-api)?\\.jar"))
+                    }
                 check(foundationJars.size == 1) {
                     "Expected one Foundation JAR for the adapted lazy grid; found: $foundationJars"
                 }

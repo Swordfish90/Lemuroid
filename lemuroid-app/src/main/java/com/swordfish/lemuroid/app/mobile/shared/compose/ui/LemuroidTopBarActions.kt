@@ -17,7 +17,10 @@ fun LemuroidActionHelp(onClick: () -> Unit) {
 }
 
 @Composable
-fun LemuroidActionSync(onClick: () -> Unit, enabled: Boolean = true) {
+fun LemuroidActionSync(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
     IconButton(onClick = onClick, enabled = enabled) {
         Icon(Icons.Outlined.CloudSync, contentDescription = stringResource(R.string.save_sync))
     }

@@ -44,9 +44,8 @@ class HomeViewModel(
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
     ) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return HomeViewModel(appContext, retrogradeDb, coresSelection) as T
-        }
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            HomeViewModel(appContext, retrogradeDb, coresSelection) as T
     }
 
     data class UIState(
@@ -61,9 +60,7 @@ class HomeViewModel(
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
 
-    fun getViewStates(): Flow<UIState> {
-        return uiStates
-    }
+    fun getViewStates(): Flow<UIState> = uiStates
 
     fun changeLocalStorageFolder(context: Context) {
         StorageFrameworkPickerLauncher.pickFolder(context)
@@ -88,14 +85,13 @@ class HomeViewModel(
         indexInProgress: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
-    ): UIState {
-        return UIState(
+    ): UIState =
+        UIState(
             indexInProgress = indexInProgress,
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
         )
-    }
 
     init {
         viewModelScope.launch {
@@ -115,24 +111,23 @@ class HomeViewModel(
         }
     }
 
-    private fun pendingOperations(appContext: Context): Flow<Boolean> {
-        return PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()
-    }
+    private fun pendingOperations(appContext: Context): Flow<Boolean> =
+        PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()
 
-    private fun dsGamesCount(retrogradeDb: RetrogradeDatabase): Flow<Int> {
-        return retrogradeDb.gameDao().selectSystemsWithCount()
+    private fun dsGamesCount(retrogradeDb: RetrogradeDatabase): Flow<Int> =
+        retrogradeDb
+            .gameDao()
+            .selectSystemsWithCount()
             .map { systems ->
                 systems
                     .firstOrNull { it.systemId == SystemID.NDS.dbname }
                     ?.count
                     ?: 0
-            }
-            .distinctUntilChanged()
-    }
+            }.distinctUntilChanged()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun microphoneNotification(db: RetrogradeDatabase): Flow<Boolean> {
-        return microphonePermissionEnabledState
+    private fun microphoneNotification(db: RetrogradeDatabase): Flow<Boolean> =
+        microphonePermissionEnabledState
             .flatMapLatest { isMicrophoneEnabled ->
                 if (isMicrophoneEnabled) {
                     flowOf(false)
@@ -144,14 +139,12 @@ class HomeViewModel(
                         cores.any { it.coreConfig.supportsMicrophone } &&
                             dsCount > 0
                     }
-                }
-                    .distinctUntilChanged()
+                }.distinctUntilChanged()
             }
-    }
 
-    private fun desmumeWarningNotification(): Flow<Boolean> {
-        return coresSelection.getSelectedCores()
+    private fun desmumeWarningNotification(): Flow<Boolean> =
+        coresSelection
+            .getSelectedCores()
             .map { cores -> cores.any { it.coreConfig.coreID == CoreID.DESMUME } }
             .distinctUntilChanged()
-    }
 }

@@ -31,9 +31,10 @@ fun BaseGameScreen(
     val fadeDuration = LocalContext.current.longAnimationDuration()
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black),
     ) {
         if (state.running) {
             gameScreen(viewModel)
@@ -45,14 +46,15 @@ fun BaseGameScreen(
             exit = fadeOut(tween(fadeDuration)),
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { },
-                    ),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { },
+                        ),
                 contentAlignment = Alignment.Center,
             ) { }
         }

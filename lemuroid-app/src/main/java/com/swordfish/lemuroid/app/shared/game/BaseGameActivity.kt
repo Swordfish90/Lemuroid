@@ -46,10 +46,10 @@ import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import dagger.Lazy
-import timber.log.Timber
-import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
 
 abstract class BaseGameActivity : ImmersiveActivity() {
     protected lateinit var game: Game
@@ -157,6 +157,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             lifecycle.addObserver(
                 object : DefaultLifecycleObserver {
                     override fun onResume(owner: LifecycleOwner) = LibretroDroidSession.start()
+
                     override fun onPause(owner: LifecycleOwner) = LibretroDroidSession.stop()
                 },
             )
@@ -187,17 +188,15 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     private fun transformExposedSetting(
         exposedSetting: ExposedSetting,
         coreOptions: List<CoreOption>,
-    ): LemuroidCoreOption? {
-        return coreOptions
+    ): LemuroidCoreOption? =
+        coreOptions
             .firstOrNull { it.variable.key == exposedSetting.key }
             ?.let { LemuroidCoreOption(exposedSetting, it) }
-    }
 
     private suspend fun displayOptionsDialog(
         currentTiltConfiguration: TiltConfiguration,
         tiltConfigurations: List<TiltConfiguration>,
     ) {
-
         val currentState = baseGameScreenViewModel.state.value
         if (!currentState.running || currentState.busy) {
             return
@@ -246,8 +245,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     protected abstract fun getDialogClass(): Class<out Activity>
 
-    private suspend fun getCoreOptions(): List<CoreOption> {
-        return LibretroDroidSession.getVariables()
+    private suspend fun getCoreOptions(): List<CoreOption> =
+        LibretroDroidSession
+            .getVariables()
             .mapNotNull {
                 val coreOptionResult =
                     runCatching {
@@ -255,10 +255,10 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     }
                 coreOptionResult.getOrNull()
             }
-    }
 
     private suspend fun initializeViewModelsEffectsFlow() {
-        baseGameScreenViewModel.getSideEffects()
+        baseGameScreenViewModel
+            .getSideEffects()
             .collect {
                 when (it) {
                     is GameViewModelSideEffects.UiEffect.ShowMenu ->
@@ -451,7 +451,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     putExtra(EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
                 },
                 REQUEST_PLAY_GAME,
-                ActivityOptions.makeCustomAnimation(activity, android.R.anim.fade_in, android.R.anim.fade_out).toBundle(),
+                ActivityOptions
+                    .makeCustomAnimation(
+                        activity,
+                        android.R.anim.fade_in,
+                        android.R.anim.fade_out,
+                    ).toBundle(),
             )
         }
     }

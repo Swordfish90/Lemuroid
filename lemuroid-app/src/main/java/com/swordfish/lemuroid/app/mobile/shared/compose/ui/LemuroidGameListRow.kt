@@ -29,8 +29,7 @@ fun LemuroidGameListRow(
                     enabled = onClick != null,
                     onClick = { onClick?.invoke() },
                     onLongClick = onLongClick,
-                )
-                .padding(
+                ).padding(
                     start = 16.dp,
                     top = 8.dp,
                     bottom = 8.dp,
