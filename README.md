@@ -40,7 +40,7 @@ It originated from a rib of [Retrograde](https://github.com/retrograde/retrograd
 - Neo Geo Pocket Color (NGC) ([mednafen_ngp](https://docs.libretro.com/library/beetle_neopop/))
 - WonderSwan (WS) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
 - WonderSwan Color (WSC) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
-- Nintendo 3DS (3DS) ([citra](https://docs.libretro.com/library/citra/))
+- Nintendo 3DS (3DS) ([Azahar](https://docs.libretro.com/library/azahar/), [Citra](https://docs.libretro.com/library/citra/))
 
 ### Features:
 - Android TV support

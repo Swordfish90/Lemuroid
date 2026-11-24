@@ -47,6 +47,7 @@ if (usePlayDynamicFeatures()) {
         ":lemuroid_core_prosystem",
         ":lemuroid_core_snes9x",
         ":lemuroid_core_stella",
+        ":lemuroid_core_azahar",
         ":lemuroid_core_citra"
     )
 
@@ -69,5 +70,6 @@ if (usePlayDynamicFeatures()) {
     project(":lemuroid_core_mednafen_ngp").projectDir = File("lemuroid-cores/lemuroid_core_mednafen_ngp")
     project(":lemuroid_core_mednafen_wswan").projectDir = File("lemuroid-cores/lemuroid_core_mednafen_wswan")
     project(":lemuroid_core_dosbox_pure").projectDir = File("lemuroid-cores/lemuroid_core_dosbox_pure")
+    project(":lemuroid_core_azahar").projectDir = File("lemuroid-cores/lemuroid_core_azahar")
     project(":lemuroid_core_citra").projectDir = File("lemuroid-cores/lemuroid_core_citra")
 }

@@ -1293,6 +1293,46 @@ data class GameSystem(
                             supportsLibretroVFS = true,
                             supportedOnlyArchitectures = setOf("arm64-v8a"),
                         ),
+                        SystemCoreConfig(
+                            CoreID.AZAHAR,
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.NINTENDO_3DS),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("citra_graphics_api", "OpenGL"),
+                                    CoreVariable("citra_enable_touch_touchscreen", "enabled"),
+                                    CoreVariable("citra_enable_mouse_touchscreen", "disabled"),
+                                ),
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "citra_layout_option",
+                                        R.string.setting_citra_layout_option,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "default",
+                                                R.string.value_citra_layout_option_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "side_by_side",
+                                                R.string.value_citra_layout_option_sidebyside,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "citra_resolution_factor",
+                                        R.string.setting_citra_resolution_factor,
+                                    ),
+                                    ExposedSetting(
+                                        "citra_shaders_accurate_mul",
+                                        R.string.setting_citra_use_acc_mul,
+                                    ),
+                                ),
+                            supportsLibretroVFS = true,
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                        ),
                     ),
                     uniqueExtensions = listOf("3ds"),
                     hasTouchScreen = true,

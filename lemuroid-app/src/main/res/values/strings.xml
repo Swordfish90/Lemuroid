@@ -59,6 +59,9 @@
     <string name="settings_title_open_cores_selection">Change Cores</string>
     <string name="settings_description_open_cores_selection">Select which core is associated to a system</string>
     <string name="settings_core_selection_ds_info">DeSmuME is deprecated and will be removed in one of the next updates. Save your progress inside the game, then switch to melonDS. In-game saves will load automatically in melonDS, but save states can only be used with the core that created them.</string>
+    <string name="settings_core_selection_3ds_info">Citra is deprecated and will be removed in a future update. Citra saves will not transfer to Azahar.</string>
+    <string name="settings_core_selection_desmume_warning">This core will be removed in a future update. Switch to melonDS. In-game saves transfer automatically, but save states do not.</string>
+    <string name="settings_core_selection_citra_warning">This core will be removed in a future update. Switch to Azahar. Your saves will not transfer.</string>
 
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Display detected and supported BIOS files</string>
@@ -112,8 +115,12 @@
     <string name="home_empty_action">Select Directory</string>
 
     <string name="home_notification_desmume_deprecated_title">DeSmuME is being retired</string>
+    <string name="home_notification_change_core_action">Change Core</string>
     <string name="home_notification_desmume_deprecated_message">Save in-game, then switch to melonDS to keep your progress. Save states won\’t transfer and will remain usable only in DeSmuME.</string>
     <string name="home_notification_desmume_deprecated_action">Switch to melonDS</string>
+    <string name="home_notification_citra_deprecated_title">Citra is being retired</string>
+    <string name="home_notification_citra_deprecated_message">Citra is deprecated and will be removed in a future update. Your Citra saves will not transfer to Azahar.</string>
+    <string name="home_notification_citra_deprecated_action">Switch to Azahar</string>
 
     <string name="game_menu_save">Save</string>
     <string name="game_menu_load">Load</string>
@@ -154,7 +161,7 @@
     <string name="game_running_notification_message">Make sure to save your progress</string>
 
     <string name="game_loader_error_gl_incompatible">This Core requires an OpenGL ES version which is not supported by your device.</string>
-    <string name="game_loader_error_load_game">Something bad happened while loading your game. Make sure the ROM is supported by Lemuroid and rescan your games.</string>
+    <string name="game_loader_error_load_game">Could not load the game. The game file may be corrupted, encrypted, or in an unsupported format. Make sure the file is compatible with Lemuroid, then rescan your games.</string>
     <string name="game_loader_error_save">Something bad happened with your save file. If the issue persists, try disabling auto-save.</string>
     <string name="game_loader_error_unsupported_architecture">This Core is not supported by your device.</string>
 

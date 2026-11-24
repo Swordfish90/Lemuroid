@@ -2,11 +2,9 @@ package com.swordfish.lemuroid.app.utils.android.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -87,11 +85,6 @@ fun LemuroidSettingsList(
                         .verticalScroll(scrollState)
                         .selectableGroup(),
             ) {
-                if (subtitle != null) {
-                    subtitle()
-                    Spacer(modifier = Modifier.size(8.dp))
-                }
-
                 items.forEachIndexed { index, item ->
                     val isSelected by rememberUpdatedState(newValue = state.value == index)
                     Row(

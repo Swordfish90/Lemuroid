@@ -8,6 +8,7 @@ import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
+import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -18,10 +19,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class CoresSelection(
     private val sharedPreferencesFactory: Lazy<SharedPreferences>,
     private val desmumeMigrationHandler: DesmumeMigrationHandler,
+    private val directoriesManager: DirectoriesManager,
 ) {
     private val sharedPreferences by lazy { sharedPreferencesFactory.get() }
 
@@ -63,7 +66,9 @@ class CoresSelection(
     private fun getSelectedCoreConfigForSystem(system: GameSystem): Flow<SystemCoreConfig> =
         getSelectedCoreNameForSystem(system)
             .map { coreName ->
-                system.systemCoreConfigs.first { it.coreID.coreName == coreName }
+                system.systemCoreConfigs
+                    .firstOrNull { it.coreID.coreName == coreName }
+                    ?: getDefaultCoreConfigForSystem(system)
             }
 
     private fun getSelectedCoreNameForSystem(system: GameSystem): Flow<String> =
@@ -73,7 +78,7 @@ class CoresSelection(
             var defaultValue = currentValue
 
             if (currentValue == null) {
-                defaultValue = getDefaultCoreForSystem(system)
+                defaultValue = getDefaultCoreConfigForSystem(system).coreID.coreName
                 flowSharedPreferences.sharedPreferences.edit(true) {
                     putString(preferenceKey, defaultValue)
                 }
@@ -88,17 +93,26 @@ class CoresSelection(
         }.flowOn(Dispatchers.IO)
 
     // TODO Also get rid of this when desmume is gone
-    private fun getDefaultCoreForSystem(system: GameSystem): String {
-        if (system.id == SystemID.NDS) {
-            return if (desmumeMigrationHandler.hasPendingDesmumeSaves()) {
-                CoreID.DESMUME.coreName
-            } else {
-                CoreID.MELONDS.coreName
+    private fun getDefaultCoreConfigForSystem(system: GameSystem): SystemCoreConfig {
+        return when (system.id) {
+            SystemID.NDS -> {
+                val coreID =
+                    if (desmumeMigrationHandler.hasPendingDesmumeSaves()) {
+                        CoreID.DESMUME
+                    } else {
+                        CoreID.MELONDS
+                    }
+                system.systemCoreConfigs.first { it.coreID == coreID }
             }
+            SystemID.NINTENDO_3DS -> {
+                val hasCitraData =
+                    listOf(directoriesManager.getSavesDirectory(), directoriesManager.getSystemDirectory())
+                        .any { File(it, "Citra").isDirectory }
+                val coreID = if (hasCitraData) CoreID.CITRA else CoreID.AZAHAR
+                system.systemCoreConfigs.first { it.coreID == coreID }
+            }
+            else -> system.systemCoreConfigs.first()
         }
-        return system.systemCoreConfigs
-            .first()
-            .coreID.coreName
     }
 
     companion object {
