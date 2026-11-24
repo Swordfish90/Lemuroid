@@ -14,7 +14,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -73,9 +72,10 @@ fun LemuroidScaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = title,
-                modifier = Modifier.onFocusChanged { focusState ->
-                    if (focusState.hasFocus) scrollBehavior.state.heightOffset = 0f
-                },
+                modifier =
+                    Modifier.onFocusChanged { focusState ->
+                        if (focusState.hasFocus) scrollBehavior.state.heightOffset = 0f
+                    },
                 scrollBehavior = scrollBehavior,
                 navigationIcon = navigationIcon,
                 actions = actions,
@@ -86,12 +86,14 @@ fun LemuroidScaffold(
                 content(padding)
                 LemuroidOperationProgressIndicator(
                     visible = loading,
-                    modifier = Modifier.padding(
-                        top = maxOf(
-                            padding.calculateTopPadding(),
-                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                    modifier =
+                        Modifier.padding(
+                            top =
+                                maxOf(
+                                    padding.calculateTopPadding(),
+                                    WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                                ),
                         ),
-                    ),
                 )
             }
         },
@@ -100,9 +102,10 @@ fun LemuroidScaffold(
 
 @Composable
 private fun defaultScrollBehavior(): TopAppBarScrollBehavior {
-    val usePinnedBar = currentWindowAdaptiveInfo()
-        .windowSizeClass
-        .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    val usePinnedBar =
+        currentWindowAdaptiveInfo()
+            .windowSizeClass
+            .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
 
     return if (usePinnedBar) {
         TopAppBarDefaults.pinnedScrollBehavior()

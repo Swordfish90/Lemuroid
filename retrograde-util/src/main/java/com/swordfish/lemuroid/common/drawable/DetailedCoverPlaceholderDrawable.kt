@@ -46,7 +46,11 @@ class DetailedCoverPlaceholderDrawable(
         canvas.restoreToCount(saveCount)
     }
 
-    private fun drawTitle(canvas: Canvas, contentLeft: Float, contentWidth: Int) {
+    private fun drawTitle(
+        canvas: Canvas,
+        contentLeft: Float,
+        contentWidth: Int,
+    ) {
         useTextPaint()
         paint.textAlign = Paint.Align.LEFT
         val layout = titleLayout ?: createTitleLayout(contentWidth).also { titleLayout = it }
@@ -70,7 +74,11 @@ class DetailedCoverPlaceholderDrawable(
         return layout
     }
 
-    private fun drawMetadata(canvas: Canvas, contentLeft: Float, contentWidth: Float) {
+    private fun drawMetadata(
+        canvas: Canvas,
+        contentLeft: Float,
+        contentWidth: Float,
+    ) {
         if (metadata.isEmpty()) return
 
         useTextPaint(DIVIDER_ALPHA)
@@ -92,7 +100,8 @@ class DetailedCoverPlaceholderDrawable(
     }
 
     private fun buildTitleLayout(width: Int) =
-        StaticLayout.Builder.obtain(title, 0, title.length, paint, width)
+        StaticLayout.Builder
+            .obtain(title, 0, title.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setIncludePad(false)
             .setLineSpacing(0f, LINE_SPACING_MULTIPLIER)

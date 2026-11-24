@@ -19,8 +19,6 @@
 
 package com.swordfish.lemuroid.lib.library
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import android.net.Uri
 import com.swordfish.lemuroid.common.coroutines.batchWithSizeAndTime
 import com.swordfish.lemuroid.lib.bios.BiosManager
@@ -37,6 +35,7 @@ import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +45,7 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,34 +56,39 @@ class LemuroidLibrary(
     private val biosManager: BiosManager,
     private val customCoverManager: CustomCoverManager,
 ) {
-    data class IndexProgress(val filesProcessed: Int, val gamesFound: Int)
+    data class IndexProgress(
+        val filesProcessed: Int,
+        val gamesFound: Int,
+    )
 
-    fun indexLibrary(): Flow<IndexProgress> = flow {
-        val startedAtMs = System.currentTimeMillis()
-        var filesProcessed = 0
-        var gamesFound = 0
+    fun indexLibrary(): Flow<IndexProgress> =
+        flow {
+            val startedAtMs = System.currentTimeMillis()
+            var filesProcessed = 0
+            var gamesFound = 0
 
-        try {
-            indexProviders(startedAtMs).collect { batch ->
-                filesProcessed += batch.filesProcessed
-                gamesFound += batch.gamesFound
-                emit(IndexProgress(filesProcessed, gamesFound))
+            try {
+                indexProviders(startedAtMs).collect { batch ->
+                    filesProcessed += batch.filesProcessed
+                    gamesFound += batch.gamesFound
+                    emit(IndexProgress(filesProcessed, gamesFound))
+                }
+            } catch (e: Throwable) {
+                Timber.e(e, "Library indexing stopped due to exception")
+            } finally {
+                cleanUp(startedAtMs)
             }
-        } catch (e: Throwable) {
-            Timber.e(e, "Library indexing stopped due to exception")
-        } finally {
-            cleanUp(startedAtMs)
-        }
 
-        val executionTime = System.currentTimeMillis() - startedAtMs
-        Timber.i("Library indexing completed in: $executionTime ms")
-    }
+            val executionTime = System.currentTimeMillis() - startedAtMs
+            Timber.i("Library indexing completed in: $executionTime ms")
+        }
 
     @OptIn(FlowPreview::class)
     private fun indexProviders(startedAtMs: Long): Flow<IndexProgress> {
         val gameMetadata = gameMetadataProvider.get()
         val enabledProviders = storageProviderRegistry.get().enabledProviders
-        return enabledProviders.asFlow()
+        return enabledProviders
+            .asFlow()
             .flatMapConcat { indexSingleProvider(it, startedAtMs, gameMetadata) }
     }
 
@@ -92,12 +97,12 @@ class LemuroidLibrary(
         provider: StorageProvider,
         startedAtMs: Long,
         gameMetadata: GameMetadataProvider,
-    ): Flow<IndexProgress> {
-        return provider.listBaseStorageFiles()
+    ): Flow<IndexProgress> =
+        provider
+            .listBaseStorageFiles()
             .flatMapConcat { StorageFilesMerger.mergeDataFiles(provider, it).asFlow() }
             .batchWithSizeAndTime(MAX_BUFFER_SIZE, MAX_TIME)
             .flatMapMerge { processBatch(it, provider, startedAtMs, gameMetadata) }
-    }
 
     private fun processBatch(
         batch: List<GroupedStorageFiles>,
@@ -109,10 +114,17 @@ class LemuroidLibrary(
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
         handleExistingEntries(existingEntries, startedAtMs)
 
-        val newEntries = entries.filterIsInstance<ScanEntry.File>()
-            .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
+        val newEntries =
+            entries
+                .filterIsInstance<ScanEntry.File>()
+                .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
         handleNewEntries(newEntries, startedAtMs, provider)
-        emit(IndexProgress(batch.sumOf { it.allFiles().size }, existingEntries.size + newEntries.filterIsInstance<ScanEntry.GameFile>().size))
+        emit(
+            IndexProgress(
+                batch.sumOf { it.allFiles().size },
+                existingEntries.size + newEntries.filterIsInstance<ScanEntry.GameFile>().size,
+            ),
+        )
     }
 
     private fun fetchEntriesFromDatabase(storageFile: GroupedStorageFiles): ScanEntry {
@@ -124,13 +136,12 @@ class LemuroidLibrary(
     private fun buildScanEntry(
         storageFile: GroupedStorageFiles,
         game: Game?,
-    ): ScanEntry {
-        return if (game != null) {
+    ): ScanEntry =
+        if (game != null) {
             ScanEntry.GameFile(storageFile, game)
         } else {
             ScanEntry.File(storageFile)
         }
-    }
 
     private fun handleExistingEntries(
         entries: List<ScanEntry.GameFile>,
@@ -173,15 +184,14 @@ class LemuroidLibrary(
         gameId: Int,
         baseStorageFile: BaseStorageFile,
         startedAtMs: Long,
-    ): DataFile {
-        return DataFile(
+    ): DataFile =
+        DataFile(
             gameId = gameId,
             fileUri = baseStorageFile.uri.toString(),
             fileName = baseStorageFile.name,
             lastIndexedAt = startedAtMs,
             path = baseStorageFile.path,
         )
-    }
 
     private fun handleNewEntries(
         entries: List<ScanEntry>,
@@ -247,13 +257,13 @@ class LemuroidLibrary(
         startedAtMs: Long,
     ): ScanEntry {
         val game =
-            sortedFilesForScanning(groupedStorageFile).asFlow()
+            sortedFilesForScanning(groupedStorageFile)
+                .asFlow()
                 .mapNotNull { safeStorageFile(provider, it) }
                 .mapNotNull { storageFile ->
                     val metadata = metadataProvider.retrieveMetadata(storageFile)
                     convertGameMetadataToGame(groupedStorageFile, storageFile, metadata, startedAtMs)
-                }
-                .firstOrNull()
+                }.firstOrNull()
 
         return buildScanEntry(groupedStorageFile, game)
     }
@@ -261,10 +271,9 @@ class LemuroidLibrary(
     private fun safeStorageFile(
         provider: StorageProvider,
         baseStorageFile: BaseStorageFile,
-    ): StorageFile? {
-        return runCatching { provider.getStorageFile(baseStorageFile) }
+    ): StorageFile? =
+        runCatching { provider.getStorageFile(baseStorageFile) }
             .getOrNull()
-    }
 
     private fun cleanUp(startedAtMs: Long) {
         kotlin.runCatching {
@@ -282,9 +291,10 @@ class LemuroidLibrary(
         biosManager.deleteBiosBefore(startedAtMs)
     }
 
-    private fun sortedFilesForScanning(groupedStorageFile: GroupedStorageFiles): List<BaseStorageFile> {
-        return groupedStorageFile.dataFiles.sortedBy { it.name } + listOf(groupedStorageFile.primaryFile)
-    }
+    private fun sortedFilesForScanning(groupedStorageFile: GroupedStorageFiles): List<BaseStorageFile> =
+        groupedStorageFile.dataFiles.sortedBy {
+            it.name
+        } + listOf(groupedStorageFile.primaryFile)
 
     private fun convertGameMetadataToGame(
         groupedStorageFile: GroupedStorageFiles,
@@ -333,7 +343,11 @@ class LemuroidLibrary(
         retrogradedb.gameDao().delete(games)
     }
 
-    suspend fun updateGamePresentation(original: Game, draft: Game, pickedImage: Uri?) = withContext(Dispatchers.IO) {
+    suspend fun updateGamePresentation(
+        original: Game,
+        draft: Game,
+        pickedImage: Uri?,
+    ) = withContext(Dispatchers.IO) {
         val cover = pickedImage?.let { customCoverManager.importCover(original.id, it) } ?: draft.coverFrontUrl
         try {
             retrogradedb.gameDao().updatePresentation(
@@ -349,17 +363,20 @@ class LemuroidLibrary(
         if (original.coverFrontUrl != cover) customCoverManager.deleteCoverUri(original.coverFrontUrl)
     }
 
-    suspend fun resolveDefaultGame(game: Game): Game = withContext(Dispatchers.IO) {
-        val provider = storageProviderRegistry.get().getProvider(game)
-        val groupedFile = provider.listBaseStorageFiles()
-            .mapNotNull { files ->
-                StorageFilesMerger.mergeDataFiles(provider, files)
-                    .firstOrNull { it.primaryFile.uri.toString() == game.fileUri }
-            }
-            .firstOrNull() ?: error("Game file is no longer available")
-        val entry = buildEntryFromMetadata(groupedFile, provider, gameMetadataProvider.get(), game.lastIndexedAt)
-        (entry as? ScanEntry.GameFile)?.game ?: error("Could not identify game")
-    }
+    suspend fun resolveDefaultGame(game: Game): Game =
+        withContext(Dispatchers.IO) {
+            val provider = storageProviderRegistry.get().getProvider(game)
+            val groupedFile =
+                provider
+                    .listBaseStorageFiles()
+                    .mapNotNull { files ->
+                        StorageFilesMerger
+                            .mergeDataFiles(provider, files)
+                            .firstOrNull { it.primaryFile.uri.toString() == game.fileUri }
+                    }.firstOrNull() ?: error("Game file is no longer available")
+            val entry = buildEntryFromMetadata(groupedFile, provider, gameMetadataProvider.get(), game.lastIndexedAt)
+            (entry as? ScanEntry.GameFile)?.game ?: error("Could not identify game")
+        }
 
     fun getGameFiles(
         game: Game,
@@ -371,9 +388,14 @@ class LemuroidLibrary(
     }
 
     private sealed class ScanEntry {
-        data class GameFile(val file: GroupedStorageFiles, val game: Game) : ScanEntry()
+        data class GameFile(
+            val file: GroupedStorageFiles,
+            val game: Game,
+        ) : ScanEntry()
 
-        data class File(val file: GroupedStorageFiles) : ScanEntry()
+        data class File(
+            val file: GroupedStorageFiles,
+        ) : ScanEntry()
     }
 
     companion object {

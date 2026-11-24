@@ -1,10 +1,10 @@
 package com.swordfish.lemuroid.app.shared.library
 
 import android.content.Context
-import com.swordfish.lemuroid.R
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.background.NotificationsManager
 import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
 import com.swordfish.lemuroid.app.utils.android.reportBackgroundProgress
@@ -24,8 +24,10 @@ import kotlinx.coroutines.flow.toList
 import timber.log.Timber
 import javax.inject.Inject
 
-class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
-    CoroutineWorker(context, workerParams) {
+class CoreUpdateWork(
+    context: Context,
+    workerParams: WorkerParameters,
+) : CoroutineWorker(context, workerParams) {
     @Inject
     lateinit var retrogradeDatabase: RetrogradeDatabase
 
@@ -47,7 +49,9 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
             createSyncForegroundInfo(
                 NotificationsManager.CORE_INSTALL_NOTIFICATION_ID,
                 notificationsManager.installingCoresNotification(
-                    applicationContext.getString(com.swordfish.lemuroid.ext.R.string.installing_core_notification_message),
+                    applicationContext.getString(
+                        com.swordfish.lemuroid.ext.R.string.installing_core_notification_message,
+                    ),
                     openStoreAction,
                 ),
             )
@@ -56,7 +60,9 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
 
         try {
             val cores =
-                retrogradeDatabase.gameDao().selectSystems()
+                retrogradeDatabase
+                    .gameDao()
+                    .selectSystems()
                     .asFlow()
                     .map { GameSystem.findById(it) }
                     .map { coresSelection.getCoreConfigForSystem(it) }
@@ -64,12 +70,13 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
                     .toList()
 
             val progressMessages =
-                coreUpdater.downloadCores(applicationContext, cores.distinct())
+                coreUpdater
+                    .downloadCores(applicationContext, cores.distinct())
                     .map { progress ->
                         applicationContext.getString(
                             R.string.background_cores_progress,
                             progress.completed,
-                            progress.total
+                            progress.total,
                         )
                     }
 

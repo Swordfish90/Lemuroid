@@ -55,11 +55,13 @@ data class Game(
         get() = WHITESPACE_REGEX.replace(TAGS_REGEX.replace(title, " "), " ").trim()
 
     val tags: Set<String>
-        get() = TAGS_REGEX.findAll(title)
-            .flatMap { it.groupValues[1].splitToSequence(',') }
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .toSet()
+        get() =
+            TAGS_REGEX
+                .findAll(title)
+                .flatMap { it.groupValues[1].splitToSequence(',') }
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .toSet()
 
     companion object {
         private val TAGS_REGEX = Regex("\\(([^()]*)\\)")
@@ -70,16 +72,12 @@ data class Game(
                 override fun areItemsTheSame(
                     oldItem: Game,
                     newItem: Game,
-                ): Boolean {
-                    return oldItem.id == newItem.id
-                }
+                ): Boolean = oldItem.id == newItem.id
 
                 override fun areContentsTheSame(
                     oldItem: Game,
                     newItem: Game,
-                ): Boolean {
-                    return oldItem == newItem
-                }
+                ): Boolean = oldItem == newItem
             }
     }
 }

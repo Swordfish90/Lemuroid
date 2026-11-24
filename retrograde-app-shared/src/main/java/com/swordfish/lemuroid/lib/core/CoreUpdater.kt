@@ -19,7 +19,10 @@ interface CoreUpdater {
         coreIDs: List<CoreID>,
     ): Flow<CoreProgress>
 
-    data class CoreProgress(val completed: Int, val total: Int)
+    data class CoreProgress(
+        val completed: Int,
+        val total: Int,
+    )
 
     interface CoreManagerApi {
         @GET

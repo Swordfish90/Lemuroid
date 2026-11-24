@@ -47,16 +47,19 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowSizeClass
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSearchView
-import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.DiscardUnsavedChangesDialog
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSearchView
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.games
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 @Composable
-fun EditGameScreen(viewModel: EditGameViewModel, onDismiss: () -> Unit) {
+fun EditGameScreen(
+    viewModel: EditGameViewModel,
+    onDismiss: () -> Unit,
+) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(state.shouldDismiss) {
         if (state.shouldDismiss) onDismiss()
@@ -92,9 +95,10 @@ private fun EditGameScreenContent(
     viewModel: EditGameViewModel,
     state: EditGameViewModel.UiState,
 ) {
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.let { viewModel.pickImage(it.toString()) }
-    }
+    val imagePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let { viewModel.pickImage(it.toString()) }
+        }
     LemuroidScaffold(
         modifier = Modifier.fillMaxSize(),
         title = { Text(stringResource(R.string.game_context_menu_edit)) },
@@ -111,16 +115,19 @@ private fun EditGameScreenContent(
             }
         },
         content = { padding ->
-            val useTwoColumns = currentWindowAdaptiveInfo().windowSizeClass
-                .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+            val useTwoColumns =
+                currentWindowAdaptiveInfo()
+                    .windowSizeClass
+                    .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
             Grid(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
                 config = {
                     if (useTwoColumns) {
                         column(160.dp)
@@ -220,20 +227,22 @@ private fun EditGameActions(
     ) {
         FilledTonalButton(
             onClick = onChooseDatabase,
-            modifier = Modifier.flex {
-                basis(200.dp)
-                grow(1f)
-            },
+            modifier =
+                Modifier.flex {
+                    basis(200.dp)
+                    grow(1f)
+                },
             enabled = enabled,
         ) {
             Text(stringResource(R.string.game_edit_database))
         }
         FilledTonalButton(
             onClick = onRestoreDefaults,
-            modifier = Modifier.flex {
-                basis(200.dp)
-                grow(1f)
-            },
+            modifier =
+                Modifier.flex {
+                    basis(200.dp)
+                    grow(1f)
+                },
             enabled = enabled,
         ) {
             Text(stringResource(R.string.game_edit_restore))
@@ -263,9 +272,10 @@ private fun DatabaseGamePickerDialog(viewModel: EditGameViewModel) {
             scrollBehavior = scrollBehavior,
             content = { padding ->
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding),
                 ) {
                     games(results) { game ->
                         game ?: return@games

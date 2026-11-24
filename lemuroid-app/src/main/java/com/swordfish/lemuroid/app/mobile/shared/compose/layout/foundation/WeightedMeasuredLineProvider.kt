@@ -36,16 +36,19 @@ internal abstract class WeightedMeasuredLineProvider(
     private val spanLayoutProvider: LazyGridSpanLayoutProvider,
 ) {
     // The constraints for cross axis size. The main axis is not restricted.
-    internal fun childConstraints(lineIndex: Int, startSlot: Int, span: Int): Constraints {
+    internal fun childConstraints(
+        lineIndex: Int,
+        startSlot: Int,
+        span: Int,
+    ): Constraints {
         val slots = slotsForLine(lineIndex)
         val crossAxisSize =
             if (span == 1) {
-                    slots.sizes[startSlot]
-                } else {
-                    val endSlot = startSlot + span - 1
-                    slots.positions[endSlot] + slots.sizes[endSlot] - slots.positions[startSlot]
-                }
-                .coerceAtLeast(0)
+                slots.sizes[startSlot]
+            } else {
+                val endSlot = startSlot + span - 1
+                slots.positions[endSlot] + slots.sizes[endSlot] - slots.positions[startSlot]
+            }.coerceAtLeast(0)
         return if (isVertical) {
             Constraints.fixedWidth(crossAxisSize)
         } else {
@@ -70,7 +73,7 @@ internal abstract class WeightedMeasuredLineProvider(
         val mainAxisSpacing =
             if (
                 lineItemsCount == 0 ||
-                    lineConfiguration.firstItemIndex + lineItemsCount == gridItemsCount
+                lineConfiguration.firstItemIndex + lineItemsCount == gridItemsCount
             ) {
                 0
             } else {
@@ -89,8 +92,7 @@ internal abstract class WeightedMeasuredLineProvider(
                         lane = startSlot,
                         span = span,
                         mainAxisSpacing = mainAxisSpacing,
-                    )
-                    .also { startSlot += span }
+                    ).also { startSlot += span }
             }
         return createLine(lineIndex, items, lineConfiguration.spans, mainAxisSpacing)
     }

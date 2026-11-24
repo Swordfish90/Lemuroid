@@ -19,7 +19,7 @@ fun LazyListScope.games(
         contentType = { "game" },
         key = { index ->
             games.getOrNull(index)?.let { "$baseKey:${it.id}" } ?: "$baseKey:placeholder:$index"
-        }
+        },
     ) { index ->
         content(games.getOrNull(index))
     }
@@ -44,6 +44,4 @@ fun LazyWeightedGridScope.games(
     }
 }
 
-fun <T : Any> LazyPagingItems<T>.getOrNull(index: Int): T? {
-    return if (index in 0 until itemCount) get(index) else null
-}
+fun <T : Any> LazyPagingItems<T>.getOrNull(index: Int): T? = if (index in 0 until itemCount) get(index) else null

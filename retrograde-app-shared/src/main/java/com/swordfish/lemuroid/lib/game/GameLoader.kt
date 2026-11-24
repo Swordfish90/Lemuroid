@@ -60,7 +60,9 @@ class GameLoader(
 
         object LoadingGame : LoadingState()
 
-        class Ready(val gameData: GameData) : LoadingState()
+        class Ready(
+            val gameData: GameData,
+        ) : LoadingState()
     }
 
     fun load(
@@ -69,8 +71,8 @@ class GameLoader(
         loadSave: Boolean,
         systemCoreConfig: SystemCoreConfig,
         directLoad: Boolean,
-    ): Flow<LoadingState> {
-        return flow {
+    ): Flow<LoadingState> =
+        flow {
             try {
                 emit(LoadingState.LoadingCore)
 
@@ -122,12 +124,14 @@ class GameLoader(
                         }
                     }.getOrElse { throw GameLoaderException(GameLoaderError.Saves) }
 
-                val initialState = quickSaveData
-                    ?.takeIf { it.metadata.version == systemCoreConfig.statesVersion }
-                    ?.let { InitialState(it.state, it.metadata.diskIndex) }
+                val initialState =
+                    quickSaveData
+                        ?.takeIf { it.metadata.version == systemCoreConfig.statesVersion }
+                        ?.let { InitialState(it.state, it.metadata.diskIndex) }
 
                 val coreVariables =
-                    coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig)
+                    coreVariablesManager
+                        .getOptionsForCore(system.id, systemCoreConfig)
                         .toTypedArray()
 
                 val systemDirectory = directoriesManager.getSystemDirectory()
@@ -154,13 +158,14 @@ class GameLoader(
                 Timber.e(e, "Error while preparing game")
                 throw GameLoaderException(GameLoaderError.Generic)
             }
-        }
-            .flowOn(Dispatchers.IO)
-    }
+        }.flowOn(Dispatchers.IO)
 
     private fun isArchitectureSupported(systemCoreConfig: SystemCoreConfig): Boolean {
         val supportedOnlyArchitectures = systemCoreConfig.supportedOnlyArchitectures ?: return true
-        return Build.SUPPORTED_ABIS.toSet().intersect(supportedOnlyArchitectures).isNotEmpty()
+        return Build.SUPPORTED_ABIS
+            .toSet()
+            .intersect(supportedOnlyArchitectures)
+            .isNotEmpty()
     }
 
     private fun findLibrary(

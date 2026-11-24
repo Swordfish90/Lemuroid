@@ -16,7 +16,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version deps.versions.kotlin
     id("com.github.ben-manes.versions") version "0.51.0"
     id("org.jetbrains.kotlin.plugin.serialization") version deps.versions.kotlin
-    id("org.jlleitschuh.gradle.ktlint") version "12.1.0"
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("com.android.test") version "9.1.1" apply false
     id("org.jetbrains.kotlin.android") version deps.versions.kotlin apply false
     id("androidx.baselineprofile") version "1.2.4" apply false
@@ -37,12 +37,14 @@ allprojects {
             when (requested.group) {
                 "com.google.android.gms" -> useVersion(deps.versions.gms)
                 "org.jetbrains.kotlin" -> {
-                    if (requested.name.startsWith("kotlin-stdlib-jre")) {
-                        with(requested) {
-                            useTarget("$group:${name.replace("jre", "jdk")}:$version")
+                    if (!name.startsWith("ktlint")) {
+                        if (requested.name.startsWith("kotlin-stdlib-jre")) {
+                            with(requested) {
+                                useTarget("$group:${name.replace("jre", "jdk")}:$version")
+                            }
                         }
+                        useVersion(deps.versions.kotlin)
                     }
-                    useVersion(deps.versions.kotlin)
                 }
             }
         }

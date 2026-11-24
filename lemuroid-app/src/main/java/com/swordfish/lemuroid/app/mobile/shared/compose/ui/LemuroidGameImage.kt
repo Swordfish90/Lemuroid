@@ -28,14 +28,16 @@ fun LemuroidGameImage(
         mutableStateOf(game.coverFrontUrl == null)
     }
 
-    val imageModifier = modifier
-        .fillMaxWidth()
-        .aspectRatio(CoverArtPolicy.aspectRatio(game))
+    val imageModifier =
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(CoverArtPolicy.aspectRatio(game))
 
     if (failed) {
-        val fallback = remember(context, game) {
-            CoverUtils.getDetailedFallbackDrawable(context, game)
-        }
+        val fallback =
+            remember(context, game) {
+                CoverUtils.getDetailedFallbackDrawable(context, game)
+            }
         Image(
             painter = rememberDrawablePainter(drawable = fallback),
             contentDescription = game.title,

@@ -13,7 +13,6 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.session.LibretroDroidSession
-import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 import kotlin.math.roundToInt
 
@@ -39,15 +38,15 @@ class GameViewModelSaves(
         statesManager.setSlotSave(game, getCurrentSaveState(), systemCoreConfig.coreID, index)
 
         val previewSize = GraphicsUtils.convertDpToPixel(StatesPreviewManager.PREVIEW_SIZE_DP, appContext).roundToInt()
-        val previewResult = runCatching {
-            LibretroDroidSession.takeScreenshot(previewSize, previewSize)
-        }
+        val previewResult =
+            runCatching {
+                LibretroDroidSession.takeScreenshot(previewSize, previewSize)
+            }
 
         previewResult
             .onSuccess {
                 statesPreviewManager.setPreviewForSlot(game, it, systemCoreConfig.coreID, index)
-            }
-            .onFailure {
+            }.onFailure {
                 Timber.w(it, "Could not capture slot preview")
             }
     }
@@ -102,9 +101,7 @@ class GameViewModelSaves(
         )
     }
 
-    private suspend fun isAutoSaveEnabled(): Boolean {
-        return systemCoreConfig.statesSupported && settingsManager.autoSave()
-    }
+    private suspend fun isAutoSaveEnabled(): Boolean = systemCoreConfig.statesSupported && settingsManager.autoSave()
 
     private suspend fun loadSaveState(saveState: SaveState): Boolean {
         if (systemCoreConfig.statesVersion != saveState.metadata.version) {

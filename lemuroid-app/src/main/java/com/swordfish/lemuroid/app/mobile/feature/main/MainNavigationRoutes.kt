@@ -1,8 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
 import android.net.Uri
-import kotlinx.serialization.json.Json
-import com.swordfish.lemuroid.lib.library.db.entity.Game
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.material.icons.Icons
@@ -28,6 +26,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.lib.library.db.entity.Game
+import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.composable(
     route: MainRoute,
@@ -43,12 +43,13 @@ fun NavGraphBuilder.dialog(
     dialog(
         route = route.route,
         arguments = route.arguments,
-        dialogProperties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-        ),
+        dialogProperties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
         content = content,
     )
 }
@@ -129,14 +130,10 @@ enum class MainRoute(
 
     val root = root()
 
-    private fun root(): MainRoute {
-        return parent?.root() ?: this
-    }
+    private fun root(): MainRoute = parent?.root() ?: this
 
     companion object {
-        fun findByRoute(route: String): MainRoute {
-            return values().first { it.route == route }
-        }
+        fun findByRoute(route: String): MainRoute = values().first { it.route == route }
     }
 }
 

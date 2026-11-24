@@ -86,7 +86,10 @@ class GameService : DaggerService() {
             )
         }
 
-        fun stopServiceAndExitProcess(context: Context, exitCode: Int = 0): Nothing {
+        fun stopServiceAndExitProcess(
+            context: Context,
+            exitCode: Int = 0,
+        ): Nothing {
             try {
                 context.stopService(Intent(context, GameService::class.java))
             } finally {

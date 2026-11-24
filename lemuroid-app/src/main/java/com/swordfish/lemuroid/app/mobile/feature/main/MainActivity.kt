@@ -32,7 +32,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -67,9 +66,9 @@ import com.swordfish.lemuroid.app.mobile.feature.settings.savesync.SaveSyncSetti
 import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionHelp
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionSync
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
 import com.swordfish.lemuroid.app.shared.GameInteractor
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -77,8 +76,8 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
-import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
+import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.common.coroutines.safeLaunch
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
 import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
@@ -98,9 +97,12 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 
 @OptIn(DelicateCoroutinesApi::class)
-class MainActivity : RetrogradeComponentActivity(), BusyActivity {
+class MainActivity :
+    RetrogradeComponentActivity(),
+    BusyActivity {
     @Inject
     lateinit var gameLaunchTaskHandler: GameLaunchTaskHandler
 
@@ -164,7 +166,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         val navBackStackEntry = navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry.value?.destination
         val currentRoute =
-            currentDestination?.route
+            currentDestination
+                ?.route
                 ?.let { MainRoute.findByRoute(it) }
                 ?: MainRoute.HOME
 
@@ -181,8 +184,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         val scanInProgress =
             remember {
                 PendingOperationsMonitor(applicationContext).isDirectoryScanInProgress()
-            }
-            .collectAsState(initial = true).value
+            }.collectAsState(initial = true)
+                .value
 
         val onGameLongClick = { game: Game ->
             if (!scanInProgress) {
@@ -221,10 +224,11 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             modifier = Modifier.onPreviewKeyEvent { handleTabInput(it, currentRoute, navController) },
             navigationSuiteType = navigationSuiteType,
             navigationItemVerticalArrangement = Arrangement.Center,
-            navigationSuiteColors = NavigationSuiteDefaults.colors(
-                navigationBarContainerColor = BottomAppBarDefaults.containerColor,
-                navigationRailContainerColor = BottomAppBarDefaults.containerColor,
-            ),
+            navigationSuiteColors =
+                NavigationSuiteDefaults.colors(
+                    navigationBarContainerColor = BottomAppBarDefaults.containerColor,
+                    navigationRailContainerColor = BottomAppBarDefaults.containerColor,
+                ),
             navigationItems = {
                 MainNavigationBar(
                     currentRoute = currentRoute,
@@ -406,17 +410,20 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     }
                     dialog(MainRoute.EDIT_GAME) { entry ->
                         EditGameScreen(
-                            viewModel = viewModel(
-                                factory = EditGameViewModel.Factory(
-                                    savedState = entry.savedStateHandle,
-                                    game = Json.decodeFromString(
-                                        Game.serializer(),
-                                        checkNotNull(entry.arguments?.getString("game")),
-                                    ),
-                                    library = lemuroidLibrary,
-                                    provider = libretroMetadataProvider,
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        EditGameViewModel.Factory(
+                                            savedState = entry.savedStateHandle,
+                                            game =
+                                                Json.decodeFromString(
+                                                    Game.serializer(),
+                                                    checkNotNull(entry.arguments?.getString("game")),
+                                                ),
+                                            library = lemuroidLibrary,
+                                            provider = libretroMetadataProvider,
+                                        ),
                                 ),
-                            ),
                             onDismiss = { navController.popBackStack() },
                         )
                     }
@@ -468,13 +475,18 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         }
     }
 
-    private fun handleTabInput(event: ComposeKeyEvent, currentRoute: MainRoute, navController: NavHostController): Boolean {
+    private fun handleTabInput(
+        event: ComposeKeyEvent,
+        currentRoute: MainRoute,
+        navController: NavHostController,
+    ): Boolean {
         val keyEvent = event.nativeKeyEvent
-        val direction = when (keyEvent.keyCode) {
-            KeyEvent.KEYCODE_BUTTON_L1 -> -1
-            KeyEvent.KEYCODE_BUTTON_R1 -> 1
-            else -> return false
-        }
+        val direction =
+            when (keyEvent.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_L1 -> -1
+                KeyEvent.KEYCODE_BUTTON_R1 -> 1
+                else -> return false
+            }
         if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
             val tabs = MainNavigationRoutes.entries
             val index = tabs.indexOfFirst { it.route == currentRoute.root }

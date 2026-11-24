@@ -24,9 +24,10 @@ import kotlin.math.roundToInt
 @Composable
 fun LazyWeightedVerticalGrid(
     modifier: Modifier = Modifier,
-    state: LazyGridState = rememberLazyGridState(
-        cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.5f),
-    ),
+    state: LazyGridState =
+        rememberLazyGridState(
+            cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.5f),
+        ),
     targetItemWidth: Dp = 144.dp,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     spacing: Dp = 0.dp,
@@ -132,6 +133,5 @@ internal fun weightedRowWidths(
     }
 }
 
-private fun normalizedRowWeight(weight: Float): Double {
-    return if (weight.isFinite() && weight > 0f) weight.toDouble() else 1.0
-}
+private fun normalizedRowWeight(weight: Float): Double =
+    if (weight.isFinite() && weight > 0f) weight.toDouble() else 1.0

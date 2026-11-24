@@ -124,19 +124,25 @@ class BaseGameScreenViewModel(
         }
     }
 
-    private suspend fun startGame(gameLoader: GameLoader, game: Game, requestLoadSave: Boolean) {
-        val gameLoaderEvents = gameLoader.load(
-            appContext,
-            game,
-            requestLoadSave && settingsManager.autoSave(),
-            systemCoreConfig,
-            settingsManager.allowDirectGameLoad(),
-        )
+    private suspend fun startGame(
+        gameLoader: GameLoader,
+        game: Game,
+        requestLoadSave: Boolean,
+    ) {
+        val gameLoaderEvents =
+            gameLoader.load(
+                appContext,
+                game,
+                requestLoadSave && settingsManager.autoSave(),
+                systemCoreConfig,
+                settingsManager.allowDirectGameLoad(),
+            )
 
-        val data = gameLoaderEvents
-            .filterIsInstance<GameLoader.LoadingState.Ready>()
-            .first()
-            .gameData
+        val data =
+            gameLoaderEvents
+                .filterIsInstance<GameLoader.LoadingState.Ready>()
+                .first()
+                .gameData
 
         val config = GameSessionConfig.build(appContext, data, systemCoreConfig, settingsManager)
 
@@ -158,11 +164,12 @@ class BaseGameScreenViewModel(
 
     private fun reportStartupError(exception: Exception) {
         Timber.e(exception, "Could not start game")
-        val error = when (exception) {
-            is GameLoaderException -> exception.error
-            is RetroException -> GameMessages.sessionError(exception.errorCode)
-            else -> GameLoaderError.Generic
-        }
+        val error =
+            when (exception) {
+                is GameLoaderException -> exception.error
+                is RetroException -> GameMessages.sessionError(exception.errorCode)
+                else -> GameLoaderError.Generic
+            }
         sideEffects.requestFailureFinish(GameMessages.gameErrorMessage(appContext, error))
     }
 
@@ -186,28 +193,18 @@ class BaseGameScreenViewModel(
         }
     }
 
-    fun getSideEffects(): Flow<GameViewModelSideEffects.UiEffect> {
-        return sideEffects.getUiEffects()
-    }
+    fun getSideEffects(): Flow<GameViewModelSideEffects.UiEffect> = sideEffects.getUiEffects()
 
-    fun getTiltConfiguration(): Flow<TiltConfiguration> {
-        return tilt.getTiltConfiguration()
-    }
+    fun getTiltConfiguration(): Flow<TiltConfiguration> = tilt.getTiltConfiguration()
 
-    fun getSimulatedTiltEvents(): Flow<InputState> {
-        return tilt.getSimulatedTiltEvents()
-    }
+    fun getSimulatedTiltEvents(): Flow<InputState> = tilt.getSimulatedTiltEvents()
 
     fun getTouchControlsSettings(
         density: Density,
         insets: WindowInsets,
-    ): Flow<TouchControllerSettingsManager.Settings?> {
-        return touchControls.getTouchControlsSettings(density, insets)
-    }
+    ): Flow<TouchControllerSettingsManager.Settings?> = touchControls.getTouchControlsSettings(density, insets)
 
-    fun getTouchHapticFeedbackMode(): Flow<HapticFeedbackMode> {
-        return touchControls.getTouchHapticFeedbackMode()
-    }
+    fun getTouchHapticFeedbackMode(): Flow<HapticFeedbackMode> = touchControls.getTouchHapticFeedbackMode()
 
     val hasTouchScreen: Boolean get() = system.hasTouchScreen
 
@@ -215,9 +212,7 @@ class BaseGameScreenViewModel(
         touchControls.showEditControls(show)
     }
 
-    fun isEditControlShown(): Flow<Boolean> {
-        return touchControls.isEditControlsShown()
-    }
+    fun isEditControlShown(): Flow<Boolean> = touchControls.isEditControlsShown()
 
     fun updateTouchControllerSettings(touchControllerSettings: TouchControllerSettingsManager.Settings) {
         touchControls.updateTouchControllerSettings(touchControllerSettings)
@@ -231,21 +226,15 @@ class BaseGameScreenViewModel(
         touchControls.updateScreenOrientation(orientation)
     }
 
-    fun isTouchControllerVisible(): Flow<Boolean> {
-        return touchControls.isTouchControllerVisible()
-    }
+    fun isTouchControllerVisible(): Flow<Boolean> = touchControls.isTouchControllerVisible()
 
-    fun getTouchControllerConfig(): Flow<ControllerConfig> {
-        return touchControls.getTouchControllerConfig()
-    }
+    fun getTouchControllerConfig(): Flow<ControllerConfig> = touchControls.getTouchControllerConfig()
 
     fun changeTiltConfiguration(tiltConfig: TiltConfiguration) {
         tilt.changeTiltConfiguration(tiltConfig)
     }
 
-    fun isMenuPressed(): Flow<Boolean> {
-        return touchControls.isMenuPressed()
-    }
+    fun isMenuPressed(): Flow<Boolean> = touchControls.isMenuPressed()
 
     fun saveSlot(index: Int) {
         withLoading {
@@ -315,9 +304,10 @@ class BaseGameScreenViewModel(
     internal suspend fun updateCoreVariables() {
         try {
             val options = coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig)
-            val variables = options
-                .map { Variable(it.key, it.value) }
-                .toTypedArray()
+            val variables =
+                options
+                    .map { Variable(it.key, it.value) }
+                    .toTypedArray()
             LibretroDroidSession.updateVariables(*variables)
         } catch (e: Exception) {
             Timber.e(e, "Could not update core variables")
@@ -327,18 +317,14 @@ class BaseGameScreenViewModel(
     internal suspend fun processRumbleEvents() {
         rumbleManager.collectAndProcessRumbleEvents(
             systemCoreConfig,
-            LibretroDroidSession.rumbleEvents
+            LibretroDroidSession.rumbleEvents,
         )
     }
 
     fun sendKeyEvent(
         keyCode: Int,
         event: KeyEvent,
-    ): Boolean {
-        return inputs.sendKeyEvent(keyCode, event)
-    }
+    ): Boolean = inputs.sendKeyEvent(keyCode, event)
 
-    fun sendMotionEvent(event: MotionEvent): Boolean {
-        return inputs.sendMotionEvent(event)
-    }
+    fun sendMotionEvent(event: MotionEvent): Boolean = inputs.sendMotionEvent(event)
 }

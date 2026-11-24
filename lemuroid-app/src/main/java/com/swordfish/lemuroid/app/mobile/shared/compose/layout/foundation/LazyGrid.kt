@@ -154,8 +154,7 @@ internal fun LazyGrid(
                     orientation = orientation,
                     userScrollEnabled = userScrollEnabled,
                     reverseScrolling = reverseLayout,
-                )
-                .then(beyondBoundsModifier)
+                ).then(beyondBoundsModifier)
                 .lazyLayoutItemAnimator(state.itemAnimator)
                 .scrollableArea(
                     state = state,
@@ -199,271 +198,266 @@ private fun rememberLazyGridMeasurePolicy(
     /** Configures the placement of sticky items */
     stickyItemsScrollBehavior: StickyItemsPlacement?,
     lineSlots: (LineConfiguration, LazyGridSlots, Int) -> LazyGridSlots,
-) =
-    remember(
-        state,
-        slots,
-        contentPadding,
-        reverseLayout,
-        isVertical,
-        horizontalArrangement,
-        verticalArrangement,
-        graphicsContext,
-        lineSlots,
-    ) {
-        LazyLayoutMeasurePolicy { containerConstraints ->
-            state.measurementScopeInvalidator.attachToScope()
-            // Tracks if the lookahead pass has occurred
-            val isInLookaheadScope = state.hasLookaheadOccurred || isLookingAhead
-            checkScrollableContainerConstraints(
-                containerConstraints,
-                if (isVertical) Orientation.Vertical else Orientation.Horizontal,
-            )
+) = remember(
+    state,
+    slots,
+    contentPadding,
+    reverseLayout,
+    isVertical,
+    horizontalArrangement,
+    verticalArrangement,
+    graphicsContext,
+    lineSlots,
+) {
+    LazyLayoutMeasurePolicy { containerConstraints ->
+        state.measurementScopeInvalidator.attachToScope()
+        // Tracks if the lookahead pass has occurred
+        val isInLookaheadScope = state.hasLookaheadOccurred || isLookingAhead
+        checkScrollableContainerConstraints(
+            containerConstraints,
+            if (isVertical) Orientation.Vertical else Orientation.Horizontal,
+        )
 
-            // resolve content paddings
-            val startPadding =
-                if (isVertical) {
-                    contentPadding.calculateLeftPadding(layoutDirection).roundToPx()
-                } else {
-                    // in horizontal configuration, padding is reversed by placeRelative
-                    contentPadding.calculateStartPadding(layoutDirection).roundToPx()
-                }
-
-            val endPadding =
-                if (isVertical) {
-                    contentPadding.calculateRightPadding(layoutDirection).roundToPx()
-                } else {
-                    // in horizontal configuration, padding is reversed by placeRelative
-                    contentPadding.calculateEndPadding(layoutDirection).roundToPx()
-                }
-            val topPadding = contentPadding.calculateTopPadding().roundToPx()
-            val bottomPadding = contentPadding.calculateBottomPadding().roundToPx()
-            val totalVerticalPadding = topPadding + bottomPadding
-            val totalHorizontalPadding = startPadding + endPadding
-            val totalMainAxisPadding =
-                if (isVertical) totalVerticalPadding else totalHorizontalPadding
-            val beforeContentPadding =
-                when {
-                    isVertical && !reverseLayout -> topPadding
-                    isVertical && reverseLayout -> bottomPadding
-                    !isVertical && !reverseLayout -> startPadding
-                    else -> endPadding // !isVertical && reverseLayout
-                }
-            val afterContentPadding = totalMainAxisPadding - beforeContentPadding
-            val contentConstraints =
-                containerConstraints.offset(-totalHorizontalPadding, -totalVerticalPadding)
-
-            val itemProvider = itemProviderLambda()
-            val spanLayoutProvider = itemProvider.spanLayoutProvider
-            val resolvedSlots = slots.invoke(density = this, constraints = contentConstraints)
-            val slotsPerLine = resolvedSlots.sizes.size
-            spanLayoutProvider.slotsPerLine = slotsPerLine
-
-            val spaceBetweenLinesDp =
-                if (isVertical) {
-                    requirePreconditionNotNull(verticalArrangement) {
-                            "null verticalArrangement when isVertical == true"
-                        }
-                        .spacing
-                } else {
-                    requirePreconditionNotNull(horizontalArrangement) {
-                            "null horizontalArrangement when isVertical == false"
-                        }
-                        .spacing
-                }
-            val spaceBetweenLines = spaceBetweenLinesDp.roundToPx()
-            val itemsCount = itemProvider.itemCount
-
-            // can be negative if the content padding is larger than the max size from constraints
-            val mainAxisAvailableSize =
-                if (isVertical) {
-                    containerConstraints.maxHeight - totalVerticalPadding
-                } else {
-                    containerConstraints.maxWidth - totalHorizontalPadding
-                }
-            val visualItemOffset =
-                if (!reverseLayout || mainAxisAvailableSize > 0) {
-                    IntOffset(startPadding, topPadding)
-                } else {
-                    // When layout is reversed and paddings together take >100% of the available
-                    // space,
-                    // layout size is coerced to 0 when positioning. To take that space into
-                    // account,
-                    // we offset start padding by negative space between paddings.
-                    IntOffset(
-                        if (isVertical) startPadding else startPadding + mainAxisAvailableSize,
-                        if (isVertical) topPadding + mainAxisAvailableSize else topPadding,
-                    )
-                }
-
-            val measuredItemProvider =
-                object : LazyGridMeasuredItemProvider(itemProvider, this, spaceBetweenLines) {
-                    override fun createItem(
-                        index: Int,
-                        key: Any,
-                        contentType: Any?,
-                        crossAxisSize: Int,
-                        mainAxisSpacing: Int,
-                        placeables: List<Placeable>,
-                        constraints: Constraints,
-                        lane: Int,
-                        span: Int,
-                    ) =
-                        LazyGridMeasuredItem(
-                            index = index,
-                            key = key,
-                            isVertical = isVertical,
-                            crossAxisSize = crossAxisSize,
-                            mainAxisSpacing = mainAxisSpacing,
-                            reverseLayout = reverseLayout,
-                            layoutDirection = layoutDirection,
-                            beforeContentPadding = beforeContentPadding,
-                            afterContentPadding = afterContentPadding,
-                            visualOffset = visualItemOffset,
-                            placeables = placeables,
-                            contentType = contentType,
-                            animator = state.itemAnimator,
-                            constraints = constraints,
-                            lane = lane,
-                            span = span,
-                        )
-                }
-            // Share geometry between measurement, placement and prefetch in this pass.
-            val lineGeometry = mutableMapOf<Int, LazyGridSlots>()
-            val measuredLineProvider =
-                object :
-                    WeightedMeasuredLineProvider(
-                        isVertical = isVertical,
-                        gridItemsCount = itemsCount,
-                        spaceBetweenLines = spaceBetweenLines,
-                        measuredItemProvider = measuredItemProvider,
-                        spanLayoutProvider = spanLayoutProvider,
-                        slotsForLine = { line ->
-                            lineGeometry.getOrPut(line) {
-                                lineSlots(
-                                    spanLayoutProvider.getLineConfiguration(line),
-                                    resolvedSlots,
-                                    horizontalArrangement?.spacing?.roundToPx() ?: 0,
-                                )
-                            }
-                        },
-                    ) {
-                    override fun createLine(
-                        index: Int,
-                        items: Array<LazyGridMeasuredItem>,
-                        spans: List<GridItemSpan>,
-                        mainAxisSpacing: Int,
-                    ) =
-                        LazyGridMeasuredLine(
-                            index = index,
-                            items = items,
-                            spans = spans,
-                            slots = slotsForLine(index),
-                            isVertical = isVertical,
-                            mainAxisSpacing = mainAxisSpacing,
-                        )
-                }
-            val prefetchInfoRetriever: (line: Int) -> List<Pair<Int, Constraints>> = { line ->
-                val lineConfiguration = spanLayoutProvider.getLineConfiguration(line)
-                var index = lineConfiguration.firstItemIndex
-                var slot = 0
-                val result = ArrayList<Pair<Int, Constraints>>(lineConfiguration.spans.size)
-                lineConfiguration.spans.fastForEach {
-                    val span = it.currentLineSpan
-                    result.add(index to measuredLineProvider.childConstraints(line, slot, span))
-                    ++index
-                    slot += span
-                }
-                result
+        // resolve content paddings
+        val startPadding =
+            if (isVertical) {
+                contentPadding.calculateLeftPadding(layoutDirection).roundToPx()
+            } else {
+                // in horizontal configuration, padding is reversed by placeRelative
+                contentPadding.calculateStartPadding(layoutDirection).roundToPx()
             }
 
-            val lineIndexProvider: (itemIndex: Int) -> Int = { itemIndex ->
-                spanLayoutProvider.getLineIndexOfItem(itemIndex)
+        val endPadding =
+            if (isVertical) {
+                contentPadding.calculateRightPadding(layoutDirection).roundToPx()
+            } else {
+                // in horizontal configuration, padding is reversed by placeRelative
+                contentPadding.calculateEndPadding(layoutDirection).roundToPx()
             }
-
-            val firstVisibleLineIndex: Int
-            val firstVisibleLineScrollOffset: Int
-
-            Snapshot.withoutReadObservation {
-                val index =
-                    state.updateScrollPositionIfTheFirstItemWasMoved(
-                        itemProvider,
-                        state.firstVisibleItemIndex,
-                    )
-                if (index < itemsCount || itemsCount <= 0) {
-                    firstVisibleLineIndex = spanLayoutProvider.getLineIndexOfItem(index)
-                    firstVisibleLineScrollOffset = state.firstVisibleItemScrollOffset
-                } else {
-                    // the data set has been updated and now we have less items that we were
-                    // scrolled to before
-                    firstVisibleLineIndex = spanLayoutProvider.getLineIndexOfItem(itemsCount - 1)
-                    firstVisibleLineScrollOffset = 0
-                }
+        val topPadding = contentPadding.calculateTopPadding().roundToPx()
+        val bottomPadding = contentPadding.calculateBottomPadding().roundToPx()
+        val totalVerticalPadding = topPadding + bottomPadding
+        val totalHorizontalPadding = startPadding + endPadding
+        val totalMainAxisPadding =
+            if (isVertical) totalVerticalPadding else totalHorizontalPadding
+        val beforeContentPadding =
+            when {
+                isVertical && !reverseLayout -> topPadding
+                isVertical && reverseLayout -> bottomPadding
+                !isVertical && !reverseLayout -> startPadding
+                else -> endPadding // !isVertical && reverseLayout
             }
+        val afterContentPadding = totalMainAxisPadding - beforeContentPadding
+        val contentConstraints =
+            containerConstraints.offset(-totalHorizontalPadding, -totalVerticalPadding)
 
-            val pinnedItems =
-                itemProvider.calculateLazyLayoutPinnedIndices(
-                    state.pinnedItems,
-                    state.beyondBoundsInfo,
+        val itemProvider = itemProviderLambda()
+        val spanLayoutProvider = itemProvider.spanLayoutProvider
+        val resolvedSlots = slots.invoke(density = this, constraints = contentConstraints)
+        val slotsPerLine = resolvedSlots.sizes.size
+        spanLayoutProvider.slotsPerLine = slotsPerLine
+
+        val spaceBetweenLinesDp =
+            if (isVertical) {
+                requirePreconditionNotNull(verticalArrangement) {
+                    "null verticalArrangement when isVertical == true"
+                }.spacing
+            } else {
+                requirePreconditionNotNull(horizontalArrangement) {
+                    "null horizontalArrangement when isVertical == false"
+                }.spacing
+            }
+        val spaceBetweenLines = spaceBetweenLinesDp.roundToPx()
+        val itemsCount = itemProvider.itemCount
+
+        // can be negative if the content padding is larger than the max size from constraints
+        val mainAxisAvailableSize =
+            if (isVertical) {
+                containerConstraints.maxHeight - totalVerticalPadding
+            } else {
+                containerConstraints.maxWidth - totalHorizontalPadding
+            }
+        val visualItemOffset =
+            if (!reverseLayout || mainAxisAvailableSize > 0) {
+                IntOffset(startPadding, topPadding)
+            } else {
+                // When layout is reversed and paddings together take >100% of the available
+                // space,
+                // layout size is coerced to 0 when positioning. To take that space into
+                // account,
+                // we offset start padding by negative space between paddings.
+                IntOffset(
+                    if (isVertical) startPadding else startPadding + mainAxisAvailableSize,
+                    if (isVertical) topPadding + mainAxisAvailableSize else topPadding,
                 )
+            }
 
-            val scrollToBeConsumed =
-                if (isLookingAhead || !isInLookaheadScope) {
-                    state.scrollToBeConsumed
-                } else {
-                    state.scrollDeltaBetweenPasses
-                }
-
-            // todo: wrap with snapshot when b/341782245 is resolved
-            val measureResult =
-                measureLazyGrid(
-                    itemsCount = itemsCount,
-                    measuredLineProvider = measuredLineProvider,
-                    measuredItemProvider = measuredItemProvider,
-                    mainAxisAvailableSize = mainAxisAvailableSize,
+        val measuredItemProvider =
+            object : LazyGridMeasuredItemProvider(itemProvider, this, spaceBetweenLines) {
+                override fun createItem(
+                    index: Int,
+                    key: Any,
+                    contentType: Any?,
+                    crossAxisSize: Int,
+                    mainAxisSpacing: Int,
+                    placeables: List<Placeable>,
+                    constraints: Constraints,
+                    lane: Int,
+                    span: Int,
+                ) = LazyGridMeasuredItem(
+                    index = index,
+                    key = key,
+                    isVertical = isVertical,
+                    crossAxisSize = crossAxisSize,
+                    mainAxisSpacing = mainAxisSpacing,
+                    reverseLayout = reverseLayout,
+                    layoutDirection = layoutDirection,
                     beforeContentPadding = beforeContentPadding,
                     afterContentPadding = afterContentPadding,
-                    spaceBetweenLines = spaceBetweenLines,
-                    firstVisibleLineIndex = firstVisibleLineIndex,
-                    firstVisibleLineScrollOffset = firstVisibleLineScrollOffset,
-                    scrollToBeConsumed = scrollToBeConsumed,
-                    constraints = contentConstraints,
-                    isVertical = isVertical,
-                    verticalArrangement = verticalArrangement,
-                    horizontalArrangement = horizontalArrangement,
-                    reverseLayout = reverseLayout,
-                    density = this,
-                    itemAnimator = state.itemAnimator,
-                    slotsPerLine = slotsPerLine,
-                    pinnedItems = pinnedItems,
-                    isInLookaheadScope = isInLookaheadScope,
-                    isLookingAhead = isLookingAhead,
-                    approachLayoutInfo = state.approachLayoutInfo,
-                    coroutineScope = coroutineScope,
-                    placementScopeInvalidator = state.placementScopeInvalidator,
-                    prefetchInfoRetriever = prefetchInfoRetriever,
-                    lineIndexProvider = lineIndexProvider,
-                    graphicsContext = graphicsContext,
-                    stickyItemsScrollBehavior = stickyItemsScrollBehavior,
-                    layout = { width, height, placement ->
-                        layout(
-                            containerConstraints.constrainWidth(width + totalHorizontalPadding),
-                            containerConstraints.constrainHeight(height + totalVerticalPadding),
-                            emptyMap(),
-                            placement,
-                        )
-                    },
+                    visualOffset = visualItemOffset,
+                    placeables = placeables,
+                    contentType = contentType,
+                    animator = state.itemAnimator,
+                    constraints = constraints,
+                    lane = lane,
+                    span = span,
                 )
-            state.applyMeasureResult(measureResult, isLookingAhead = isLookingAhead)
-            // apply keep around after updating the strategy with measure result.
-            (state.prefetchStrategy as? CacheWindowLogic)?.keepAroundItems(
-                measureResult.orientation,
-                measureResult.visibleItemsInfo,
-                measuredLineProvider,
-            )
-            measureResult
+            }
+        // Share geometry between measurement, placement and prefetch in this pass.
+        val lineGeometry = mutableMapOf<Int, LazyGridSlots>()
+        val measuredLineProvider =
+            object :
+                WeightedMeasuredLineProvider(
+                    isVertical = isVertical,
+                    gridItemsCount = itemsCount,
+                    spaceBetweenLines = spaceBetweenLines,
+                    measuredItemProvider = measuredItemProvider,
+                    spanLayoutProvider = spanLayoutProvider,
+                    slotsForLine = { line ->
+                        lineGeometry.getOrPut(line) {
+                            lineSlots(
+                                spanLayoutProvider.getLineConfiguration(line),
+                                resolvedSlots,
+                                horizontalArrangement?.spacing?.roundToPx() ?: 0,
+                            )
+                        }
+                    },
+                ) {
+                override fun createLine(
+                    index: Int,
+                    items: Array<LazyGridMeasuredItem>,
+                    spans: List<GridItemSpan>,
+                    mainAxisSpacing: Int,
+                ) = LazyGridMeasuredLine(
+                    index = index,
+                    items = items,
+                    spans = spans,
+                    slots = slotsForLine(index),
+                    isVertical = isVertical,
+                    mainAxisSpacing = mainAxisSpacing,
+                )
+            }
+        val prefetchInfoRetriever: (line: Int) -> List<Pair<Int, Constraints>> = { line ->
+            val lineConfiguration = spanLayoutProvider.getLineConfiguration(line)
+            var index = lineConfiguration.firstItemIndex
+            var slot = 0
+            val result = ArrayList<Pair<Int, Constraints>>(lineConfiguration.spans.size)
+            lineConfiguration.spans.fastForEach {
+                val span = it.currentLineSpan
+                result.add(index to measuredLineProvider.childConstraints(line, slot, span))
+                ++index
+                slot += span
+            }
+            result
         }
+
+        val lineIndexProvider: (itemIndex: Int) -> Int = { itemIndex ->
+            spanLayoutProvider.getLineIndexOfItem(itemIndex)
+        }
+
+        val firstVisibleLineIndex: Int
+        val firstVisibleLineScrollOffset: Int
+
+        Snapshot.withoutReadObservation {
+            val index =
+                state.updateScrollPositionIfTheFirstItemWasMoved(
+                    itemProvider,
+                    state.firstVisibleItemIndex,
+                )
+            if (index < itemsCount || itemsCount <= 0) {
+                firstVisibleLineIndex = spanLayoutProvider.getLineIndexOfItem(index)
+                firstVisibleLineScrollOffset = state.firstVisibleItemScrollOffset
+            } else {
+                // the data set has been updated and now we have less items that we were
+                // scrolled to before
+                firstVisibleLineIndex = spanLayoutProvider.getLineIndexOfItem(itemsCount - 1)
+                firstVisibleLineScrollOffset = 0
+            }
+        }
+
+        val pinnedItems =
+            itemProvider.calculateLazyLayoutPinnedIndices(
+                state.pinnedItems,
+                state.beyondBoundsInfo,
+            )
+
+        val scrollToBeConsumed =
+            if (isLookingAhead || !isInLookaheadScope) {
+                state.scrollToBeConsumed
+            } else {
+                state.scrollDeltaBetweenPasses
+            }
+
+        // todo: wrap with snapshot when b/341782245 is resolved
+        val measureResult =
+            measureLazyGrid(
+                itemsCount = itemsCount,
+                measuredLineProvider = measuredLineProvider,
+                measuredItemProvider = measuredItemProvider,
+                mainAxisAvailableSize = mainAxisAvailableSize,
+                beforeContentPadding = beforeContentPadding,
+                afterContentPadding = afterContentPadding,
+                spaceBetweenLines = spaceBetweenLines,
+                firstVisibleLineIndex = firstVisibleLineIndex,
+                firstVisibleLineScrollOffset = firstVisibleLineScrollOffset,
+                scrollToBeConsumed = scrollToBeConsumed,
+                constraints = contentConstraints,
+                isVertical = isVertical,
+                verticalArrangement = verticalArrangement,
+                horizontalArrangement = horizontalArrangement,
+                reverseLayout = reverseLayout,
+                density = this,
+                itemAnimator = state.itemAnimator,
+                slotsPerLine = slotsPerLine,
+                pinnedItems = pinnedItems,
+                isInLookaheadScope = isInLookaheadScope,
+                isLookingAhead = isLookingAhead,
+                approachLayoutInfo = state.approachLayoutInfo,
+                coroutineScope = coroutineScope,
+                placementScopeInvalidator = state.placementScopeInvalidator,
+                prefetchInfoRetriever = prefetchInfoRetriever,
+                lineIndexProvider = lineIndexProvider,
+                graphicsContext = graphicsContext,
+                stickyItemsScrollBehavior = stickyItemsScrollBehavior,
+                layout = { width, height, placement ->
+                    layout(
+                        containerConstraints.constrainWidth(width + totalHorizontalPadding),
+                        containerConstraints.constrainHeight(height + totalVerticalPadding),
+                        emptyMap(),
+                        placement,
+                    )
+                },
+            )
+        state.applyMeasureResult(measureResult, isLookingAhead = isLookingAhead)
+        // apply keep around after updating the strategy with measure result.
+        (state.prefetchStrategy as? CacheWindowLogic)?.keepAroundItems(
+            measureResult.orientation,
+            measureResult.visibleItemsInfo,
+            measuredLineProvider,
+        )
+        measureResult
     }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 private fun CacheWindowLogic.keepAroundItems(
