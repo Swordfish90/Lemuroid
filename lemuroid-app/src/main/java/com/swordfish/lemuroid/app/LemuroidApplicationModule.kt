@@ -20,7 +20,6 @@
 package com.swordfish.lemuroid.app
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.room.Room
 import com.swordfish.lemuroid.app.mobile.feature.game.GameActivity
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
@@ -40,6 +39,7 @@ import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.app.tv.channel.ChannelHandler
 import com.swordfish.lemuroid.app.tv.settings.BiosPreferences
 import com.swordfish.lemuroid.app.tv.settings.CoresSelectionPreferences
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.ext.feature.core.CoreUpdaterImpl
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
 import com.swordfish.lemuroid.ext.feature.savesync.SaveSyncManagerImpl
@@ -57,7 +57,7 @@ import com.swordfish.lemuroid.lib.library.db.dao.GameSearchDao
 import com.swordfish.lemuroid.lib.library.db.dao.Migrations
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
-import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
+import com.swordfish.lemuroid.lib.preferences.HarmonySharedPreferencesProvider
 import com.swordfish.lemuroid.lib.saves.SavesCoherencyEngine
 import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
@@ -76,14 +76,14 @@ import dagger.Module
 import dagger.Provides
 import dagger.android.ContributesAndroidInjector
 import dagger.multibindings.IntoSet
-import okhttp3.OkHttpClient
-import okhttp3.ResponseBody
-import retrofit2.Converter
-import retrofit2.Retrofit
 import java.io.InputStream
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
+import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
+import retrofit2.Converter
+import retrofit2.Retrofit
 
 @Module
 abstract class LemuroidApplicationModule {
@@ -262,7 +262,7 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun coreVariablesManager(sharedPreferences: Lazy<SharedPreferences>) = CoreVariablesManager(sharedPreferences)
+        fun coreVariablesManager(sharedPreferences: SharedPreferencesProvider) = CoreVariablesManager(sharedPreferences)
 
         @Provides
         @PerApp
@@ -294,7 +294,7 @@ abstract class LemuroidApplicationModule {
         @JvmStatic
         fun inputDeviceManager(
             context: Context,
-            sharedPreferences: Lazy<SharedPreferences>,
+            sharedPreferences: SharedPreferencesProvider,
         ) = InputDeviceManager(context, sharedPreferences)
 
         @Provides
@@ -311,7 +311,7 @@ abstract class LemuroidApplicationModule {
         @PerApp
         @JvmStatic
         fun coresSelection(
-            sharedPreferences: Lazy<SharedPreferences>,
+            sharedPreferences: SharedPreferencesProvider,
             desmumeMigrationHandler: DesmumeMigrationHandler,
             directoriesManager: DirectoriesManager,
         ) = CoresSelection(sharedPreferences, desmumeMigrationHandler, directoriesManager)
@@ -369,7 +369,7 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun retroControllerManager(sharedPreferences: Lazy<SharedPreferences>) =
+        fun retroControllerManager(sharedPreferences: SharedPreferencesProvider) =
             ControllerConfigsManager(sharedPreferences)
 
         @Provides
@@ -377,13 +377,13 @@ abstract class LemuroidApplicationModule {
         @JvmStatic
         fun settingsManager(
             context: Context,
-            sharedPreferences: Lazy<SharedPreferences>,
+            sharedPreferences: SharedPreferencesProvider,
         ) = SettingsManager(context, sharedPreferences)
 
         @Provides
         @PerApp
         @JvmStatic
-        fun sharedPreferences(context: Context) = SharedPreferencesHelper.getSharedPreferences(context)
+        fun sharedPreferences(context: Context): SharedPreferencesProvider = HarmonySharedPreferencesProvider(context)
 
         @Provides
         @PerApp

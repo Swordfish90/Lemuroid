@@ -3,7 +3,6 @@ package com.swordfish.lemuroid.app.shared.game
 import android.app.Activity
 import android.app.ActivityOptions
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -34,6 +33,7 @@ import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.common.dump
 import com.swordfish.lemuroid.common.kotlin.serializable
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.game.GameLoader
 import com.swordfish.lemuroid.lib.library.ExposedSetting
@@ -45,11 +45,10 @@ import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
-import dagger.Lazy
+import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import javax.inject.Inject
 
 abstract class BaseGameActivity : ImmersiveActivity() {
     protected lateinit var game: Game
@@ -84,7 +83,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     lateinit var rumbleManager: RumbleManager
 
     @Inject
-    lateinit var sharedPreferences: Lazy<SharedPreferences>
+    lateinit var sharedPreferences: SharedPreferencesProvider
 
     private lateinit var baseGameScreenViewModel: BaseGameScreenViewModel
 
@@ -112,7 +111,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                         controllerConfigsManager,
                         system,
                         systemCoreConfig,
-                        sharedPreferences.get(),
+                        sharedPreferences,
                         savesManager,
                         statesManager,
                         statesPreviewManager,

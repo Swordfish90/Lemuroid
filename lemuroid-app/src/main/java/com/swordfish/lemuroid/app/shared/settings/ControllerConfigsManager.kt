@@ -1,16 +1,15 @@
 package com.swordfish.lemuroid.app.shared.settings
 
-import android.content.SharedPreferences
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.SystemID
-import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class ControllerConfigsManager(
-    private val sharedPreferences: Lazy<SharedPreferences>,
+    private val sharedPreferences: SharedPreferencesProvider,
 ) {
     suspend fun getControllerConfigs(
         systemId: SystemID,

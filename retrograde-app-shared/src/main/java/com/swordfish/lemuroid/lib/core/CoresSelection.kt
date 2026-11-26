@@ -1,15 +1,14 @@
 package com.swordfish.lemuroid.lib.core
 
-import android.content.SharedPreferences
 import androidx.core.content.edit
-import com.fredporciuncula.flow.preferences.FlowSharedPreferences
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
-import dagger.Lazy
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -19,16 +18,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.io.File
 
 class CoresSelection(
-    private val sharedPreferencesFactory: Lazy<SharedPreferences>,
+    private val sharedPreferencesFactory: SharedPreferencesProvider,
     private val desmumeMigrationHandler: DesmumeMigrationHandler,
     private val directoriesManager: DirectoriesManager,
 ) {
-    private val sharedPreferences by lazy { sharedPreferencesFactory.get() }
-
-    private val flowSharedPreferences by lazy { FlowSharedPreferences(sharedPreferences) }
 
     data class SelectedCore(
         val system: GameSystem,
@@ -54,7 +49,7 @@ class CoresSelection(
         system: GameSystem,
         coreID: CoreID,
     ) = withContext(Dispatchers.IO) {
-        sharedPreferences
+        sharedPreferencesFactory.get()
             .edit()
             .putString(computeSystemPreferenceKey(system.id), coreID.coreName)
             .commit()
@@ -73,6 +68,7 @@ class CoresSelection(
 
     private fun getSelectedCoreNameForSystem(system: GameSystem): Flow<String> =
         flow {
+            val flowSharedPreferences = sharedPreferencesFactory.getFlow()
             val preferenceKey = computeSystemPreferenceKey(system.id)
             val currentValue = flowSharedPreferences.sharedPreferences.getString(preferenceKey, null)
             var defaultValue = currentValue

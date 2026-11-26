@@ -1,7 +1,6 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,6 +18,7 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.game.GameLoader
@@ -57,7 +57,7 @@ class BaseGameScreenViewModel(
     private val system: GameSystem,
     private val systemCoreConfig: SystemCoreConfig,
     // TODO This causes a rather large disk read violation that we should fix.
-    sharedPreferences: SharedPreferences,
+    sharedPreferences: SharedPreferencesProvider,
     savesManager: SavesManager,
     statesManager: StatesManager,
     statesPreviewManager: StatesPreviewManager,
