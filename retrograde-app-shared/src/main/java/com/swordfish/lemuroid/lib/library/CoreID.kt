@@ -2,8 +2,12 @@ package com.swordfish.lemuroid.lib.library
 
 import android.content.SharedPreferences
 import com.swordfish.lemuroid.lib.core.CoreUpdater
+import com.swordfish.lemuroid.lib.core.assetsmanager.DolphinAssetsManager
 import com.swordfish.lemuroid.lib.core.assetsmanager.NoAssetsManager
 import com.swordfish.lemuroid.lib.core.assetsmanager.PPSSPPAssetsManager
+import com.swordfish.lemuroid.lib.game.fileprocessor.ArmSX2GameFileProcessor
+import com.swordfish.lemuroid.lib.game.fileprocessor.GameFileProcessor
+import com.swordfish.lemuroid.lib.game.fileprocessor.NoGameFileProcessor
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 
 enum class CoreID(
@@ -46,10 +50,20 @@ enum class CoreID(
         "Mupen64Plus",
         "libmupen64plus_next_gles3_libretro_android.so",
     ),
+    DOLPHIN(
+        "dolphin",
+        "Dolphin",
+        "libdolphin_libretro_android.so",
+    ),
     PCSX_REARMED(
         "pcsx_rearmed",
         "PCSXReARMed",
         "libpcsx_rearmed_libretro_android.so",
+    ),
+    ARMSX2(
+        "armsx2",
+        "ARMSX2",
+        "libarmsx2_libretro_android.so",
     ),
     PPSSPP(
         "ppsspp",
@@ -119,9 +133,16 @@ enum class CoreID(
     ;
 
     companion object {
+        fun getGameFileProcessor(coreID: CoreID): GameFileProcessor =
+            when (coreID) {
+                ARMSX2 -> ArmSX2GameFileProcessor
+                else -> NoGameFileProcessor
+            }
+
         fun getAssetManager(coreID: CoreID): AssetsManager =
             when (coreID) {
                 PPSSPP -> PPSSPPAssetsManager()
+                DOLPHIN -> DolphinAssetsManager()
                 else -> NoAssetsManager()
             }
     }

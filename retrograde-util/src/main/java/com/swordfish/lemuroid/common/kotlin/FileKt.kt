@@ -21,11 +21,14 @@ package com.swordfish.lemuroid.common.kotlin
 
 import android.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FilterOutputStream
+import java.io.IOException
 import java.io.InputStream
-import java.io.PushbackInputStream
+import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.zip.CRC32
 import java.util.zip.CheckedInputStream
@@ -35,6 +38,7 @@ import java.util.zip.ZipInputStream
 
 private const val CRC32_BYTE_ARRAY_SIZE = 16 * 1024
 private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 8 * 1024
+private const val MAX_INITIAL_READ_SIZE = 16 * 1024 * 1024
 
 fun InputStream.calculateCrc32(): String =
     this.use { fileStream ->
@@ -80,39 +84,11 @@ fun File.isZipped() = extension == "zip"
 
 fun DocumentFile.isZipped() = type == "application/zip"
 
-/** Returns the uncompressed input stream if gzip compressed. */
-private fun InputStream.uncompressedInputStream(): InputStream {
-    val pb = PushbackInputStream(this, 2)
-    val signature = ByteArray(2)
-    val len = pb.read(signature)
-    pb.unread(signature, 0, len)
-    return if (signature[0] == 0x1f.toByte() && signature[1] == 0x8b.toByte()) {
-        GZIPInputStream(pb, GZIP_INPUT_STREAM_BUFFER_SIZE)
-    } else {
-        pb
-    }
-}
-
-/** Read bytes from input stream. If the stream is compressed with GZIP the uncompressed data is returned.*/
-private fun readBytesUncompressedStream(inputStream: InputStream): ByteArray =
-    inputStream.use { input ->
-        val b = ByteArray(GZIP_INPUT_STREAM_BUFFER_SIZE)
-        val os = ByteArrayOutputStream()
-        os.use { usedOutputStream ->
-            var c: Int
-            while (input.read(b).also { c = it } != -1) {
-                usedOutputStream.write(b, 0, c)
-            }
-        }
-        return os.toByteArray()
-    }
-
-/** Write bytes to file using AtomicFile to prevent corruption. */
 fun File.writeBytesAtomic(data: ByteArray) {
     val atomicFile = AtomicFile(this)
     val outputStream = atomicFile.startWrite()
     try {
-        outputStream.use { it.write(data) }
+        outputStream.write(data)
         atomicFile.finishWrite(outputStream)
     } catch (e: Throwable) {
         atomicFile.failWrite(outputStream)
@@ -120,46 +96,80 @@ fun File.writeBytesAtomic(data: ByteArray) {
     }
 }
 
-/** Read text from file using AtomicFile. */
 fun File.readTextAtomic(): String {
     val atomicFile = AtomicFile(this)
     return atomicFile.openRead().bufferedReader().use { it.readText() }
 }
 
-/** Write text to file using AtomicFile. */
 fun File.writeTextAtomic(text: String) {
-    val atomicFile = AtomicFile(this)
-    val outputStream = atomicFile.startWrite()
-    try {
-        outputStream.writer().use { it.write(text) }
-        atomicFile.finishWrite(outputStream)
-    } catch (e: Throwable) {
-        atomicFile.failWrite(outputStream)
-        throw e
-    }
+    writeBytesAtomic(text.toByteArray(Charsets.UTF_8))
 }
 
-/** Write bytes to file using GZIP compression via AtomicFile. */
 fun File.writeBytesCompressedAtomic(array: ByteArray) {
     val atomicFile = AtomicFile(this)
-    val outputStream = atomicFile.startWrite()
+    val output = atomicFile.startWrite()
     try {
-        ByteArrayInputStream(array).use { input ->
-            GZIPOutputStream(outputStream).use { usedOutput ->
-                input.copyTo(usedOutput)
-            }
+        GZIPOutputStream(output.makeNonClosable(), GZIP_INPUT_STREAM_BUFFER_SIZE).use { gzip ->
+            gzip.write(array)
         }
-        atomicFile.finishWrite(outputStream)
+        atomicFile.finishWrite(output)
     } catch (e: Throwable) {
-        atomicFile.failWrite(outputStream)
+        atomicFile.failWrite(output)
         throw e
     }
 }
 
-/** Read bytes using AtomicFile. If the file is compressed with GZIP the uncompressed data is returned. */
-fun File.readBytesUncompressedAtomic(): ByteArray {
-    val atomicFile = AtomicFile(this)
-    return atomicFile.openRead().use { input ->
-        readBytesUncompressedStream(input.uncompressedInputStream())
+fun File.readBytesUncompressedAtomic(): ByteArray =
+    AtomicFile(this).openRead().use { input ->
+        if (input.hasGzipHeader()) {
+            val sizeHint = input.gzipUncompressedSize()
+            input.channel.position(0)
+            GZIPInputStream(input, GZIP_INPUT_STREAM_BUFFER_SIZE).use { gzip ->
+                gzip.readBytesWithSizeHint(sizeHint)
+            }
+        } else {
+            input.channel.position(0)
+            input.readBytesWithSizeHint(input.channel.size())
+        }
     }
+
+private fun FileInputStream.hasGzipHeader(): Boolean = read() == 0x1f && read() == 0x8b
+
+private fun InputStream.readBytesWithSizeHint(sizeHint: Long): ByteArray {
+    val bytes = ByteArray(sizeHint.coerceAtMost(MAX_INITIAL_READ_SIZE.toLong()).toInt())
+    var bytesRead = 0
+    while (bytesRead < bytes.size) {
+        val count = read(bytes, bytesRead, bytes.size - bytesRead)
+        if (count == -1) return bytes.copyOf(bytesRead)
+        if (count == 0) break
+        bytesRead += count
+    }
+
+    val nextByte = read()
+    if (nextByte == -1) {
+        return if (bytesRead == bytes.size) bytes else bytes.copyOf(bytesRead)
+    }
+
+    val output = ByteArrayOutputStream()
+    output.write(bytes, 0, bytesRead)
+    output.write(nextByte)
+    copyTo(output)
+    return output.toByteArray()
 }
+
+private fun FileInputStream.gzipUncompressedSize(): Long {
+    val fileSize = channel.size()
+    if (fileSize < Int.SIZE_BYTES) throw IOException("Truncated gzip file")
+
+    // The last four bytes store the final member's size as an unsigned little-endian integer.
+    channel.position(fileSize - Int.SIZE_BYTES)
+    val size = DataInputStream(this).readInt()
+    return Integer.reverseBytes(size).toUInt().toLong()
+}
+
+private fun OutputStream.makeNonClosable(): OutputStream =
+    object : FilterOutputStream(this) {
+        override fun write(bytes: ByteArray, offset: Int, length: Int) = out.write(bytes, offset, length)
+
+        override fun close() = flush()
+    }

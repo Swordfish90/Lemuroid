@@ -7,7 +7,7 @@ import com.swordfish.lemuroid.metadata.libretrodb.db.entity.LibretroRom
 
 @Database(
     entities = [LibretroRom::class],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class LibretroDatabase : RoomDatabase() {

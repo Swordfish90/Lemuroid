@@ -15,6 +15,7 @@ val TILT_CONFIGURATION_ANALOG_RIGHT = TiltConfiguration.Analog(2)
 val TILT_CONFIGURATION_L_R = TiltConfiguration.ButtonPair(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
 val TILT_CONFIGURATION_L1_R1 = TiltConfiguration.ButtonPair(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
 val TILT_CONFIGURATION_L2_R2 = TiltConfiguration.ButtonPair(KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2)
+val TILT_CONFIGURATION_Z = TiltConfiguration.RightButton(KeyEvent.KEYCODE_BUTTON_R2)
 
 sealed interface TiltConfiguration : Serializable {
     fun process(values: FloatArray): InputState
@@ -47,6 +48,15 @@ sealed interface TiltConfiguration : Serializable {
         }
 
         override fun controlIds(): Set<Id> = setOf(Id.ContinuousDirection(directionId))
+    }
+
+    data class RightButton(
+        val buttonId: Int,
+    ) : TiltConfiguration {
+        override fun process(values: FloatArray): InputState =
+            InputState().setDigitalKey(Id.Key(buttonId), values[0] > 0.75f)
+
+        override fun controlIds(): Set<Id> = setOf(Id.Key(buttonId))
     }
 
     data class ButtonPair(

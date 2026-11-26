@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.mobile.feature.gamemenu.tilt
 import android.view.KeyEvent
 import com.swordfish.lemuroid.R
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
+import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_Z as TILT_Z
 
 enum class TiltConfigurationMenuEntry(
     val configuration: TiltConfiguration,
@@ -35,6 +36,10 @@ enum class TiltConfigurationMenuEntry(
     TILT_CONFIGURATION_L2_R2(
         TiltConfiguration.ButtonPair(KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2),
         R.string.tilt_configuration_buttons_l2_r2,
+    ),
+    TILT_CONFIGURATION_Z(
+        TILT_Z,
+        R.string.tilt_configuration_button_z,
     ),
     ;
 

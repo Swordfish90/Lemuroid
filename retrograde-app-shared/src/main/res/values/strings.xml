@@ -48,6 +48,9 @@
     <string name="setting_ppsspp_frameskip">Frameskip</string>
     <string name="setting_ppsspp_cpu_core">Dynamic recompiler</string>
     <string name="setting_ppsspp_internal_resolution">Resolution</string>
+    <string name="setting_armsx2_upscale">Resolution</string>
+    <string name="setting_armsx2_blending_accuracy">Blending accuracy</string>
+    <string name="setting_dolphin_efb_scale">Resolution</string>
     <string name="setting_ppsspp_texture_scaling_level">Texture scaling level</string>
     <string name="setting_ppsspp_texture_scaling_type">Texture scaling type</string>
     <string name="setting_ppsspp_texture_filtering">Texture filtering</string>

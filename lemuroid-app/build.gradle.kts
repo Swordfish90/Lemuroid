@@ -34,6 +34,7 @@ android {
                 ":lemuroid_core_melonds",
                 ":lemuroid_core_mgba",
                 ":lemuroid_core_mupen64plus_next_gles3",
+                ":lemuroid_core_armsx2",
                 ":lemuroid_core_pcsx_rearmed",
                 ":lemuroid_core_ppsspp",
                 ":lemuroid_core_prosystem",
@@ -41,6 +42,7 @@ android {
                 ":lemuroid_core_stella",
                 ":lemuroid_core_azahar",
                 ":lemuroid_core_citra",
+                ":lemuroid_core_dolphin",
             ),
         )
     }
@@ -201,9 +203,6 @@ dependencies {
     implementation(deps.libs.composeSettings.memoryStorage)
 
     implementation(deps.libs.libretrodroid)
-
-    // Uncomment this when using a local aar file.
-    // implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
 
     kapt(deps.libs.dagger.android.processor)
     kapt(deps.libs.dagger.compiler)

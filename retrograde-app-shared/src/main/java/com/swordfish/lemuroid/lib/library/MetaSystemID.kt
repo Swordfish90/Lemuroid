@@ -47,6 +47,11 @@ enum class MetaSystemID(
         R.drawable.game_system_n64,
         listOf(SystemID.N64),
     ),
+    GCN(
+        R.string.game_system_title_gcn,
+        R.drawable.game_system_gcn,
+        listOf(SystemID.GCN),
+    ),
     SMS(
         R.string.game_system_title_sms,
         R.drawable.game_system_sms,
@@ -76,6 +81,11 @@ enum class MetaSystemID(
         R.string.game_system_title_psx,
         R.drawable.game_system_psx,
         listOf(SystemID.PSX),
+    ),
+    PS2(
+        R.string.game_system_title_ps2,
+        R.drawable.game_system_ps2,
+        listOf(SystemID.PS2),
     ),
     ARCADE(
         R.string.game_system_title_arcade,
@@ -134,10 +144,12 @@ enum class MetaSystemID(
                 SystemID.SEGACD -> GENESIS
                 SystemID.GG -> GG
                 SystemID.N64 -> N64
+                SystemID.GCN -> GCN
                 SystemID.NDS -> NDS
                 SystemID.NES -> NES
                 SystemID.PSP -> PSP
                 SystemID.PSX -> PSX
+                SystemID.PS2 -> PS2
                 SystemID.SMS -> SMS
                 SystemID.SNES -> SNES
                 SystemID.PC_ENGINE -> PC_ENGINE

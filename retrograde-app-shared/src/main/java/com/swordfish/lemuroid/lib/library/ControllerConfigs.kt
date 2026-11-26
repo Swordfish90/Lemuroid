@@ -9,6 +9,7 @@ import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_DISABLED
 import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_L1_R1
 import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_L2_R2
 import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_L_R
+import com.swordfish.touchinput.radial.sensors.TILT_CONFIGURATION_Z
 import com.swordfish.touchinput.radial.settings.TouchControllerID
 
 // TODO PADS... Make sure the ids are correct.
@@ -146,6 +147,24 @@ object ControllerConfigs {
                     TILT_CONFIGURATION_CROSS,
                     TILT_CONFIGURATION_ANALOG_LEFT,
                     TILT_CONFIGURATION_L_R,
+                ),
+        )
+
+    val GCN =
+        ControllerConfig(
+            "GameCube Controller",
+            R.string.controller_default,
+            TouchControllerID.GCN,
+            libretroId = 1,
+            allowTouchRotation = true,
+            tiltConfigurations =
+                listOf(
+                    TILT_CONFIGURATION_DISABLED,
+                    TILT_CONFIGURATION_CROSS,
+                    TILT_CONFIGURATION_ANALOG_LEFT,
+                    TILT_CONFIGURATION_ANALOG_RIGHT,
+                    TILT_CONFIGURATION_L1_R1,
+                    TILT_CONFIGURATION_Z,
                 ),
         )
 
