@@ -23,6 +23,7 @@ import androidx.annotation.StringRes
 import com.swordfish.lemuroid.lib.R
 import com.swordfish.lemuroid.lib.core.CoreVariable
 import java.util.Locale
+import kotlin.time.Duration.Companion.seconds
 
 data class GameSystem(
     val id: SystemID,
@@ -725,7 +726,6 @@ data class GameSystem(
                                     0 to arrayListOf(ControllerConfigs.N64),
                                 ),
                             rumbleSupported = true,
-                            skipDuplicateFrames = false,
                         ),
                     ),
                     uniqueExtensions = listOf("n64", "z64"),
@@ -781,7 +781,6 @@ data class GameSystem(
                                 ),
                             rumbleSupported = true,
                             supportsLibretroVFS = true,
-                            skipDuplicateFrames = false,
                         ),
                     ),
                     uniqueExtensions = listOf(),
@@ -793,6 +792,83 @@ data class GameSystem(
                             scanByPathAndSupportedExtensions = true,
                         ),
                     hasMultiDiskSupport = true,
+                ),
+                GameSystem(
+                    SystemID.PS2,
+                    "Sony - PlayStation 2",
+                    R.string.game_system_title_ps2,
+                    R.string.game_system_abbr_ps2,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.ARMSX2,
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting("armsx2_upscale", R.string.setting_armsx2_upscale),
+                                    ExposedSetting("armsx2_blending_accuracy", R.string.setting_armsx2_blending_accuracy),
+                                ),
+                            controllerConfigs = hashMapOf(
+                                0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK),
+                            ),
+                            defaultSettings = listOf(CoreVariable("armsx2_renderer", "OpenGL")),
+                            requiredBIOS =
+                                listOf(
+                                    BiosRequirement(
+                                        listOf(
+                                            "pcsx2/bios/scph39001.bin",
+                                            "pcsx2/bios/SCPH30004R.bin",
+                                            "pcsx2/bios/ps2-0200j-20040614.bin",
+                                            "pcsx2/bios/ps2-0230a-20080220.bin",
+                                            "pcsx2/bios/ps2-0230e-20080220.bin",
+                                            "pcsx2/bios/ps2-0230j-20080220.bin",
+                                        ),
+                                    ),
+                                ),
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                            supportsLibretroVFS = true,
+                            initialStateLoadDelay = 1.seconds,
+                        ),
+                    ),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("iso", "chd", "cso", "cue", "m3u"),
+                    scanOptions = ScanOptions(
+                        scanByFileName = false,
+                        scanByUniqueExtension = false,
+                        scanByPathAndSupportedExtensions = true,
+                    ),
+                    hasMultiDiskSupport = true,
+                    fastForwardSupport = false,
+                ),
+                GameSystem(
+                    SystemID.GCN,
+                    "Nintendo - GameCube",
+                    R.string.game_system_title_gcn,
+                    R.string.game_system_abbr_gcn,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.DOLPHIN,
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting("dolphin_efb_scale", R.string.setting_dolphin_efb_scale),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.GCN),
+                                    1 to arrayListOf(ControllerConfigs.GCN),
+                                    2 to arrayListOf(ControllerConfigs.GCN),
+                                    3 to arrayListOf(ControllerConfigs.GCN),
+                                ),
+                            supportsLibretroVFS = true,
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                        ),
+                    ),
+                    uniqueExtensions = listOf("gcm"),
+                    supportedExtensions = listOf("gcm", "iso", "gcz", "rvz", "m3u"),
+                    scanOptions =
+                        ScanOptions(
+                            scanByUniqueExtension = true,
+                            scanByPathAndSupportedExtensions = true,
+                        ),
+                    fastForwardSupport = false,
                 ),
                 GameSystem(
                     SystemID.PSP,
@@ -961,7 +1037,6 @@ data class GameSystem(
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.DESMUME),
                                 ),
-                            skipDuplicateFrames = false,
                         ),
                         SystemCoreConfig(
                             CoreID.MELONDS,
@@ -1049,9 +1124,9 @@ data class GameSystem(
                     listOf(
                         SystemCoreConfig(
                             CoreID.HANDY,
-                            requiredBIOSFiles =
+                            requiredBIOS =
                                 listOf(
-                                    "lynxboot.img",
+                                    BiosRequirement(listOf("lynxboot.img")),
                                 ),
                             controllerConfigs =
                                 hashMapOf(

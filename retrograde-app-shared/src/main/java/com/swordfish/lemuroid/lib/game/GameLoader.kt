@@ -95,12 +95,11 @@ class GameLoader(
                     throw GameLoaderException(GameLoaderError.MissingBiosFiles(missingBiosFiles))
                 }
 
-                val gameFiles =
-                    runCatching {
-                        val useVFS = systemCoreConfig.supportsLibretroVFS && directLoad
-                        val dataFiles = retrogradeDatabase.dataFileDao().selectDataFilesForGame(game.id)
-                        lemuroidLibrary.getGameFiles(game, dataFiles, useVFS)
-                    }.getOrElse { throw it }
+                val useVFS = systemCoreConfig.supportsLibretroVFS && directLoad
+                val dataFiles = retrogradeDatabase.dataFileDao().selectDataFilesForGame(game.id)
+                val (processedGame, processedDataFiles) =
+                    CoreID.getGameFileProcessor(systemCoreConfig.coreID).process(game, dataFiles)
+                val gameFiles = lemuroidLibrary.getGameFiles(processedGame, processedDataFiles, useVFS)
 
                 val saveRAM =
                     runCatching {
@@ -130,7 +129,13 @@ class GameLoader(
                 val initialState =
                     quickSaveData
                         ?.takeIf { it.metadata.version == systemCoreConfig.statesVersion }
-                        ?.let { InitialState(it.state, it.metadata.diskIndex) }
+                        ?.let {
+                            InitialState(
+                                it.state,
+                                it.metadata.diskIndex,
+                                systemCoreConfig.initialStateLoadDelay.inWholeMilliseconds
+                            )
+                        }
 
                 val coreVariables =
                     coreVariablesManager

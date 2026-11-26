@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.lib.library
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariable
 import java.io.Serializable
+import kotlin.time.Duration
 
 data class SystemCoreConfig(
     val coreID: CoreID,
@@ -12,11 +13,11 @@ data class SystemCoreConfig(
     val defaultSettings: List<CoreVariable> = listOf(),
     val statesSupported: Boolean = true,
     val rumbleSupported: Boolean = false,
-    val requiredBIOSFiles: List<String> = listOf(),
+    val requiredBIOS: List<BiosRequirement> = listOf(),
     val regionalBIOSFiles: Map<String, String> = mapOf(),
     val statesVersion: Int = 0,
     val supportsLibretroVFS: Boolean = false,
-    val skipDuplicateFrames: Boolean = true,
     val supportedOnlyArchitectures: Set<String>? = null,
     val supportsMicrophone: Boolean = false,
+    val initialStateLoadDelay: Duration = Duration.ZERO,
 ) : Serializable

@@ -20,67 +20,20 @@ object SerialScanner {
         val systemID: SystemID?,
     )
 
-    @ExperimentalUnsignedTypes
     private val MAGIC_NUMBERS =
         listOf(
+            MagicNumber(0x0010, "SEGADISCSYSTEM".toByteArray(Charsets.US_ASCII), SystemID.SEGACD),
+            MagicNumber(0x8008, "PLAYSTATION 2".toByteArray(Charsets.US_ASCII), SystemID.PS2),
+            MagicNumber(0x8008, "PLAYSTATION2".toByteArray(Charsets.US_ASCII), SystemID.PS2),
+            MagicNumber(0x9320, "PLAYSTATION 2".toByteArray(Charsets.US_ASCII), SystemID.PS2),
+            MagicNumber(0x9320, "PLAYSTATION2".toByteArray(Charsets.US_ASCII), SystemID.PS2),
+            MagicNumber(0x8008, "PLAYSTATION".toByteArray(Charsets.US_ASCII), SystemID.PSX),
+            MagicNumber(0x9320, "PLAYSTATION".toByteArray(Charsets.US_ASCII), SystemID.PSX),
+            MagicNumber(0x8008, "PSP GAME".toByteArray(Charsets.US_ASCII), SystemID.PSP),
             MagicNumber(
-                0x0010,
-                ubyteArrayOf(
-                    0x53U,
-                    0x45U,
-                    0x47U,
-                    0x41U,
-                    0x44U,
-                    0x49U,
-                    0x53U,
-                    0x43U,
-                    0x53U,
-                    0x59U,
-                    0x53U,
-                    0x54U,
-                    0x45U,
-                    0x4dU,
-                ).toByteArray(),
-                SystemID.SEGACD,
-            ),
-            MagicNumber(
-                0x8008,
-                ubyteArrayOf(
-                    0x50U,
-                    0x4cU,
-                    0x41U,
-                    0x59U,
-                    0x53U,
-                    0x54U,
-                    0x41U,
-                    0x54U,
-                    0x49U,
-                    0x4fU,
-                    0x4eU,
-                ).toByteArray(),
-                SystemID.PSX,
-            ),
-            MagicNumber(
-                0x9320,
-                ubyteArrayOf(
-                    0x50U,
-                    0x4cU,
-                    0x41U,
-                    0x59U,
-                    0x53U,
-                    0x54U,
-                    0x41U,
-                    0x54U,
-                    0x49U,
-                    0x4fU,
-                    0x4eU,
-                ).toByteArray(),
-                SystemID.PSX,
-            ),
-            MagicNumber(
-                0x8008,
-                ubyteArrayOf(0x50U, 0x53U, 0x50U, 0x20U, 0x47U, 0x41U, 0x4dU, 0x45U).toByteArray(),
-                SystemID.PSP,
+                0x001C,
+                byteArrayOf(0xC2.toByte(), 0x33, 0x9F.toByte(), 0x3D),
+                SystemID.GCN,
             ),
         )
 
@@ -88,6 +41,7 @@ object SerialScanner {
 
     private val PS_SERIAL_REGEX = Regex("^([A-Z]+)-?([0-9]+)")
     private val PS_SERIAL_REGEX2 = Regex("^([A-Z]+)_?([0-9]{3})\\.([0-9]{2})")
+    private val GCN_SERIAL_REGEX = Regex("[A-Z0-9]{6}")
 
     private const val PS_SERIAL_MAX_SIZE = 12
 
@@ -152,7 +106,7 @@ object SerialScanner {
         inputStream.buffered(READ_BUFFER_SIZE).use {
             return when (FileUtils.extractExtension(fileName)) {
                 "pbp" -> extractInfoForPBP(it)
-                "iso", "bin" -> standardExtractInfo(it)
+                "iso", "bin", "gcm" -> standardExtractInfo(it)
                 "3ds" -> extractInfoFor3DS(it)
                 else -> DiskInfo(null, null)
             }
@@ -163,31 +117,57 @@ object SerialScanner {
         openedStream.mark(READ_BUFFER_SIZE)
         val header = readByteArray(openedStream, ByteArray(READ_BUFFER_SIZE))
 
-        val detectedSystem =
+        val headerSystem =
             MAGIC_NUMBERS
                 .firstOrNull {
-                    header.copyOfRange(it.offset, it.offset + it.numbers.size).contentEquals(it.numbers)
-                }?.systemID
-
-        Timber.d("SystemID detected via magic numbers: $detectedSystem")
+                    header
+                        .copyOfRange(it.offset, it.offset + it.numbers.size)
+                        .contentEquals(it.numbers)
+                }
+                ?.systemID
 
         openedStream.reset()
 
-        return when (detectedSystem) {
+        Timber.d("SystemID detected from disk header: $headerSystem")
+
+        return when (headerSystem) {
             SystemID.SEGACD ->
                 runCatching { extractInfoForSegaCD(openedStream) }
                     .getOrDefault(DiskInfo(null, SystemID.SEGACD))
 
             SystemID.PSX ->
-                runCatching { extractInfoForPSX(openedStream) }
+                runCatching { extractInfoForPlayStationDisc(header, openedStream) }
                     .getOrDefault(DiskInfo(null, SystemID.PSX))
+
+            SystemID.PS2 ->
+                runCatching { extractInfoForPlayStationDisc(header, openedStream) }
+                    .getOrDefault(DiskInfo(null, SystemID.PS2))
 
             SystemID.PSP ->
                 runCatching { extractInfoForPSP(openedStream) }
                     .getOrDefault(DiskInfo(null, SystemID.PSP))
 
+            SystemID.GCN ->
+                runCatching { extractInfoForGameCube(openedStream) }
+                    .getOrDefault(DiskInfo(null, SystemID.GCN))
+
             else -> DiskInfo(null, null)
         }
+    }
+
+    private fun extractInfoForPlayStationDisc(
+        header: ByteArray,
+        openedStream: InputStream,
+    ): DiskInfo {
+        return PlayStationDiscScanner.extractInfo(header, openedStream)!!
+    }
+
+    private fun extractInfoForGameCube(openedStream: InputStream): DiskInfo {
+        val rawSerial = String(readByteArray(openedStream, ByteArray(6)), Charsets.US_ASCII)
+        val serial = rawSerial.takeIf { GCN_SERIAL_REGEX.matches(it) }
+
+        Timber.d("Found GameCube serial: $serial")
+        return DiskInfo(serial, SystemID.GCN)
     }
 
     private fun extractInfoFor3DS(openedStream: InputStream): DiskInfo {
@@ -245,7 +225,7 @@ object SerialScanner {
         return DiskInfo(finalSerial, SystemID.SEGACD)
     }
 
-    private fun extractInfoForPSX(openedStream: InputStream): DiskInfo {
+    private fun extractInfoForPlayStation(openedStream: InputStream, systemID: SystemID): DiskInfo {
         val headerSize = 64.kiloBytes()
         if (openedStream.available() < headerSize) {
             return DiskInfo(null, null)
@@ -253,8 +233,8 @@ object SerialScanner {
 
         return textSearch(PSX_BASE_SERIALS, openedStream, PS_SERIAL_MAX_SIZE, headerSize)
             .mapNotNull { serial -> parsePSXSerial(serial) }
-            .mapNotNull { serial -> DiskInfo(serial, SystemID.PSX) }
-            .firstOrNull() ?: DiskInfo(null, SystemID.PSX)
+            .map { serial -> DiskInfo(serial, systemID) }
+            .firstOrNull() ?: DiskInfo(null, systemID)
     }
 
     private fun extractInfoForPSP(openedStream: InputStream): DiskInfo {
@@ -337,10 +317,10 @@ object SerialScanner {
         byteArray: ByteArray,
     ): ByteArray {
         val readBytes = inputStream.read(byteArray)
-        return if (readBytes < byteArray.size) {
-            byteArray.copyOf(readBytes)
-        } else {
-            byteArray
+        return when {
+            readBytes <= 0 -> ByteArray(0)
+            readBytes < byteArray.size -> byteArray.copyOf(readBytes)
+            else -> byteArray
         }
     }
 }

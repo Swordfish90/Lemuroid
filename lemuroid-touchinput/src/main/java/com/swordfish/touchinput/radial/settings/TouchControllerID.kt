@@ -20,6 +20,8 @@ import com.swordfish.touchinput.radial.layouts.GBLeft
 import com.swordfish.touchinput.radial.layouts.GBRight
 import com.swordfish.touchinput.radial.layouts.GGLeft
 import com.swordfish.touchinput.radial.layouts.GGRight
+import com.swordfish.touchinput.radial.layouts.GameCubeLeft
+import com.swordfish.touchinput.radial.layouts.GameCubeRight
 import com.swordfish.touchinput.radial.layouts.Genesis3Left
 import com.swordfish.touchinput.radial.layouts.Genesis3Right
 import com.swordfish.touchinput.radial.layouts.Genesis6Left
@@ -62,6 +64,7 @@ enum class TouchControllerID {
     PSX,
     PSX_DUALSHOCK,
     N64,
+    GCN,
     PSP,
     SNES,
     GBA,
@@ -240,6 +243,11 @@ enum class TouchControllerID {
                         { modifier, settings -> WSPortraitRight(modifier, settings) },
                     )
 
+                GCN ->
+                    Config(
+                        { modifier, settings -> GameCubeLeft(modifier, settings) },
+                        { modifier, settings -> GameCubeRight(modifier, settings) },
+                    )
                 NINTENDO_3DS ->
                     Config(
                         { modifier, settings -> Nintendo3DSLeft(modifier, settings) },

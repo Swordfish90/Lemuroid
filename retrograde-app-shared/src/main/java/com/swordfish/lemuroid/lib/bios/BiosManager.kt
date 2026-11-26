@@ -17,8 +17,6 @@ import java.io.InputStream
 class BiosManager(
     private val directoriesManager: DirectoriesManager,
 ) {
-    private val crcLookup = SUPPORTED_BIOS.associateByNotNull { it.externalCRC32 }
-    private val nameLookup = SUPPORTED_BIOS.associateByNotNull { it.externalName }
 
     fun getMissingBiosFiles(
         coreConfig: SystemCoreConfig,
@@ -43,8 +41,13 @@ class BiosManager(
 
         Timber.d("Required regional files for game: $requiredRegionalFiles")
 
-        return (coreConfig.requiredBIOSFiles + requiredRegionalFiles)
-            .filter { !File(directoriesManager.getSystemDirectory(), it).exists() }
+        val systemDirectory = directoriesManager.getSystemDirectory()
+        val requiredFiles = coreConfig.requiredBIOS
+            .filter { requirement -> requirement.alternatives.none { File(systemDirectory, it).isFile } }
+            .flatMap { it.alternatives }
+
+        return (requiredFiles + requiredRegionalFiles)
+            .filter { !File(systemDirectory, it).isFile }
     }
 
     fun deleteBiosBefore(timestampMs: Long) {
@@ -74,28 +77,22 @@ class BiosManager(
             getBiosInfo()
         }
 
+    @Synchronized
     fun tryAddBiosAfter(
         storageFile: StorageFile,
         inputStream: InputStream,
         timestampMs: Long,
     ): Boolean {
-        val bios = findByCRC(storageFile) ?: findByName(storageFile) ?: return false
+        val bios = findBios(storageFile.crc, storageFile.name) ?: return false
 
         Timber.i("Importing bios file: $bios")
 
         val biosFile = File(directoriesManager.getSystemDirectory(), bios.libretroFileName)
-        if (biosFile.exists() && biosFile.setLastModified(normalizeTimestamp(timestampMs))) {
-            Timber.d("Bios file already present. Updated last modification date.")
-        } else {
-            Timber.d("Bios file not available. Copying new file.")
-            inputStream.writeToFile(biosFile)
-        }
+        biosFile.parentFile?.mkdirs()
+        inputStream.writeToFile(biosFile)
+        biosFile.setLastModified(normalizeTimestamp(timestampMs))
         return true
     }
-
-    private fun findByCRC(storageFile: StorageFile): Bios? = crcLookup[storageFile.crc]
-
-    private fun findByName(storageFile: StorageFile): Bios? = nameLookup[storageFile.name]
 
     private fun normalizeTimestamp(timestamp: Long) = (timestamp / 1000) * 1000
 
@@ -134,6 +131,54 @@ class BiosManager(
                     "PS Original 2.2 NTSC-U/C",
                     SystemID.PSX,
                     "37157331",
+                ),
+                Bios(
+                    "pcsx2/bios/scph39001.bin",
+                    "D5CE2C7D119F563CE04BC04DBC3A323E",
+                    "PlayStation 2 SCPH-39001 (USA)",
+                    SystemID.PS2,
+                    "A19E0BF5",
+                    "scph39001.bin",
+                ),
+                Bios(
+                    "pcsx2/bios/SCPH30004R.bin",
+                    "28922C703CC7D2CF856F177F2985B3A9",
+                    "PlayStation 2 SCPH-30004R (Europe)",
+                    SystemID.PS2,
+                    "9386A740",
+                    "SCPH30004R.bin",
+                ),
+                Bios(
+                    "pcsx2/bios/ps2-0200j-20040614.bin",
+                    "0EEE5D1C779AA50E94EDD168B4EBF42E",
+                    "PlayStation 2 2.00 (Japan)",
+                    SystemID.PS2,
+                    "2F314730",
+                    "ps2-0200j-20040614.bin",
+                ),
+                Bios(
+                    "pcsx2/bios/ps2-0230a-20080220.bin",
+                    "21038400DC633070A78AD53090C53017",
+                    "PlayStation 2 2.30 (USA)",
+                    SystemID.PS2,
+                    "286897C2",
+                    "ps2-0230a-20080220.bin",
+                ),
+                Bios(
+                    "pcsx2/bios/ps2-0230e-20080220.bin",
+                    "DC69F0643A3030AAA4797501B483D6C4",
+                    "PlayStation 2 2.30 (Europe)",
+                    SystemID.PS2,
+                    "19EB1081",
+                    "ps2-0230e-20080220.bin",
+                ),
+                Bios(
+                    "pcsx2/bios/ps2-0230j-20080220.bin",
+                    "80AC46FA7E77B8AB4366E86948E54F83",
+                    "PlayStation 2 2.30 (Japan)",
+                    SystemID.PS2,
+                    "2912FAA5",
+                    "ps2-0230j-20080220.bin",
                 ),
                 Bios(
                     "lynxboot.img",
@@ -186,5 +231,9 @@ class BiosManager(
                     "nds_firmware.bin",
                 ),
             )
+        private val crcLookup = SUPPORTED_BIOS.associateByNotNull { it.externalCRC32 }
+        private val nameLookup = SUPPORTED_BIOS.associateByNotNull { it.externalName }
+
+        internal fun findBios(crc: String?, name: String): Bios? = crcLookup[crc] ?: nameLookup[name]
     }
 }

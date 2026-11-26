@@ -23,7 +23,7 @@ object deps {
         const val serialization   = "1.2.2"
         const val fragment        = "1.5.1"
         const val activity        = "1.7.2"
-        const val libretrodroid   = "d613e6ad"
+        const val libretrodroid   = "84d695ff"
         const val composeBom      = "2026.06.01"
         const val padkit          = "1.0.0-beta1"
 

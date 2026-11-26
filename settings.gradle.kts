@@ -42,13 +42,15 @@ if (usePlayDynamicFeatures()) {
         ":lemuroid_core_melonds",
         ":lemuroid_core_mgba",
         ":lemuroid_core_mupen64plus_next_gles3",
+        ":lemuroid_core_armsx2",
         ":lemuroid_core_pcsx_rearmed",
         ":lemuroid_core_ppsspp",
         ":lemuroid_core_prosystem",
         ":lemuroid_core_snes9x",
         ":lemuroid_core_stella",
         ":lemuroid_core_azahar",
-        ":lemuroid_core_citra"
+        ":lemuroid_core_citra",
+        ":lemuroid_core_dolphin",
     )
 
     project(":lemuroid_core_gambatte").projectDir = File("lemuroid-cores/lemuroid_core_gambatte")
@@ -60,6 +62,7 @@ if (usePlayDynamicFeatures()) {
     project(":lemuroid_core_mame2003_plus").projectDir = File("lemuroid-cores/lemuroid_core_mame2003_plus")
     project(":lemuroid_core_mgba").projectDir = File("lemuroid-cores/lemuroid_core_mgba")
     project(":lemuroid_core_mupen64plus_next_gles3").projectDir = File("lemuroid-cores/lemuroid_core_mupen64plus_next_gles3")
+    project(":lemuroid_core_armsx2").projectDir = File("lemuroid-cores/lemuroid_core_armsx2")
     project(":lemuroid_core_pcsx_rearmed").projectDir = File("lemuroid-cores/lemuroid_core_pcsx_rearmed")
     project(":lemuroid_core_ppsspp").projectDir = File("lemuroid-cores/lemuroid_core_ppsspp")
     project(":lemuroid_core_snes9x").projectDir = File("lemuroid-cores/lemuroid_core_snes9x")
@@ -72,4 +75,5 @@ if (usePlayDynamicFeatures()) {
     project(":lemuroid_core_dosbox_pure").projectDir = File("lemuroid-cores/lemuroid_core_dosbox_pure")
     project(":lemuroid_core_azahar").projectDir = File("lemuroid-cores/lemuroid_core_azahar")
     project(":lemuroid_core_citra").projectDir = File("lemuroid-cores/lemuroid_core_citra")
+    project(":lemuroid_core_dolphin").projectDir = File("lemuroid-cores/lemuroid_core_dolphin")
 }

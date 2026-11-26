@@ -173,16 +173,6 @@ class BaseGameScreenViewModel(
         sideEffects.requestFailureFinish(GameMessages.gameErrorMessage(appContext, error))
     }
 
-    override fun onCleared() {
-        GameService.schedule {
-            withContext(Dispatchers.Main) {
-                LibretroDroidSession.detach()
-                LibretroDroidSession.destroy()
-            }
-        }
-        super.onCleared()
-    }
-
     private fun withLoading(block: suspend () -> Unit) {
         val currentState = state.value
         if (!currentState.running || currentState.busy) return

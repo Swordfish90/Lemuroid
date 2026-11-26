@@ -44,6 +44,7 @@ object ShaderChooser {
             SystemID.GBC -> ShaderConfig.LCD
             SystemID.GB -> ShaderConfig.LCD
             SystemID.N64 -> ShaderConfig.CRT
+            SystemID.GCN -> ShaderConfig.CRT
             SystemID.GENESIS -> ShaderConfig.CRT
             SystemID.SEGACD -> ShaderConfig.CRT
             SystemID.NES -> ShaderConfig.CRT
@@ -55,6 +56,7 @@ object ShaderChooser {
             SystemID.GG -> ShaderConfig.LCD
             SystemID.ATARI2600 -> ShaderConfig.CRT
             SystemID.PSX -> ShaderConfig.CRT
+            SystemID.PS2 -> ShaderConfig.CRT
             SystemID.MAME2003PLUS -> ShaderConfig.CRT
             SystemID.ATARI7800 -> ShaderConfig.CRT
             SystemID.PC_ENGINE -> ShaderConfig.CRT
@@ -265,6 +267,7 @@ object ShaderChooser {
             SystemID.GBC -> upscale8BitsMobile
             SystemID.GB -> upscale8BitsMobile
             SystemID.N64 -> upscale32Bits
+            SystemID.GCN -> modern
             SystemID.GENESIS -> upscale16Bits
             SystemID.SEGACD -> upscale16Bits
             SystemID.NES -> upscale8Bits
@@ -276,6 +279,7 @@ object ShaderChooser {
             SystemID.GG -> upscale8BitsMobile
             SystemID.ATARI2600 -> upscale8Bits
             SystemID.PSX -> upscale32Bits
+            SystemID.PS2 -> modern
             SystemID.MAME2003PLUS -> upscale32Bits
             SystemID.ATARI7800 -> upscale8Bits
             SystemID.PC_ENGINE -> upscale16Bits
