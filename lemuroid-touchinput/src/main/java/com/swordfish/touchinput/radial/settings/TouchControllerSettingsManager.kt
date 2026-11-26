@@ -1,6 +1,5 @@
 package com.swordfish.touchinput.radial.settings
 
-import android.content.SharedPreferences
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.unit.Density
@@ -8,6 +7,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.max
 import androidx.core.content.edit
 import com.swordfish.lemuroid.common.compose.pxToDp
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 class TouchControllerSettingsManager(
-    private val sharedPreferences: SharedPreferences,
+    private val sharedPreferences: SharedPreferencesProvider,
 ) {
     enum class Orientation {
         PORTRAIT,
@@ -49,12 +49,13 @@ class TouchControllerSettingsManager(
 
     private val cachedSettings = mutableMapOf<String, MutableStateFlow<Settings?>>()
 
-    fun observeSettings(
+    suspend fun observeSettings(
         touchControllerID: TouchControllerID,
         orientation: Orientation,
         density: Density,
         insets: WindowInsets,
     ): Flow<Settings> {
+        val preferences = sharedPreferences.get()
         val paddings = computeInsetsPaddings(density, insets)
         val horizontalPadding =
             max(
@@ -73,7 +74,7 @@ class TouchControllerSettingsManager(
         val cachedStateFlow =
             cachedSettings.getOrPut(settingsKey) {
                 val currentSettings =
-                    sharedPreferences
+                    preferences
                         .getString(settingsKey, null)
                         ?.let { Json.decodeFromString(Settings.serializer(), it) }
 
@@ -90,7 +91,7 @@ class TouchControllerSettingsManager(
         Timber.d("Updating touch settings for $touchControllerID at $orientation to $settings")
         updateCachedSettings(touchControllerID, orientation, settings)
         withContext(Dispatchers.IO) {
-            sharedPreferences.edit {
+            sharedPreferences.get().edit {
                 putString(
                     getPreferenceString(touchControllerID, orientation),
                     Json.encodeToString(Settings.serializer(), settings),
@@ -115,7 +116,7 @@ class TouchControllerSettingsManager(
     ) {
         updateCachedSettings(touchControllerID, orientation, null)
         withContext(Dispatchers.IO) {
-            sharedPreferences.edit {
+            sharedPreferences.get().edit {
                 remove(getPreferenceString(touchControllerID, orientation))
             }
         }

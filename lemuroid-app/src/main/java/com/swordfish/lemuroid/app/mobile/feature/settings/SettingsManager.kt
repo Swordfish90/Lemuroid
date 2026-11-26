@@ -1,13 +1,11 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings
 
 import android.content.Context
-import android.content.SharedPreferences
-import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
 import com.swordfish.lemuroid.common.math.Fraction
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.storage.cache.CacheCleaner
-import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -15,9 +13,8 @@ import kotlinx.coroutines.withContext
 
 class SettingsManager(
     private val context: Context,
-    sharedPreferences: Lazy<SharedPreferences>,
+    private val sharedPreferences: SharedPreferencesProvider,
 ) {
-    private val sharedPreferences by lazy { FlowSharedPreferences(sharedPreferences.get()) }
 
     private fun getString(resId: Int) = context.getString(resId)
 
@@ -66,7 +63,7 @@ class SettingsManager(
         default: Boolean,
     ): Boolean =
         withContext(Dispatchers.IO) {
-            sharedPreferences
+            sharedPreferences.getFlow()
                 .getBoolean(getString(keyId), default)
                 .asFlow()
                 .first()
@@ -77,7 +74,7 @@ class SettingsManager(
         default: String,
     ): String =
         withContext(Dispatchers.IO) {
-            sharedPreferences
+            sharedPreferences.getFlow()
                 .getString(getString(keyId), default)
                 .asFlow()
                 .first()
@@ -88,7 +85,7 @@ class SettingsManager(
         default: Set<String>,
     ): Set<String> =
         withContext(Dispatchers.IO) {
-            sharedPreferences
+            sharedPreferences.getFlow()
                 .getStringSet(getString(keyId), default)
                 .asFlow()
                 .first()
@@ -100,7 +97,7 @@ class SettingsManager(
         defaultNumerator: Int,
     ): Float =
         withContext(Dispatchers.IO) {
-            sharedPreferences
+            sharedPreferences.getFlow()
                 .getInt(getString(keyId), defaultNumerator)
                 .asFlow()
                 .map { Fraction(it, denominator).floatValue }
@@ -112,7 +109,7 @@ class SettingsManager(
         default: Int,
     ): Int =
         withContext(Dispatchers.IO) {
-            sharedPreferences
+            sharedPreferences.getFlow()
                 .getInt(getString(keyId), default)
                 .asFlow()
                 .first()

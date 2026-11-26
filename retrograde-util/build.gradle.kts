@@ -18,6 +18,7 @@ android {
 
 dependencies {
     api(deps.libs.timber)
+    api(deps.libs.flowPreferences)
 
     implementation(platform(deps.libs.androidx.compose.composeBom))
     implementation(deps.libs.androidx.compose.runtime)
