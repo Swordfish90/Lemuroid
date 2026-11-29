@@ -42,7 +42,7 @@ object GameCacheUtils {
             .filterNotNull()
             .map { File(it, gamesCachePath) }
             .filter { candidate ->
-                runCatching { candidate.mkdirs() && candidate.isDirectory }.getOrDefault(false)
+                runCatching { (candidate.isDirectory || candidate.mkdirs()) && candidate.isDirectory }.getOrDefault(false)
             }
 
         val removableCacheDir = externalCacheDirs
