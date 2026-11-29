@@ -2,7 +2,7 @@ name: Checkstyle
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, integration/armsx2-lemuroid ]
   pull_request:
     branches: [ master ]
 
