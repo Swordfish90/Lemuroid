@@ -81,6 +81,9 @@ android {
     signingConfigs {
         maybeCreate("debug").apply {
             storeFile = file("$rootDir/debug.keystore")
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
 
         maybeCreate("release").apply {
