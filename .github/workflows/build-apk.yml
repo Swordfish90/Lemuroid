@@ -93,6 +93,18 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :lemuroid-app:assembleFreeDynamicDebug
 
+      - name: Verify APK package, signature and alignment
+        env:
+          APK: lemuroid-app/build/outputs/apk/freeDynamic/debug/lemuroid-app-free-dynamic-debug.apk
+        run: |
+          set -euxo pipefail
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
+          grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)" apk-badging.txt
+          sha256sum "$APK"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
