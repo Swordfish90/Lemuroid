@@ -157,4 +157,8 @@
     <string name="value_handy_rot_90">90</string>
     <string name="value_handy_rot_270">270</string>
 
+    <string name="setting_armsx2_aspect_ratio">Aspect ratio</string>
+    <string name="setting_armsx2_fast_boot">Fast boot (skip BIOS animation)</string>
+    <string name="setting_armsx2_widescreen_patches">Widescreen patches (compatible games)</string>
+    <string name="setting_armsx2_no_interlacing_patches">No-interlacing patches (compatible games)</string>
 </resources>
