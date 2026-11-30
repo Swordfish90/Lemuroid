@@ -14,8 +14,10 @@ object GameCacheUtils {
         game: Game,
         dataFile: DataFile,
     ): File {
-        val gamesCacheDir = getCacheDirForGame(folderName, game, context)
-        return File(gamesCacheDir, dataFile.fileName)
+        val cacheDirs = getCacheDirsForGame(folderName, game, context)
+        return cacheDirs.firstNotNullOfOrNull { dir ->
+            File(dir, dataFile.fileName).takeIf { it.isFile && it.length() > 0L }
+        } ?: cacheDirs.first() .let { File(it, dataFile.fileName) }
     }
 
     fun getCacheFileForGame(
@@ -23,15 +25,17 @@ object GameCacheUtils {
         context: Context,
         game: Game,
     ): File {
-        val gamesCacheDir = getCacheDirForGame(folderName, game, context)
-        return File(gamesCacheDir, game.fileName)
+        val cacheDirs = getCacheDirsForGame(folderName, game, context)
+        return cacheDirs.firstNotNullOfOrNull { dir ->
+            File(dir, game.fileName).takeIf { it.isFile && it.length() > 0L }
+        } ?: File(cacheDirs.first(), game.fileName)
     }
 
-    private fun getCacheDirForGame(
+    private fun getCacheDirsForGame(
         folderName: String,
         game: Game,
         context: Context,
-    ): File {
+    ): List<File> {
         val gamesCachePath = buildPath(folderName, game.systemId)
         val internalCacheDir = File(context.cacheDir, gamesCachePath)
 
@@ -53,13 +57,13 @@ object GameCacheUtils {
             ?: externalCacheDirs.maxByOrNull { it.usableSpace }
             ?: internalCacheDir.also { it.mkdirs() }
 
+        val ordered = (listOf(selected) + externalCacheDirs + internalCacheDir)
+            .distinctBy { it.absolutePath }
         Timber.i(
-            "Selected ROM cache location: %s (removable=%s, free=%d bytes)",
-            selected.absolutePath,
-            runCatching { Environment.isExternalStorageRemovable(selected) }.getOrDefault(false),
-            selected.usableSpace,
+            "ROM cache locations: %s",
+            ordered.joinToString { "${it.absolutePath} (free=${it.usableSpace})" },
         )
-        return selected
+        return ordered
     }
 
     private fun buildPath(vararg chunks: String): String {
