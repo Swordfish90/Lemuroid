@@ -101,6 +101,7 @@ class GameViewModelRetroGameView(
         val lowLatencyAudio = settingsManager.lowLatencyAudio()
         val enableRumble = settingsManager.enableRumble()
         val directLoad = settingsManager.allowDirectGameLoad()
+        val useVirtualFiles = systemCoreConfig.supportsLibretroVFS && directLoad
         val enableImmersiveMode = settingsManager.enableImmersiveMode()
 
         val hasMicrophonePermission =
@@ -161,7 +162,8 @@ class GameViewModelRetroGameView(
                 }
 
                 val stalledMs = now - lastProgressAt
-                val stalled = stalledMs >= 180_000L
+                // Virtual SAF files do not create a .part file; only apply the copy-stall watchdog to cached copies.
+                val stalled = !useVirtualFiles && stalledMs >= 180_000L
                 val exceededMaximum = elapsedMs >= 900_000L
                 if ((stalled || exceededMaximum) &&
                     gameState.value is GameState.Loading &&
@@ -175,6 +177,7 @@ class GameViewModelRetroGameView(
                             appendLine("Etapa atual: ${currentState.message}")
                             appendLine("Sistema: ${system.id.name}")
                             appendLine("Núcleo: ${systemCoreConfig.coreID.coreName}")
+                            appendLine("Modo de leitura: ${if (useVirtualFiles) "VFS direto (sem cópia)" else "cópia SAF/cache"}")
                             appendLine("Jogo: ${game.fileName}")
                             appendLine("Android API: ${Build.VERSION.SDK_INT}")
                             appendLine("Arquiteturas: ${Build.SUPPORTED_ABIS.joinToString()}")
