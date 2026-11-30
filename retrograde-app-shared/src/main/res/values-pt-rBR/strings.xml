@@ -128,4 +128,8 @@
     <string name="value_handy_rot_none">0</string>
     <string name="value_handy_rot_90">90</string>
     <string name="value_handy_rot_270">270</string>
+    <string name="setting_armsx2_aspect_ratio">Proporção da tela</string>
+    <string name="setting_armsx2_fast_boot">Inicialização rápida (pular animação da BIOS)</string>
+    <string name="setting_armsx2_widescreen_patches">Patches widescreen (jogos compatíveis)</string>
+    <string name="setting_armsx2_no_interlacing_patches">Patches sem entrelaçamento (jogos compatíveis)</string>
 </resources>
