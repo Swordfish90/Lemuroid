@@ -198,7 +198,7 @@ jobs:
     needs: build
     if: >-
       github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/integration/armsx2-lemuroid' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -217,7 +217,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Lemuroid ${{ needs.build.outputs.version_name }}
           prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
-          make_latest: false
+          make_latest: ${{ needs.build.outputs.prerelease != 'true' }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: release-assets/*
