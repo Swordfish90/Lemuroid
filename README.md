@@ -1,61 +1,108 @@
-# Lemuroid
+# Lemuroid Dimm
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/com.swordfish.lemuroid/)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png"
-     alt="Get it on Google Play"
-     height="80">](https://play.google.com/store/apps/details?id=com.swordfish.lemuroid)
+<p align="center">
+  <img src="lemuroid-app/src/main/res/mipmap-xxxhdpi/lemuroid_launcher.png" alt="Ícone do Lemuroid" width="128">
+</p>
 
-## Description
+<p align="center">
+  <strong>Emulação de consoles no Android, com integração ARMSX2 para PlayStation 2.</strong>
+</p>
 
-Lemuroid is an open-source emulation project for Android based on Libretro. Its main goal is ease of use, good Android integration and a great user experience.
+<p align="center">
+  <a href="https://github.com/dimmstz/Lemuroid/actions/workflows/build-apk.yml">
+    <img src="https://github.com/dimmstz/Lemuroid/actions/workflows/build-apk.yml/badge.svg?branch=master" alt="Android CI">
+  </a>
+  <a href="https://github.com/dimmstz/Lemuroid/releases">
+    <img src="https://img.shields.io/github/v/release/dimmstz/Lemuroid?include_prereleases&label=release" alt="Latest release">
+  </a>
+  <a href="https://github.com/dimmstz/Lemuroid/blob/master/COPYING">
+    <img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0">
+  </a>
+</p>
 
-It originated from a rib of [Retrograde](https://github.com/retrograde/retrograde-android), but graduated to a standalone project integrating [LibretroDroid](https://github.com/Swordfish90/LibretroDroid).
+**Lemuroid Dimm** é uma versão de desenvolvimento baseada no projeto open source [Lemuroid](https://github.com/Swordfish90/Lemuroid). O objetivo é manter a experiência de emulação Android do projeto original e integrar melhorias específicas desta distribuição, incluindo o core ARMSX2 para jogos de PlayStation 2.
 
-|Screen 1|Screen 2|Screen 3|
-|---|---|---|
-|![Screen1](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg)|![Screen2](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg)|![Screen3](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg)|
+> Este repositório é uma bifurcação independente. Não é uma versão oficial do projeto upstream.
 
-### Supported Systems:
-- Atari 2600 (A26) ([stella](https://docs.libretro.com/library/stella/))
-- Atari 7800 (A78) ([prosystem](https://docs.libretro.com/library/prosystem/))
-- Atari Lynx (Lynx) ([handy](https://docs.libretro.com/library/handy/))
-- Nintendo (NES) ([fceumm](https://docs.libretro.com/library/fceumm/))
-- Super Nintendo (SNES) ([snes9x](https://docs.libretro.com/library/snes9x/))
-- Game Boy (GB) ([gambatte](https://docs.libretro.com/library/gambatte/))
-- Game Boy Color (GBC) ([gambatte](https://docs.libretro.com/library/gambatte/))
-- Game Boy Advance (GBA) ([mgba](https://docs.libretro.com/library/mgba/))
-- Sega Genesis (aka Megadrive) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega CD (aka Mega CD) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega Master System (SMS) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega Game Gear (GG) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Nintendo 64 (N64) ([mupen64plus](https://docs.libretro.com/library/mupen64plus/))
-- PlayStation (PSX) ([PCSX-ReARMed](https://docs.libretro.com/library/pcsx_rearmed/))
-- PlayStation Portable (PSP) ([ppsspp](https://docs.libretro.com/library/ppsspp/))
-- FinalBurn Neo (Arcade) ([fbneo](https://github.com/libretro/FBNeo/))
-- Nintendo DS (NDS) ([desmume](https://docs.libretro.com/library/desmume/)/[MelonDS](https://docs.libretro.com/library/melonds/))
-- NEC PC Engine (PCE) ([beetle_pce_fast](https://docs.libretro.com/library/beetle_pce_fast/))
-- Neo Geo Pocket (NGP) ([mednafen_ngp](https://docs.libretro.com/library/beetle_neopop/))
-- Neo Geo Pocket Color (NGC) ([mednafen_ngp](https://docs.libretro.com/library/beetle_neopop/))
-- WonderSwan (WS) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
-- WonderSwan Color (WSC) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
-- Nintendo 3DS (3DS) ([citra](https://docs.libretro.com/library/citra/))
+## Downloads
 
-### Features:
-- Android TV support
-- Automatically save and restore game states.
-- ROMs scanning and indexing
-- Optimized touch controls
-- Quick save/load
-- Support for Zipped ROMs
-- Display simulation (LCD/CRT)
-- Gamepad support
-- Local multiplayer
-- Tilt input
-- Customizable touch controls (size and position)
-- Cloud save sync
-- HD mode
+- **[Últimas Releases](https://github.com/dimmstz/Lemuroid/releases)** — versões publicadas, notas e arquivos disponíveis.
+- **[Builds do GitHub Actions](https://github.com/dimmstz/Lemuroid/actions/workflows/build-apk.yml)** — APKs de teste gerados pela integração contínua.
+- **[Build #124 — versão de referência](https://github.com/dimmstz/Lemuroid/actions/runs/46389823831)** — execução concluída com sucesso, commit `e2e06541c34032faa05685869b0db3948490f437`.
 
-### Languages:
-You can help translate Lemuroid in your native language by going here: https://crowdin.com/project/lemuroid
+A build #124 disponibiliza o artefato `Lemuroid-1.18.0-dev.124-debug`. É uma compilação **debug**, destinada a testes; não deve ser confundida com um APK de produção assinado.
+
+## O que o projeto oferece
+
+- Interface Android para organizar e executar jogos compatíveis com os cores incluídos.
+- Biblioteca de jogos com identificação e indexação de ROMs.
+- Estados de salvamento e carregamento rápido.
+- Controles por toque e suporte a controles físicos.
+- Suporte a Android TV.
+- Integração experimental com ARMSX2 para emulação de PlayStation 2.
+- Ajustes e correções específicos desta distribuição.
+
+A compatibilidade depende do core, do formato do jogo e do dispositivo. O suporte a PS2 é experimental e pode exigir BIOS obtida legalmente pelo próprio usuário.
+
+## Sistemas emulados
+
+A disponibilidade depende dos cores compilados na variante. O Lemuroid upstream oferece suporte a sistemas como Atari, NES, SNES, Game Boy, Game Boy Advance, Mega Drive, Nintendo 64, PlayStation, PSP, Nintendo DS e outros sistemas Libretro. A integração ARMSX2 adiciona o caminho experimental para PlayStation 2 nesta distribuição.
+
+Consulte a documentação dos cores em [Libretro Docs](https://docs.libretro.com/) e a documentação do [ARMSX2](https://github.com/ARMSX2/ARMSX2).
+
+## Compilar localmente
+
+### Requisitos
+
+- JDK 17
+- Android SDK Platform 35
+- Android Build Tools 34.0.0
+- Android NDK 27.2.12479018
+- CMake 3.22.1
+- Git com suporte a submódulos
+
+### APK debug
+
+```bash
+git clone --recurse-submodules https://github.com/dimmstz/Lemuroid.git
+cd Lemuroid
+./gradlew --no-daemon :lemuroid-app:assembleFreeDynamicDebug
+```
+
+O APK é gerado em:
+
+```
+lemuroid-app/build/outputs/apk/freeDynamic/debug/
+```
+
+### APK release e AAB
+
+```bash
+./gradlew --no-daemon :lemuroid-app:assembleFreeDynamicRelease
+./gradlew --no-daemon :lemuroid-app:bundleFreeDynamicRelease
+```
+
+A variante release requer o keystore de assinatura configurado localmente. Não compartilhe chaves privadas nem senhas.
+
+## GitHub Actions e versionamento
+
+O workflow único `.github/workflows/build-apk.yml` centraliza compilação, validação e publicação:
+
+- Pull requests: compilam e validam o APK debug, sem permissão de escrita no repositório.
+- Push em branches de integração: gera artefato de teste.
+- Push em `master`: gera build, tag de desenvolvimento e GitHub Release pré-lançamento.
+- Push de uma tag `v*`: compila a versão indicada pela tag e publica a Release correspondente.
+- Cada APK passa por verificação de assinatura, alinhamento e identificação do pacote.
+- Os artefatos incluem checksums SHA-256.
+
+Para anexar APK release assinado e AAB, configure os secrets de Actions `RELEASE_KEYSTORE` e `RELEASE_KEYSTORE_PASSPHRASE`. Sem esses secrets, a automação disponibiliza apenas o APK debug e informa essa condição no resumo da execução.
+
+## Estrutura e branches
+
+- `master`: branch padrão do repositório.
+- `integration/armsx2-lemuroid`: integração de desenvolvimento do ARMSX2.
+- `fix/armsx2-landscape-fullscreen-viewport`: correção de viewport em paisagem; a build #124 está associada ao commit de referência indicado acima.
+
+## Créditos e licença
+
+Este projeto deriva do [Lemuroid de Swordfish90](https://github.com/Swordfish90/Lemuroid) e utiliza componentes e cores de terceiros. Consulte os arquivos de licença e avisos de cada dependência. O código deste repositório está sob GPL-3.0, conforme o arquivo [COPYING](COPYING).
