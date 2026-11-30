@@ -4,16 +4,25 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "**"
+      - master
+      - integration/armsx2-lemuroid
     tags:
       - "v*"
+  pull_request:
+    branches:
+      - master
+      - integration/armsx2-lemuroid
+
+concurrency:
+  group: android-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: Build Android APK and AAB
+    name: Build Android APK and (when authorized) Release
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -85,7 +94,7 @@ jobs:
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
           echo "Building Lemuroid $VERSION_NAME (versionCode $VERSION_CODE)"
 
-      - name: Build debug APK (available on every push)
+      - name: Build debug APK
         env:
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
@@ -114,7 +123,7 @@ jobs:
           retention-days: 30
 
       - name: Restore release signing key
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
         env:
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
           RELEASE_KEYSTORE_PASSPHRASE: ${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}
@@ -124,7 +133,7 @@ jobs:
           test -s release.jks
 
       - name: Build signed release APK and AAB
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
         env:
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
@@ -138,7 +147,7 @@ jobs:
           sha256sum release-assets/* > release-assets/SHA256SUMS.txt
 
       - name: Upload signed release APK and AAB
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Lemuroid-${{ steps.version.outputs.version_name }}-release
@@ -147,7 +156,7 @@ jobs:
           retention-days: 90
 
       - name: Publish versioned GitHub Release
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.18.0-dev.{0}', github.run_number) }}
@@ -158,7 +167,7 @@ jobs:
           files: release-assets/*
 
       - name: Explain missing release signing key
-        if: env.HAS_RELEASE_KEYSTORE != 'true'
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE != 'true'
         run: |
           {
             echo "### Release APK/AAB not published"
