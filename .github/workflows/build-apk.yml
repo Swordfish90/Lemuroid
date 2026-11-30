@@ -251,8 +251,8 @@ jobs:
             const expectedSha = "e2e06541c34032faa05685869b0db3948490f437";
             const expectedBranch = "fix/armsx2-landscape-fullscreen-viewport";
             const expectedArtifact = "Lemuroid-1.18.0-dev.124-debug";
-            const runId = Number(core.getInput("source_run_id"));
-            const tag = core.getInput("release_tag") || "v1.18.0-dev.124";
+            const runId = Number(context.payload.inputs?.source_run_id);
+            const tag = context.payload.inputs?.release_tag || "v1.18.0-dev.124";
 
             if (runId !== expectedRunId) {
               throw new Error("Esta publicação está bloqueada para qualquer execução que não seja a build #124 (46389823831).");
