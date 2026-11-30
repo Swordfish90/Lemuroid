@@ -12,6 +12,7 @@ import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.common.coroutines.combine
 import com.swordfish.lemuroid.lib.core.CoresSelection
+import com.swordfish.lemuroid.lib.bios.BiosManager
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
@@ -35,6 +36,7 @@ class HomeViewModel(
     appContext: Context,
     retrogradeDb: RetrogradeDatabase,
     private val coresSelection: CoresSelection,
+    private val biosManager: BiosManager,
 ) : ViewModel() {
     companion object {
         const val CAROUSEL_MAX_ITEMS = 10
@@ -60,11 +62,13 @@ class HomeViewModel(
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
+        val showPs2BiosCard: Boolean = true,
     )
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val notificationsPermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
+    private val ps2BiosInstalledState = MutableStateFlow(false)
 
     fun getViewStates(): Flow<UIState> {
         return uiStates
@@ -72,6 +76,12 @@ class HomeViewModel(
 
     fun changeLocalStorageFolder(context: Context) {
         StorageFrameworkPickerLauncher.pickFolder(context)
+    }
+
+    fun updatePs2BiosStatus() {
+        viewModelScope.launch {
+            ps2BiosInstalledState.value = biosManager.getBiosInfoAsync().detected.any { it.systemID == SystemID.PS2 }
+        }
     }
 
     fun updatePermissions(context: Context) {
@@ -111,6 +121,7 @@ class HomeViewModel(
         notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
+        ps2BiosInstalled: Boolean,
     ): UIState {
         val noGames = recentGames.isEmpty() && favoritesGames.isEmpty() && discoveryGames.isEmpty()
 
@@ -123,6 +134,7 @@ class HomeViewModel(
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
+            showPs2BiosCard = !ps2BiosInstalled,
         )
     }
 
@@ -137,6 +149,7 @@ class HomeViewModel(
                     notificationsPermissionEnabledState,
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
+                    ps2BiosInstalledState,
                     ::buildViewState,
                 )
 
