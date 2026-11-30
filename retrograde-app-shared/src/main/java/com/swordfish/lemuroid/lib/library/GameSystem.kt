@@ -847,7 +847,7 @@ data class GameSystem(
                                     CoreVariable("armsx2_show_fps", "disabled"),
                                 ),
                             requiredBIOSFiles = listOf("pcsx2/bios", "pcsx2/resources"),
-                            supportsLibretroVFS = false,
+                            supportsLibretroVFS = true,
                             skipDuplicateFrames = false,
                             supportedOnlyArchitectures = setOf("arm64-v8a"),
                         ),
