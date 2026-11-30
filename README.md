@@ -46,7 +46,22 @@ A compatibilidade depende do core, do formato do jogo e do dispositivo. O suport
 
 ## Sistemas emulados
 
-A disponibilidade depende dos cores compilados na variante. O Lemuroid upstream oferece suporte a sistemas como Atari, NES, SNES, Game Boy, Game Boy Advance, Mega Drive, Nintendo 64, PlayStation, PSP, Nintendo DS e outros sistemas Libretro. A integração ARMSX2 adiciona o caminho experimental para PlayStation 2 nesta distribuição.
+A disponibilidade depende dos cores compilados na variante e da compatibilidade de cada dispositivo.
+
+- Atari
+- Nintendo Entertainment System (NES)
+- Super Nintendo (SNES)
+- Game Boy / Game Boy Color
+- Game Boy Advance
+- Sega Mega Drive / Genesis
+- Nintendo 64
+- PlayStation (PS1)
+- **PlayStation 2 (PS2) — suporte experimental via ARMSX2 nesta distribuição**
+- PlayStation Portable (PSP)
+- Nintendo DS
+- Outros sistemas disponibilizados pelos cores Libretro incluídos na compilação.
+
+O suporte a PS2 depende da integração ARMSX2, da compatibilidade do jogo e do desempenho do aparelho. Alguns jogos podem apresentar falhas ou não funcionar. A emulação pode exigir BIOS obtida legalmente pelo próprio usuário.
 
 Consulte a documentação dos cores em [Libretro Docs](https://docs.libretro.com/) e a documentação do [ARMSX2](https://github.com/ARMSX2/ARMSX2).
 
