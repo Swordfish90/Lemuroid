@@ -49,6 +49,7 @@ fun HomeScreen(
         when (event) {
             Lifecycle.Event.ON_RESUME -> {
                 viewModel.updatePermissions(applicationContext)
+                viewModel.updatePs2BiosStatus()
             }
             else -> { }
         }
@@ -102,12 +103,14 @@ private fun HomeScreen(
                 .padding(top = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        HomeNotification(
-            titleId = R.string.home_ps2_bios_title,
-            messageId = R.string.home_ps2_bios_message,
-            actionId = R.string.home_ps2_bios_action,
-            onAction = onOpenPs2Bios,
-        )
+        AnimatedVisibility(state.showPs2BiosCard) {
+            HomeNotification(
+                titleId = R.string.home_ps2_bios_title,
+                messageId = R.string.home_ps2_bios_message,
+                actionId = R.string.home_ps2_bios_action,
+                onAction = onOpenPs2Bios,
+            )
+        }
         AnimatedVisibility(state.showNoNotificationPermissionCard) {
             HomeNotification(
                 titleId = R.string.home_notification_title,
