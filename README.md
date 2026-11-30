@@ -89,8 +89,7 @@ A variante release requer o keystore de assinatura configurado localmente. Não 
 O workflow único `.github/workflows/build-apk.yml` centraliza compilação, validação e publicação:
 
 - Pull requests: compilam e validam o APK debug, sem permissão de escrita no repositório.
-- Push em branches de integração: gera artefato de teste.
-- Push em `master`: gera build, tag de desenvolvimento e GitHub Release pré-lançamento.
+- Push em `integration/armsx2-lemuroid` ou `master`: gera build, tag de desenvolvimento e GitHub Release pré-lançamento.
 - Push de uma tag `v*`: compila a versão indicada pela tag e publica a Release correspondente.
 - Cada APK passa por verificação de assinatura, alinhamento e identificação do pacote.
 - Os artefatos incluem checksums SHA-256.
