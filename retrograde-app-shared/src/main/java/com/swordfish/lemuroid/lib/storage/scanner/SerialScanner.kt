@@ -190,6 +190,8 @@ object SerialScanner {
                 runCatching { extractInfoForPSP(openedStream) }
                     .getOrDefault(DiskInfo(null, SystemID.PSP))
 
+            SystemID.PS2 -> DiskInfo(null, SystemID.PS2)
+
             else -> DiskInfo(null, null)
         }
     }
