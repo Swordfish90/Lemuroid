@@ -13,18 +13,23 @@ on:
       - master
       - integration/armsx2-lemuroid
 
-concurrency:
-  group: android-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   build:
-    name: Build Android APK and (when authorized) Release
+    name: Build and validate Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     env:
       HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE != '' && secrets.RELEASE_KEYSTORE_PASSPHRASE != '' }}
 
@@ -43,14 +48,16 @@ jobs:
           path: armsx2-source
 
       - name: Bundle matching PS2 resources
+        shell: bash
         run: |
+          set -euo pipefail
           test -s armsx2-source/bin/resources/GameIndex.yaml
           test -d armsx2-source/bin/resources/shaders
           test -d armsx2-source/bin/resources/fonts
           mkdir -p lemuroid-app/src/main/assets/ps2-resources
           cp -a armsx2-source/bin/resources/. lemuroid-app/src/main/assets/ps2-resources/
           test -s lemuroid-app/src/main/assets/ps2-resources/GameIndex.yaml
-          echo "Bundled ARMSX2 resources from ba6892742e357085897d0a151bd8e40485dda968"
+          echo "Bundled pinned ARMSX2 resources."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -62,9 +69,11 @@ jobs:
       - name: Install Android SDK packages
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
+        shell: bash
         run: |
+          set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
+          if [[ ! -x "$SDKMANAGER" ]]; then
             SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           fi
           test -x "$SDKMANAGER"
@@ -72,19 +81,26 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;34.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
 
       - name: Verify PS2 core submodule
+        shell: bash
         run: |
+          set -euo pipefail
           git submodule status --recursive
           test -f lemuroid-cores/lemuroid_core_armsx2/build.gradle.kts
-          test -f lemuroid-cores/lemuroid_core_armsx2/src/main/jniLibs/arm64-v8a/libarmsx2_libretro_android.so
+          test -s lemuroid-cores/lemuroid_core_armsx2/src/main/jniLibs/arm64-v8a/libarmsx2_libretro_android.so
 
       - name: Calculate app version
         id: version
         shell: bash
         run: |
+          set -euo pipefail
           VERSION_CODE=$((252 + GITHUB_RUN_NUMBER))
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION_NAME="${GITHUB_REF_NAME#v}"
-            PRERELEASE=false
+            if [[ "$VERSION_NAME" =~ (dev|alpha|beta|rc) ]]; then
+              PRERELEASE=true
+            else
+              PRERELEASE=false
+            fi
           else
             VERSION_NAME="1.18.0-dev.${GITHUB_RUN_NUMBER}"
             PRERELEASE=true
@@ -100,36 +116,34 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :lemuroid-app:assembleFreeDynamicDebug
+          ./gradlew --no-daemon --stacktrace --build-cache :lemuroid-app:assembleFreeDynamicDebug
 
-      - name: Verify APK package, signature and alignment
+      - name: Verify debug APK and prepare release assets
         env:
           APK: lemuroid-app/build/outputs/apk/freeDynamic/debug/lemuroid-app-free-dynamic-debug.apk
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        shell: bash
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -c -v 4 "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)" apk-badging.txt
-          sha256sum "$APK"
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Lemuroid-${{ steps.version.outputs.version_name }}-debug
-          path: lemuroid-app/build/outputs/apk/freeDynamic/debug/*.apk
-          if-no-files-found: error
-          retention-days: 30
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-badging.txt
+          grep -q "package: name='com.swordfish.lemuroid.debug'" apk-badging.txt
+          mkdir -p release-assets
+          cp "$APK" "release-assets/Lemuroid-${VERSION_NAME}-debug.apk"
 
       - name: Restore release signing key
         if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
         env:
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
           RELEASE_KEYSTORE_PASSPHRASE: ${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}
+        shell: bash
         run: |
+          set -euo pipefail
           printf '%s' "$RELEASE_KEYSTORE" > release.keystore.asc
-          gpg --batch --yes --decrypt --passphrase "$RELEASE_KEYSTORE_PASSPHRASE" release.keystore.asc > release.jks
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$RELEASE_KEYSTORE_PASSPHRASE" --decrypt release.keystore.asc > release.jks
           test -s release.jks
 
       - name: Build signed release APK and AAB
@@ -137,39 +151,73 @@ jobs:
         env:
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        shell: bash
         run: |
-          ./gradlew --no-daemon --stacktrace \
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace --build-cache \
             :lemuroid-app:assembleFreeDynamicRelease \
             :lemuroid-app:bundleFreeDynamicRelease
-          mkdir -p release-assets
-          cp lemuroid-app/build/outputs/apk/freeDynamic/release/*.apk "release-assets/Lemuroid-${VERSION_NAME}-release.apk"
-          cp lemuroid-app/build/outputs/bundle/freeDynamicRelease/*.aab "release-assets/Lemuroid-${VERSION_NAME}.aab"
-          sha256sum release-assets/* > release-assets/SHA256SUMS.txt
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          APK="$(find lemuroid-app/build/outputs/apk/freeDynamic/release -maxdepth 1 -name '*.apk' -print -quit)"
+          AAB="$(find lemuroid-app/build/outputs/bundle/freeDynamicRelease -maxdepth 1 -name '*.aab' -print -quit)"
+          test -s "$APK"
+          test -s "$AAB"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          cp "$APK" "release-assets/Lemuroid-${VERSION_NAME}-release.apk"
+          cp "$AAB" "release-assets/Lemuroid-${VERSION_NAME}.aab"
 
-      - name: Upload signed release APK and AAB
-        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
+      - name: Generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Lemuroid-${{ steps.version.outputs.version_name }}-release
+          name: Lemuroid-${{ steps.version.outputs.version_name }}
           path: release-assets/*
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 30
 
-      - name: Publish versioned GitHub Release
-        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.18.0-dev.{0}', github.run_number) }}
-          target_commitish: ${{ github.sha }}
-          name: Lemuroid ${{ steps.version.outputs.version_name }}
-          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
-          generate_release_notes: true
-          files: release-assets/*
-
-      - name: Explain missing release signing key
+      - name: Explain unsigned release state
         if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE != 'true'
         run: |
           {
-            echo "### Release APK/AAB not published"
-            echo "The debug APK was built and uploaded. Add the repository Actions secrets RELEASE_KEYSTORE and RELEASE_KEYSTORE_PASSPHRASE to enable signed release APK/AAB files and versioned GitHub Releases."
+            echo "### Release signing not configured"
+            echo "The validated debug APK and SHA-256 checksum were uploaded. Configure RELEASE_KEYSTORE and RELEASE_KEYSTORE_PASSPHRASE to also build a production-signed APK and AAB."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f release.jks release.keystore.asc
+
+  publish:
+    name: Create tag and GitHub Release
+    needs: build
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated build assets
+        uses: actions/download-artifact@v4
+        with:
+          name: Lemuroid-${{ needs.build.outputs.version_name }}
+          path: release-assets
+
+      - name: Publish versioned GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', needs.build.outputs.version_name) }}
+          target_commitish: ${{ github.sha }}
+          name: Lemuroid ${{ needs.build.outputs.version_name }}
+          prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
+          make_latest: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release-assets/*
