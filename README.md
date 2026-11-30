@@ -24,6 +24,15 @@
 
 > Este repositório é uma bifurcação independente. Não é uma versão oficial do projeto upstream.
 
+
+## Sobre o Lemuroid
+
+O Lemuroid é um projeto open source de emulação para Android baseado no [Libretro](https://www.libretro.com/), com foco em facilidade de uso, integração com o Android e experiência simples para o usuário. O projeto surgiu a partir do [Retrograde](https://github.com/retrograde/retrograde-android) e tornou-se independente, integrando o [LibretroDroid](https://github.com/Swordfish90/LibretroDroid).
+
+| Captura de tela 1 | Captura de tela 2 | Captura de tela 3 |
+|---|---|---|
+| ![Tela inicial](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg) | ![Biblioteca](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg) | ![Jogo](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg) |
+
 ## Downloads
 
 - **[Últimas Releases](https://github.com/dimmstz/Lemuroid/releases)** — versões publicadas, notas e arquivos disponíveis.
@@ -46,24 +55,55 @@ A compatibilidade depende do core, do formato do jogo e do dispositivo. O suport
 
 ## Sistemas emulados
 
-A disponibilidade depende dos cores compilados na variante e da compatibilidade de cada dispositivo.
+A lista abaixo reúne os sistemas documentados pelo Lemuroid upstream e os cores Libretro associados. A disponibilidade efetiva pode variar conforme a variante compilada, os cores incluídos nesta branch e a compatibilidade do dispositivo.
 
-- Atari
-- Nintendo Entertainment System (NES)
-- Super Nintendo (SNES)
-- Game Boy / Game Boy Color
-- Game Boy Advance
-- Sega Mega Drive / Genesis
-- Nintendo 64
-- PlayStation (PS1)
-- **PlayStation 2 (PS2) — suporte experimental via ARMSX2 nesta distribuição**
-- PlayStation Portable (PSP)
-- Nintendo DS
-- Outros sistemas disponibilizados pelos cores Libretro incluídos na compilação.
+- Atari 2600 (A26) — [Stella](https://docs.libretro.com/library/stella/)
+- Atari 7800 (A78) — [ProSystem](https://docs.libretro.com/library/prosystem/)
+- Atari Lynx — [Handy](https://docs.libretro.com/library/handy/)
+- Nintendo Entertainment System (NES) — [FCEUmm](https://docs.libretro.com/library/fceumm/)
+- Super Nintendo (SNES) — [Snes9x](https://docs.libretro.com/library/snes9x/)
+- Game Boy (GB) e Game Boy Color (GBC) — [Gambatte](https://docs.libretro.com/library/gambatte/)
+- Game Boy Advance (GBA) — [mGBA](https://docs.libretro.com/library/mgba/)
+- Sega Genesis / Mega Drive — [Genesis Plus GX](https://docs.libretro.com/library/genesis_plus_gx/)
+- Sega CD / Mega CD — [Genesis Plus GX](https://docs.libretro.com/library/genesis_plus_gx/)
+- Sega Master System (SMS) — [Genesis Plus GX](https://docs.libretro.com/library/genesis_plus_gx/)
+- Sega Game Gear (GG) — [Genesis Plus GX](https://docs.libretro.com/library/genesis_plus_gx/)
+- Nintendo 64 (N64) — [Mupen64Plus](https://docs.libretro.com/library/mupen64plus/)
+- PlayStation (PS1/PSX) — [PCSX-ReARMed](https://docs.libretro.com/library/pcsx_rearmed/)
+- **PlayStation 2 (PS2) — suporte experimental via [ARMSX2](https://github.com/ARMSX2/ARMSX2), integrado nesta distribuição**
+- PlayStation Portable (PSP) — [PPSSPP](https://docs.libretro.com/library/ppsspp/)
+- Arcade / FinalBurn Neo — [FBNeo](https://github.com/libretro/FBNeo/)
+- Nintendo DS (NDS) — [DeSmuME](https://docs.libretro.com/library/desmume/) / [melonDS](https://docs.libretro.com/library/melonds/)
+- NEC PC Engine (PCE) — [Beetle PCE Fast](https://docs.libretro.com/library/beetle_pce_fast/)
+- Neo Geo Pocket (NGP) e Neo Geo Pocket Color (NGC) — [Beetle NeoPop](https://docs.libretro.com/library/beetle_neopop/)
+- WonderSwan (WS) e WonderSwan Color (WSC) — [Beetle Cygne](https://docs.libretro.com/library/beetle_cygne/)
+- Nintendo 3DS — [Citra](https://docs.libretro.com/library/citra/)
 
-O suporte a PS2 depende da integração ARMSX2, da compatibilidade do jogo e do desempenho do aparelho. Alguns jogos podem apresentar falhas ou não funcionar. A emulação pode exigir BIOS obtida legalmente pelo próprio usuário.
+**Observação sobre PS2:** a emulação de PlayStation 2 é experimental nesta distribuição. Compatibilidade e desempenho variam conforme o jogo e o hardware; alguns títulos podem apresentar falhas ou não iniciar. Quando solicitado pelo core, utilize uma BIOS obtida legalmente do seu próprio console.
 
-Consulte a documentação dos cores em [Libretro Docs](https://docs.libretro.com/) e a documentação do [ARMSX2](https://github.com/ARMSX2/ARMSX2).
+Consulte também a documentação geral dos [cores Libretro](https://docs.libretro.com/).
+
+
+## Recursos
+
+- Suporte a Android TV.
+- Varredura, identificação e organização da biblioteca de ROMs.
+- Salvamento automático e restauração de estados dos jogos.
+- Salvamento e carregamento rápido (*quick save/load*).
+- Suporte a ROMs compactadas em ZIP, conforme o core e o formato.
+- Controles por toque otimizados e personalizáveis (tamanho e posição).
+- Compatibilidade com controles físicos (*gamepads*).
+- Multiplayer local, quando suportado pelo sistema/core.
+- Entrada por movimento/inclinação (*tilt input*), quando suportada.
+- Simulação de tela LCD/CRT.
+- Modo HD, quando disponível no core.
+- Sincronização de saves na nuvem, conforme a configuração e os serviços disponíveis.
+
+Os recursos dependem da versão, da configuração e do suporte oferecido por cada core. Recursos descritos no projeto upstream podem não estar habilitados em todas as variantes desta distribuição.
+
+## Idiomas e traduções
+
+O Lemuroid é um projeto traduzível pela comunidade. Para contribuir com traduções, acesse o [projeto Lemuroid no Crowdin](https://crowdin.com/project/lemuroid).
 
 ## Compilar localmente
 
