@@ -804,7 +804,9 @@ data class GameSystem(
                             CoreID.ARMSX2,
                             exposedSettings =
                                 listOf(
+                                    ExposedSetting("armsx2_aspect_ratio", R.string.setting_armsx2_aspect_ratio),
                                     ExposedSetting("armsx2_upscale", R.string.setting_armsx2_upscale),
+                                    ExposedSetting("armsx2_fast_boot", R.string.setting_armsx2_fast_boot),
                                     ExposedSetting("armsx2_deinterlacing", R.string.setting_armsx2_deinterlacing),
                                     ExposedSetting("armsx2_blending_accuracy", R.string.setting_armsx2_blending_accuracy),
                                     ExposedSetting("armsx2_ee_cycle_rate", R.string.setting_armsx2_ee_cycle_rate),
@@ -820,6 +822,11 @@ data class GameSystem(
                                     ExposedSetting("armsx2_dithering", R.string.setting_armsx2_dithering),
                                     ExposedSetting("armsx2_show_fps", R.string.setting_armsx2_show_fps),
                                 ),
+                            exposedAdvancedSettings =
+                                listOf(
+                                    ExposedSetting("armsx2_widescreen_patches", R.string.setting_armsx2_widescreen_patches),
+                                    ExposedSetting("armsx2_no_interlacing_patches", R.string.setting_armsx2_no_interlacing_patches),
+                                ),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK),
@@ -830,7 +837,9 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("armsx2_renderer", "OpenGL"),
+                                    CoreVariable("armsx2_aspect_ratio", "Auto 4:3/3:2"),
                                     CoreVariable("armsx2_upscale", "0.5x"),
+                                    CoreVariable("armsx2_fast_boot", "enabled"),
                                     CoreVariable("armsx2_deinterlacing", "Automatic"),
                                     CoreVariable("armsx2_blending_accuracy", "Minimum"),
                                     CoreVariable("armsx2_ee_cycle_rate", "100%"),
@@ -844,7 +853,7 @@ data class GameSystem(
                                     CoreVariable("armsx2_fxaa", "disabled"),
                                     CoreVariable("armsx2_anisotropic_filtering", "0"),
                                     CoreVariable("armsx2_dithering", "Off"),
-                                    CoreVariable("armsx2_show_fps", "disabled"),
+                                    CoreVariable("armsx2_show_fps", "enabled"),
                                 ),
                             requiredBIOSFiles = listOf("pcsx2/bios", "pcsx2/resources"),
                             supportsLibretroVFS = true,
