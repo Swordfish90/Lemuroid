@@ -225,6 +225,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                             applicationContext,
                                             retrogradeDb,
                                             coresSelection,
+                                            biosManager,
                                         ),
                                 ),
                             onGameClick = onGameClick,
