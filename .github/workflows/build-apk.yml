@@ -2,6 +2,16 @@ name: Android CI and Releases
 
 on:
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "ID da execução histórica a publicar (use 46389823831 para a build #124)"
+        required: false
+        type: string
+      release_tag:
+        description: "Tag da build #124 (use v1.18.0-dev.124)"
+        required: false
+        default: "v1.18.0-dev.124"
+        type: string
   push:
     branches:
       - master
@@ -22,6 +32,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.source_run_id == '' }}
     name: Build and validate Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -219,5 +230,122 @@ jobs:
           prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.build.outputs.prerelease != 'true' }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release-assets/*
+
+  publish_existing:
+    name: Publish preserved build #124
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Validate build #124 and create its exact tag
+        id: source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const expectedRunId = 46389823831;
+            const expectedSha = "e2e06541c34032faa05685869b0db3948490f437";
+            const expectedBranch = "fix/armsx2-landscape-fullscreen-viewport";
+            const expectedArtifact = "Lemuroid-1.18.0-dev.124-debug";
+            const runId = Number(core.getInput("source_run_id"));
+            const tag = core.getInput("release_tag") || "v1.18.0-dev.124";
+
+            if (runId !== expectedRunId) {
+              throw new Error("Esta publicação está bloqueada para qualquer execução que não seja a build #124 (46389823831).");
+            }
+            if (tag !== "v1.18.0-dev.124") {
+              throw new Error("A tag da build de referência deve ser exatamente v1.18.0-dev.124.");
+            }
+
+            const run = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId
+            });
+            if (run.data.run_number !== 124 ||
+                run.data.conclusion !== "success" ||
+                run.data.head_sha !== expectedSha ||
+                run.data.head_branch !== expectedBranch) {
+              throw new Error("A execução informada não corresponde à build #124 aprovada. Nenhuma tag foi criada.");
+            }
+
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId
+            });
+            const artifact = artifacts.data.artifacts.find(item =>
+              item.name === expectedArtifact && !item.expired
+            );
+            if (!artifact) {
+              throw new Error("O artefato original da build #124 não está disponível ou expirou.");
+            }
+
+            try {
+              const existing = await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: "tags/" + tag
+              });
+              if (existing.data.object.sha !== expectedSha) {
+                throw new Error("A tag já existe apontando para outro commit. Publicação cancelada.");
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.git.createRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: "refs/tags/" + tag,
+                sha: expectedSha
+              });
+            }
+
+            core.setOutput("tag", tag);
+            core.setOutput("sha", expectedSha);
+            core.setOutput("artifact", expectedArtifact);
+
+      - name: Download the original build #124 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-assets
+
+      - name: Verify APK and generate checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find release-assets -type f -name '*.apk' -print -quit)"
+          test -s "$APK"
+          sha256sum "$APK" > release-assets/SHA256SUMS.txt
+          {
+            echo "Build: #124"
+            echo "Commit: e2e06541c34032faa05685869b0db3948490f437"
+            echo "Type: debug APK (test build, not production-signed)"
+          } > release-assets/BUILD-INFO.txt
+
+      - name: Publish release for the exact build #124
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.source.outputs.tag }}
+          target_commitish: ${{ steps.source.outputs.sha }}
+          name: Lemuroid 1.18.0-dev.124 — build #124
+          body: |
+            ## Build de referência
+
+            Esta Release preserva exatamente a **build #124**, sem substituir pelo build #125.
+
+            - Execução: https://github.com/dimmstz/Lemuroid/actions/runs/46389823831
+            - Commit: `e2e06541c34032faa05685869b0db3948490f437`
+            - Artefato original: `Lemuroid-1.18.0-dev.124-debug`
+            - Tipo: APK debug para testes. Não é um APK de produção assinado e não inclui AAB.
+          prerelease: true
+          make_latest: false
+          generate_release_notes: false
           fail_on_unmatched_files: true
           files: release-assets/*
