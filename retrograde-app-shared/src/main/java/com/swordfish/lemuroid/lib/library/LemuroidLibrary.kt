@@ -140,7 +140,7 @@ class LemuroidLibrary(
             entries
                 .map { entry ->
                     val path = entry.file.primaryFile.path.orEmpty()
-                    val isPs2Folder = path.contains("ps2", ignoreCase = true)
+                    val isPs2Folder = path.lowercase().split('/').any { it == "ps2" || it == "playstation 2" || it == "playstation2" }
                     val correctedSystemId =
                         if (isPs2Folder && entry.game.systemId == SystemID.PSX.dbname) {
                             SystemID.PS2.dbname
@@ -310,11 +310,10 @@ class LemuroidLibrary(
         }
         // Metadata databases may classify shared .iso files as PSX. An explicit PS2
         // directory is a stronger signal and must win for newly indexed games too.
-        val gameSystem = if (isPs2Folder) {
-            Timber.i("Overriding metadata system ${metadataSystem.id} to PS2 based on ROM folder: $normalizedPath")
-            GameSystem.findById(SystemID.PS2.dbname)
-        } else {
-            metadataSystem
+        val gameSystem = when {
+            storageFile.systemID == SystemID.PS2 -> GameSystem.findById(SystemID.PS2.dbname)
+            isPs2Folder -> GameSystem.findById(SystemID.PS2.dbname)
+            else -> metadataSystem
         }
 
         // If the databased matched a data file (as with bin/cue) we force link the primary filename
