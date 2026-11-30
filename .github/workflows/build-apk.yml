@@ -1,0 +1,351 @@
+name: Android CI and Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "ID da execução histórica a publicar (use 46389823831 para a build #124)"
+        required: false
+        type: string
+      release_tag:
+        description: "Tag da build #124 (use v1.18.0-dev.124)"
+        required: false
+        default: "v1.18.0-dev.124"
+        type: string
+  push:
+    branches:
+      - master
+      - integration/armsx2-lemuroid
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - master
+      - integration/armsx2-lemuroid
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.source_run_id == '' }}
+    name: Build and validate Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    env:
+      HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE != '' && secrets.RELEASE_KEYSTORE_PASSPHRASE != '' }}
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout matching ARMSX2 resources
+        uses: actions/checkout@v4
+        with:
+          repository: ARMSX2/ARMSX2
+          ref: ba6892742e357085897d0a151bd8e40485dda968
+          path: armsx2-source
+
+      - name: Bundle matching PS2 resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s armsx2-source/bin/resources/GameIndex.yaml
+          test -d armsx2-source/bin/resources/shaders
+          test -d armsx2-source/bin/resources/fonts
+          mkdir -p lemuroid-app/src/main/assets/ps2-resources
+          cp -a armsx2-source/bin/resources/. lemuroid-app/src/main/assets/ps2-resources/
+          test -s lemuroid-app/src/main/assets/ps2-resources/GameIndex.yaml
+          echo "Bundled pinned ARMSX2 resources."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Install Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;34.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
+
+      - name: Verify PS2 core submodule
+        shell: bash
+        run: |
+          set -euo pipefail
+          git submodule status --recursive
+          test -f lemuroid-cores/lemuroid_core_armsx2/build.gradle.kts
+          test -s lemuroid-cores/lemuroid_core_armsx2/src/main/jniLibs/arm64-v8a/libarmsx2_libretro_android.so
+
+      - name: Calculate app version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_CODE=$((252 + GITHUB_RUN_NUMBER))
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+            if [[ "$VERSION_NAME" =~ (dev|alpha|beta|rc) ]]; then
+              PRERELEASE=true
+            else
+              PRERELEASE=false
+            fi
+          else
+            VERSION_NAME="1.18.0-dev.${GITHUB_RUN_NUMBER}"
+            PRERELEASE=true
+          fi
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "Building Lemuroid $VERSION_NAME (versionCode $VERSION_CODE)"
+
+      - name: Build debug APK
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace --build-cache :lemuroid-app:assembleFreeDynamicDebug
+
+      - name: Verify debug APK and prepare release assets
+        env:
+          APK: lemuroid-app/build/outputs/apk/freeDynamic/debug/lemuroid-app-free-dynamic-debug.apk
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-badging.txt
+          grep -q "package: name='com.swordfish.lemuroid.debug'" apk-badging.txt
+          mkdir -p release-assets
+          cp "$APK" "release-assets/Lemuroid-${VERSION_NAME}-debug.apk"
+
+      - name: Restore release signing key
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          RELEASE_KEYSTORE_PASSPHRASE: ${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$RELEASE_KEYSTORE" > release.keystore.asc
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$RELEASE_KEYSTORE_PASSPHRASE" --decrypt release.keystore.asc > release.jks
+          test -s release.jks
+
+      - name: Build signed release APK and AAB
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE == 'true'
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace --build-cache \
+            :lemuroid-app:assembleFreeDynamicRelease \
+            :lemuroid-app:bundleFreeDynamicRelease
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          APK="$(find lemuroid-app/build/outputs/apk/freeDynamic/release -maxdepth 1 -name '*.apk' -print -quit)"
+          AAB="$(find lemuroid-app/build/outputs/bundle/freeDynamicRelease -maxdepth 1 -name '*.aab' -print -quit)"
+          test -s "$APK"
+          test -s "$AAB"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          cp "$APK" "release-assets/Lemuroid-${VERSION_NAME}-release.apk"
+          cp "$AAB" "release-assets/Lemuroid-${VERSION_NAME}.aab"
+
+      - name: Generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lemuroid-${{ steps.version.outputs.version_name }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Explain unsigned release state
+        if: github.event_name != 'pull_request' && env.HAS_RELEASE_KEYSTORE != 'true'
+        run: |
+          {
+            echo "### Release signing not configured"
+            echo "The validated debug APK and SHA-256 checksum were uploaded. Configure RELEASE_KEYSTORE and RELEASE_KEYSTORE_PASSPHRASE to also build a production-signed APK and AAB."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f release.jks release.keystore.asc
+
+  publish:
+    name: Create tag and GitHub Release
+    needs: build
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/integration/armsx2-lemuroid' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated build assets
+        uses: actions/download-artifact@v4
+        with:
+          name: Lemuroid-${{ needs.build.outputs.version_name }}
+          path: release-assets
+
+      - name: Publish versioned GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', needs.build.outputs.version_name) }}
+          target_commitish: ${{ github.sha }}
+          name: Lemuroid ${{ needs.build.outputs.version_name }}
+          prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.build.outputs.prerelease != 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release-assets/*
+
+  publish_existing:
+    name: Publish preserved build #124
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Validate build #124 and create its exact tag
+        id: source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const expectedRunId = 46389823831;
+            const expectedSha = "e2e06541c34032faa05685869b0db3948490f437";
+            const expectedBranch = "fix/armsx2-landscape-fullscreen-viewport";
+            const expectedArtifact = "Lemuroid-1.18.0-dev.124-debug";
+            const runId = Number(context.payload.inputs?.source_run_id);
+            const tag = context.payload.inputs?.release_tag || "v1.18.0-dev.124";
+
+            if (runId !== expectedRunId) {
+              throw new Error("Esta publicação está bloqueada para qualquer execução que não seja a build #124 (46389823831).");
+            }
+            if (tag !== "v1.18.0-dev.124") {
+              throw new Error("A tag da build de referência deve ser exatamente v1.18.0-dev.124.");
+            }
+
+            const run = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId
+            });
+            if (run.data.run_number !== 124 ||
+                run.data.conclusion !== "success" ||
+                run.data.head_sha !== expectedSha ||
+                run.data.head_branch !== expectedBranch) {
+              throw new Error("A execução informada não corresponde à build #124 aprovada. Nenhuma tag foi criada.");
+            }
+
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId
+            });
+            const artifact = artifacts.data.artifacts.find(item =>
+              item.name === expectedArtifact && !item.expired
+            );
+            if (!artifact) {
+              throw new Error("O artefato original da build #124 não está disponível ou expirou.");
+            }
+
+            try {
+              const existing = await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: "tags/" + tag
+              });
+              if (existing.data.object.sha !== expectedSha) {
+                throw new Error("A tag já existe apontando para outro commit. Publicação cancelada.");
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.git.createRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: "refs/tags/" + tag,
+                sha: expectedSha
+              });
+            }
+
+            core.setOutput("tag", tag);
+            core.setOutput("sha", expectedSha);
+            core.setOutput("artifact", expectedArtifact);
+
+      - name: Download the original build #124 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-assets
+
+      - name: Verify APK and generate checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find release-assets -type f -name '*.apk' -print -quit)"
+          test -s "$APK"
+          sha256sum "$APK" > release-assets/SHA256SUMS.txt
+          {
+            echo "Build: #124"
+            echo "Commit: e2e06541c34032faa05685869b0db3948490f437"
+            echo "Type: debug APK (test build, not production-signed)"
+          } > release-assets/BUILD-INFO.txt
+
+      - name: Publish release for the exact build #124
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.source.outputs.tag }}
+          target_commitish: ${{ steps.source.outputs.sha }}
+          name: Lemuroid 1.18.0-dev.124 — build #124
+          body: |
+            ## Build de referência
+
+            Esta Release preserva exatamente a **build #124**, sem substituir pelo build #125.
+
+            - Execução: https://github.com/dimmstz/Lemuroid/actions/runs/46389823831
+            - Commit: `e2e06541c34032faa05685869b0db3948490f437`
+            - Artefato original: `Lemuroid-1.18.0-dev.124-debug`
+            - Tipo: APK debug para testes. Não é um APK de produção assinado e não inclui AAB.
+          prerelease: true
+          make_latest: false
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: release-assets/*

@@ -12,6 +12,7 @@ import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.common.coroutines.combine
 import com.swordfish.lemuroid.lib.core.CoresSelection
+import com.swordfish.lemuroid.lib.bios.BiosManager
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
@@ -35,6 +36,7 @@ class HomeViewModel(
     appContext: Context,
     retrogradeDb: RetrogradeDatabase,
     private val coresSelection: CoresSelection,
+    private val biosManager: BiosManager,
 ) : ViewModel() {
     companion object {
         const val CAROUSEL_MAX_ITEMS = 10
@@ -45,11 +47,20 @@ class HomeViewModel(
         val appContext: Context,
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
+        val biosManager: BiosManager,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return HomeViewModel(appContext, retrogradeDb, coresSelection) as T
+            return HomeViewModel(appContext, retrogradeDb, coresSelection, biosManager) as T
         }
     }
+
+    private data class HomeContentState(
+        val favoritesGames: List<Game>,
+        val recentGames: List<Game>,
+        val discoveryGames: List<Game>,
+        val indexInProgress: Boolean,
+        val notificationsPermissionEnabled: Boolean,
+    )
 
     data class UIState(
         val favoritesGames: List<Game> = emptyList(),
@@ -60,11 +71,13 @@ class HomeViewModel(
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
+        val showPs2BiosCard: Boolean = true,
     )
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val notificationsPermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
+    private val ps2BiosInstalledState = MutableStateFlow(false)
 
     fun getViewStates(): Flow<UIState> {
         return uiStates
@@ -72,6 +85,12 @@ class HomeViewModel(
 
     fun changeLocalStorageFolder(context: Context) {
         StorageFrameworkPickerLauncher.pickFolder(context)
+    }
+
+    fun updatePs2BiosStatus() {
+        viewModelScope.launch {
+            ps2BiosInstalledState.value = biosManager.getBiosInfoAsync().detected.any { it.systemID == SystemID.PS2 }
+        }
     }
 
     fun updatePermissions(context: Context) {
@@ -111,6 +130,7 @@ class HomeViewModel(
         notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
+        ps2BiosInstalled: Boolean,
     ): UIState {
         val noGames = recentGames.isEmpty() && favoritesGames.isEmpty() && discoveryGames.isEmpty()
 
@@ -123,22 +143,41 @@ class HomeViewModel(
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
+            showPs2BiosCard = !ps2BiosInstalled,
         )
     }
 
     init {
         viewModelScope.launch {
-            val uiStatesFlow =
+            val homeContentFlow =
                 combine(
                     favoritesGames(retrogradeDb),
                     recentGames(retrogradeDb),
                     discoveryGames(retrogradeDb),
                     indexingInProgress(appContext),
                     notificationsPermissionEnabledState,
+                ) { favorites, recent, discovery, indexing, notifications ->
+                    HomeContentState(favorites, recent, discovery, indexing, notifications)
+                }
+
+            val uiStatesFlow =
+                combine(
+                    homeContentFlow,
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
-                    ::buildViewState,
-                )
+                    ps2BiosInstalledState,
+                ) { content, microphone, desmumeWarning, ps2BiosInstalled ->
+                    buildViewState(
+                        content.favoritesGames,
+                        content.recentGames,
+                        content.discoveryGames,
+                        content.indexInProgress,
+                        content.notificationsPermissionEnabled,
+                        microphone,
+                        desmumeWarning,
+                        ps2BiosInstalled,
+                    )
+                }
 
             uiStatesFlow
                 .debounce(DEBOUNCE_TIME)

@@ -13,7 +13,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 object SerialScanner {
-    private val READ_BUFFER_SIZE = 64.kiloBytes()
+    private val READ_BUFFER_SIZE = 2.megaBytes()
 
     data class DiskInfo(val serial: String?, val systemID: SystemID?)
 
@@ -160,14 +160,20 @@ object SerialScanner {
         openedStream.mark(READ_BUFFER_SIZE)
         val header = readByteArray(openedStream, ByteArray(READ_BUFFER_SIZE))
 
+        val headerText = String(header, Charsets.US_ASCII)
+        // PS2 discs identify their executable with BOOT2 in SYSTEM.CNF.
         val detectedSystem =
-            MAGIC_NUMBERS
-                .firstOrNull {
-                    header.copyOfRange(it.offset, it.offset + it.numbers.size).contentEquals(it.numbers)
-                }
-                ?.systemID
+            if (headerText.contains("BOOT2", ignoreCase = true)) {
+                SystemID.PS2
+            } else {
+                MAGIC_NUMBERS
+                    .firstOrNull {
+                        header.copyOfRange(it.offset, it.offset + it.numbers.size).contentEquals(it.numbers)
+                    }
+                    ?.systemID
+            }
 
-        Timber.d("SystemID detected via magic numbers: $detectedSystem")
+        Timber.d("SystemID detected via disc signature: $detectedSystem")
 
         openedStream.reset()
 
@@ -183,6 +189,8 @@ object SerialScanner {
             SystemID.PSP ->
                 runCatching { extractInfoForPSP(openedStream) }
                     .getOrDefault(DiskInfo(null, SystemID.PSP))
+
+            SystemID.PS2 -> DiskInfo(null, SystemID.PS2)
 
             else -> DiskInfo(null, null)
         }
