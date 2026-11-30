@@ -47,11 +47,20 @@ class HomeViewModel(
         val appContext: Context,
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
+        val biosManager: BiosManager,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return HomeViewModel(appContext, retrogradeDb, coresSelection) as T
+            return HomeViewModel(appContext, retrogradeDb, coresSelection, biosManager) as T
         }
     }
+
+    private data class HomeContentState(
+        val favoritesGames: List<Game>,
+        val recentGames: List<Game>,
+        val discoveryGames: List<Game>,
+        val indexInProgress: Boolean,
+        val notificationsPermissionEnabled: Boolean,
+    )
 
     data class UIState(
         val favoritesGames: List<Game> = emptyList(),
@@ -140,18 +149,35 @@ class HomeViewModel(
 
     init {
         viewModelScope.launch {
-            val uiStatesFlow =
+            val homeContentFlow =
                 combine(
                     favoritesGames(retrogradeDb),
                     recentGames(retrogradeDb),
                     discoveryGames(retrogradeDb),
                     indexingInProgress(appContext),
                     notificationsPermissionEnabledState,
+                ) { favorites, recent, discovery, indexing, notifications ->
+                    HomeContentState(favorites, recent, discovery, indexing, notifications)
+                }
+
+            val uiStatesFlow =
+                combine(
+                    homeContentFlow,
                     microphoneNotification(retrogradeDb),
                     desmumeWarningNotification(),
                     ps2BiosInstalledState,
-                    ::buildViewState,
-                )
+                ) { content, microphone, desmumeWarning, ps2BiosInstalled ->
+                    buildViewState(
+                        content.favoritesGames,
+                        content.recentGames,
+                        content.discoveryGames,
+                        content.indexInProgress,
+                        content.notificationsPermissionEnabled,
+                        microphone,
+                        desmumeWarning,
+                        ps2BiosInstalled,
+                    )
+                }
 
             uiStatesFlow
                 .debounce(DEBOUNCE_TIME)
