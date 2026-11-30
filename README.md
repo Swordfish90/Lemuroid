@@ -96,6 +96,17 @@ O workflow único `.github/workflows/build-apk.yml` centraliza compilação, val
 
 Para anexar APK release assinado e AAB, configure os secrets de Actions `RELEASE_KEYSTORE` e `RELEASE_KEYSTORE_PASSPHRASE`. Sem esses secrets, a automação disponibiliza apenas o APK debug e informa essa condição no resumo da execução.
 
+### Publicar a build histórica #124
+
+O workflow também possui um modo manual protegido para publicar **somente** o artefato original da build #124:
+
+1. Abra **Actions → Android CI and Releases → Run workflow**.
+2. Selecione a branch `fix/armsx2-landscape-fullscreen-viewport`.
+3. Informe `46389823831` em `source_run_id`.
+4. Mantenha `v1.18.0-dev.124` em `release_tag`.
+
+A automação confere o número da execução, o status de sucesso, a branch, o commit e o nome do artefato antes de criar a tag e a Release. Qualquer execução diferente — inclusive a #125 — é rejeitada.
+
 ## Estrutura e branches
 
 - `master`: branch padrão do repositório.
