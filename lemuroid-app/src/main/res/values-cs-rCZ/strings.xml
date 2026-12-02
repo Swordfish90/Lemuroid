@@ -41,7 +41,7 @@
     <string name="settings_retropad_button_name">RetroPad %1$s</string>
     <string name="settings_gamepad_category_enabled">Povolená zařízení</string>
     <string name="settings_gamepad_category_general">Obecné</string>
-    <string name="settings_gamepad_title_reset_bindings">Rezetovat nastavení kláves</string>
+    <string name="settings_gamepad_title_reset_bindings">Resetovat nastavení kláves</string>
     <string name="settings_gamepad_title_game_menu">Menu</string>
     <string name="settings_title_open_cores_selection">Změnit jádra</string>
     <string name="settings_description_open_cores_selection">Vyberte, které jádro je přiřazeno k systému</string>
@@ -59,8 +59,8 @@
     <string name="settings_title_direct_game_load">Přímé načtení hry</string>
     <string name="settings_description_direct_game_load">(Experimentální) Sníží čas načítání a využití cache na podporovaných konzolích.</string>
     <string name="settings_title_enable_rumble">Vibrace</string>
-    <string name="settings_description_enable_rumble">Povolit vybrace v podporovaných hrách a ovladačích</string>
-    <string name="settings_title_enable_device_rumble">Vybrace zařízení</string>
+    <string name="settings_description_enable_rumble">Povolit vibrace v podporovaných hrách a ovladačích</string>
+    <string name="settings_title_enable_device_rumble">Vibrace zařízení</string>
     <string name="settings_description_enable_device_rumble">Pokud není připojen žádný ovladač, vibrujte tímto zařízením</string>
     <string name="reset_settings_warning_message_title">Jste si jisti?</string>
     <string name="reset_settings_warning_message_description">Tohle vyresetuje Lemuroid do továrního nastavení, Savy a Stavu budou zachovány.</string>
