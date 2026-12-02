@@ -12,7 +12,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -51,18 +61,20 @@ fun LemuroidSettingsSwitch(
     subtitle: @Composable (() -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
-    SettingsSwitch(
-        enabled = enabled,
-        state = state.value,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onCheckedChange = {
-            state.value = it
-            onCheckedChange(it)
-        },
-        colors = lemuroidSettingsColor(enabled),
-    )
+    Box(modifier = Modifier.settingsFocusOutline()) {
+        SettingsSwitch(
+            enabled = enabled,
+            state = state.value,
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            onCheckedChange = {
+                state.value = it
+                onCheckedChange(it)
+            },
+            colors = lemuroidSettingsColor(enabled),
+        )
+    }
 }
 
 @Composable
@@ -74,15 +86,17 @@ fun LemuroidSettingsMenuLink(
     action: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    SettingsMenuLink(
-        enabled = enabled,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        action = action,
-        onClick = onClick,
-        colors = lemuroidSettingsColor(enabled),
-    )
+    Box(modifier = Modifier.settingsFocusOutline()) {
+        SettingsMenuLink(
+            enabled = enabled,
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            action = action,
+            onClick = onClick,
+            colors = lemuroidSettingsColor(enabled),
+        )
+    }
 }
 
 @Composable
@@ -116,7 +130,11 @@ fun LemuroidCardSettingsGroup(
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp),
         ) {
-            OutlinedCard {
+            // A filled panel without an outline, like a console's settings list.
+            Card(
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
                 if (title != null) {
                     SettingsGroupTitleSmall(title)
                 }
@@ -145,18 +163,33 @@ fun LemuroidSettingsSlider(
             supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
         )
 
-    SettingsSlider(
-        modifier = modifier,
-        steps = steps,
-        value = state.value.toFloat(),
-        onValueChange = { state.value = it.roundToInt() },
-        valueRange = valueRange,
-        title = title,
-        subtitle = subtitle,
-        enabled = enabled,
-        colors = if (enabled) defaultColors else disabledColors,
-    )
+    Box(modifier = modifier.settingsFocusOutline()) {
+        SettingsSlider(
+            steps = steps,
+            value = state.value.toFloat(),
+            onValueChange = { state.value = it.roundToInt() },
+            valueRange = valueRange,
+            title = title,
+            subtitle = subtitle,
+            enabled = enabled,
+            colors = if (enabled) defaultColors else disabledColors,
+        )
+    }
 }
+
+/**
+ * Accent outline around a settings row while the controller's focus is on it, so the d-pad
+ * position is visible. Applied to a box around the row: the settings library puts its own
+ * clickable outside any modifier passed in, where focus changes would not be seen.
+ */
+fun Modifier.settingsFocusOutline(): Modifier =
+    composed {
+        var hasFocus by remember { mutableStateOf(false) }
+        val outline = if (hasFocus) MaterialTheme.colorScheme.primary else Color.Transparent
+        this
+            .onFocusChanged { hasFocus = it.hasFocus }
+            .border(width = 3.dp, color = outline, shape = RoundedCornerShape(8.dp))
+    }
 
 @Composable
 private fun SettingsGroupTitleSmall(title: @Composable () -> Unit) {

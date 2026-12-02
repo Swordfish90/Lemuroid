@@ -17,8 +17,15 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <!-- Android 11+ hides other apps unless listed; DS games are handed to DraStic when installed. -->
+    <queries>
+        <package android:name="com.dsemu.drastic" />
+    </queries>
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Lets saves live in a plain folder on the SD card (see UserDataLocation); granted by the user or via adb. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -89,6 +96,16 @@
 
         <activity
             android:name="com.swordfish.lemuroid.app.mobile.feature.input.GamePadShortcutBindingActivity"
+            android:theme="@style/LemuroidMaterialTheme.Invisible" />
+
+        <activity
+            android:name="com.swordfish.lemuroid.app.mobile.feature.input.InGameGamePadBindingActivity"
+            android:process=":game"
+            android:theme="@style/LemuroidMaterialTheme.Invisible" />
+
+        <activity
+            android:name="com.swordfish.lemuroid.app.mobile.feature.input.InGameGamePadShortcutBindingActivity"
+            android:process=":game"
             android:theme="@style/LemuroidMaterialTheme.Invisible" />
 
         <activity

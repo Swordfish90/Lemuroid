@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,9 @@ import com.swordfish.lemuroid.app.mobile.feature.gamemenu.coreoptions.GameMenuCo
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.coreoptions.GameMenuCoreOptionsViewModel
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.states.GameMenuStatesScreen
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.states.GameMenuStatesViewModel
+import com.swordfish.lemuroid.app.mobile.feature.gamemenu.controller.GameMenuControllerScreen
+import com.swordfish.lemuroid.app.mobile.feature.gamemenu.controller.GameMenuControllerViewModel
+import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
 import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
@@ -147,6 +151,11 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     ?.let { GameMenuRoute.findByRoute(it) }
                     ?: GameMenuRoute.HOME
 
+            val connectedGamePads =
+                remember { inputDeviceManager.getGamePadsObservable() }.collectAsState(emptyList())
+            val enabledGamePads =
+                remember { inputDeviceManager.getEnabledInputsObservable() }.collectAsState(emptyList())
+
             SideMenu {
                 TopAppBar(
                     title = { Text(stringResource(currentRoute.titleId)) },
@@ -182,7 +191,25 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     exitTransition = { fadeOut() },
                 ) {
                     composable(GameMenuRoute.HOME) {
-                        GameMenuHomeScreen(navController, gameMenuRequest, ::onResult)
+                        GameMenuHomeScreen(
+                            navController,
+                            gameMenuRequest,
+                            ::onResult,
+                            hasConnectedGamePads = connectedGamePads.value.isNotEmpty(),
+                            hasEnabledGamePads = enabledGamePads.value.isNotEmpty(),
+                        )
+                    }
+                    composable(GameMenuRoute.CONTROLLER) {
+                        GameMenuControllerScreen(
+                            viewModel(
+                                factory =
+                                    GameMenuControllerViewModel.Factory(
+                                        inputDeviceManager,
+                                        GameSystem.findById(gameMenuRequest.game.systemId),
+                                        gameMenuRequest.game.id,
+                                    ),
+                            ),
+                        )
                     }
                     composable(GameMenuRoute.SAVE) {
                         GameMenuStatesScreen(

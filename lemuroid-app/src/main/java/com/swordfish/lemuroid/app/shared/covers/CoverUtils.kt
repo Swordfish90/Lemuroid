@@ -28,11 +28,20 @@ object CoverUtils {
         }
     }
 
+    /**
+     * Bumped when cached covers must be thrown away: the old cache holds failed downloads from the
+     * dead thumbnails server and GitHub symlink text saved as if it were an image.
+     */
+    private const val IMAGE_CACHE_DIRECTORY = "image_cache_v2"
+    private val OLD_IMAGE_CACHE_DIRECTORIES = listOf("image_cache")
+
     fun buildImageLoader(applicationContext: Context): ImageLoader {
+        OLD_IMAGE_CACHE_DIRECTORIES.forEach { applicationContext.cacheDir.resolve(it).deleteRecursively() }
+
         return ImageLoader.Builder(applicationContext)
             .diskCache(
                 DiskCache.Builder()
-                    .directory(applicationContext.cacheDir.resolve("image_cache"))
+                    .directory(applicationContext.cacheDir.resolve(IMAGE_CACHE_DIRECTORY))
                     .maxSizePercent(0.20)
                     .build(),
             )
@@ -43,6 +52,7 @@ object CoverUtils {
             }
             .okHttpClient {
                 OkHttpClient.Builder()
+                    .addInterceptor(FollowThumbnailLinksInterceptor)
                     .addNetworkInterceptor(ThrottleFailedThumbnailsInterceptor)
                     .build()
             }

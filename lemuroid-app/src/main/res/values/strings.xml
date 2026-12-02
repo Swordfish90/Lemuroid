@@ -106,6 +106,26 @@
     <string name="home_microphone_action">Enable</string>
 
     <string name="home_empty_title">Select ROMs directory</string>
+    <string name="home_console_title">Lemuroid</string>
+    <string name="library_all_games">All games</string>
+    <string name="library_no_favorites">No favourites yet. Press Y on a game (or long-press it) and choose Favourite.</string>
+    <string name="library_no_results">No games match that search.</string>
+    <string name="library_search_hint">Search games</string>
+    <string name="library_hint_tabs">Tabs</string>
+    <string name="library_hint_options">Options</string>
+    <string name="library_hint_back">Back</string>
+    <string name="library_hint_play">Play</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_cores">Emulator cores</string>
+    <string name="settings_section_bios">BIOS files</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="settings_hint_ok">OK</string>
+    <plurals name="library_game_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <string name="home_button_controllers">Controllers</string>
+    <string name="home_console_no_games">No games yet. Open Settings and choose the folder with your games.</string>
     <string name="home_empty_message">Lemuroid needs to scan a directory containing ROM files.\nThis might take up to a few minutes.</string>
     <string name="home_empty_action">Select Directory</string>
 
@@ -121,6 +141,18 @@
     <string name="game_menu_state">State %1$s</string>
     <string name="game_menu_change_disk_button">Change Disk</string>
     <string name="game_menu_edit_touch_controls">Edit Controls</string>
+    <string name="game_menu_controller_buttons">Controller buttons</string>
+    <string name="game_menu_controller_apply_to">Apply changes to</string>
+    <string name="game_menu_controller_all_system">All %1$s games</string>
+    <string name="game_menu_controller_only_game">Only this game</string>
+    <string name="game_menu_controller_unmapped">Not set</string>
+    <string name="game_menu_controller_right_stick">Right stick</string>
+    <string name="gamepad_binding_stick_hint">Or push the right stick to use the stick for it.</string>
+    <string name="game_menu_controller_no_device">No controller is switched on. Turn one on in Settings → External devices.</string>
+    <string name="game_menu_controller_reset">Reset to default</string>
+    <string name="game_menu_controller_reset_nothing">Already using the default buttons</string>
+    <string name="game_menu_controller_reset_game">Go back to the %1$s buttons</string>
+    <string name="game_menu_controller_reset_system">Go back to the controller\'s usual buttons</string>
     <string name="game_menu_mute_audio">Mute</string>
     <string name="game_menu_fast_forward">Fast-Forward</string>
     <string name="game_menu_change_disk_disk">Disk %1$s</string>
@@ -197,6 +229,9 @@
     <string name="game_interactor_notification_permission_required">Please enable notifications from Home to continue</string>
 
     <string name="game_process_another_game_running">Please close the current game before starting another</string>
+    <string name="game_process_close_running_title">A game is still open</string>
+    <string name="game_process_close_running_message">Close it and play this game? Your progress was saved when you left it.</string>
+    <string name="game_process_close_running_confirm">Close and play</string>
 
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>

@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.metadata.libretrodb
 
 import com.swordfish.lemuroid.common.kotlin.filterNullable
 import com.swordfish.lemuroid.lib.library.GameSystem
+import com.swordfish.lemuroid.lib.library.LibretroThumbnails
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
@@ -174,10 +175,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             return null
         }
 
-        val imageType = "Named_Boxarts"
-
         val thumbGameName = name.replace(THUMB_REPLACE, "_")
 
-        return "http://thumbnails.libretro.com/$systemName/$imageType/$thumbGameName.png"
+        return LibretroThumbnails.url(systemName, LibretroThumbnails.BOX_ARTS, thumbGameName)
     }
 }

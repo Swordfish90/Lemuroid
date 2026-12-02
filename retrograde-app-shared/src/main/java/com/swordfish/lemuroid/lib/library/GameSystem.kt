@@ -1011,6 +1011,8 @@ data class GameSystem(
                                     CoreVariable("melonds_number_of_screen_layouts", "1"),
                                     CoreVariable("melonds_touch_mode", "Touch"),
                                     CoreVariable("melonds_threaded_renderer", "enabled"),
+                                    // Use the tablet's microphone for DS games by default.
+                                    CoreVariable("melonds_mic_input", "microphone"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(

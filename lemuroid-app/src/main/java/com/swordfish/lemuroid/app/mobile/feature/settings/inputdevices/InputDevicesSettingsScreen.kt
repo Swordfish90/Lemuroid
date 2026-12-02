@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.inputdevices
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.view.InputDevice
@@ -25,10 +26,16 @@ import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 
+/**
+ * [bindingActivity] and [shortcutActivity] are the dialogs opened to capture a button press.
+ * The in-game menu passes copies that run in the game's process so changes apply immediately.
+ */
 @Composable
 fun InputDevicesSettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: InputDevicesSettingsViewModel,
+    bindingActivity: Class<out Activity> = GamePadBindingActivity::class.java,
+    shortcutActivity: Class<out Activity> = GamePadShortcutBindingActivity::class.java,
 ) {
     val state =
         viewModel.uiState
@@ -38,7 +45,7 @@ fun InputDevicesSettingsScreen(
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
         EnabledDeviceCategory(state)
         state.bindings.forEach { (device, bindings) ->
-            DeviceBindingCategory(device, bindings)
+            DeviceBindingCategory(device, bindings, bindingActivity, shortcutActivity)
         }
         GeneralOptionsCategory(viewModel)
     }
@@ -48,6 +55,8 @@ fun InputDevicesSettingsScreen(
 private fun DeviceBindingCategory(
     device: InputDevice,
     bindings: InputDevicesSettingsViewModel.BindingsView,
+    bindingActivity: Class<out Activity>,
+    shortcutActivity: Class<out Activity>,
 ) {
     val context = LocalContext.current
     val customizableKeys = device.getLemuroidInputDevice().getCustomizableKeys()
@@ -61,7 +70,7 @@ private fun DeviceBindingCategory(
                 subtitle = { Text(text = inputKey.displayName()) },
                 onClick = {
                     val intent =
-                        Intent(context, GamePadBindingActivity::class.java).apply {
+                        Intent(context, bindingActivity).apply {
                             putExtra(InputBindingUpdater.REQUEST_DEVICE, device)
                             putExtra(InputBindingUpdater.REQUEST_RETRO_KEY, retroKey.keyCode)
                         }
@@ -71,7 +80,7 @@ private fun DeviceBindingCategory(
         }
 
         bindings.shortcuts.forEach {
-            DeviceShortcutBinding(context, device, it)
+            DeviceShortcutBinding(context, device, it, shortcutActivity)
         }
     }
 }
@@ -81,13 +90,14 @@ private fun DeviceShortcutBinding(
     context: Context,
     device: InputDevice,
     shortcut: GameShortcut,
+    shortcutActivity: Class<out Activity>,
 ) {
     LemuroidSettingsMenuLink(
         title = { Text(text = shortcut.type.displayName()) },
         subtitle = { Text(text = shortcut.name) },
         onClick = {
             val intent =
-                Intent(context, GamePadShortcutBindingActivity::class.java).apply {
+                Intent(context, shortcutActivity).apply {
                     putExtra(ShortcutBindingUpdater.REQUEST_DEVICE, device)
                     putExtra(ShortcutBindingUpdater.REQUEST_SHORTCUT_TYPE, shortcut.type.name)
                 }

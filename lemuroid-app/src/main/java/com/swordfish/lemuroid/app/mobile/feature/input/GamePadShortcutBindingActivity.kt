@@ -19,7 +19,7 @@ import com.swordfish.lemuroid.lib.android.RetrogradeActivity
 import timber.log.Timber
 import javax.inject.Inject
 
-class GamePadShortcutBindingActivity : RetrogradeActivity() {
+open class GamePadShortcutBindingActivity : RetrogradeActivity() {
     @Inject
     lateinit var inputDeviceManager: InputDeviceManager
 

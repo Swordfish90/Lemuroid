@@ -89,6 +89,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     private val startGameTime = System.currentTimeMillis()
     private var finishTriggered = false
 
+    private val touchpadPointerCapture = TouchpadPointerCapture { baseGameScreenViewModel.requestMenu() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUpExceptionsHandler()
@@ -149,6 +151,24 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         initialiseFlows()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        touchpadPointerCapture.onWindowFocusChanged(window, hasFocus)
+    }
+
+    /**
+     * Called when the player leaves the game with Home or the app switcher. Save and close the
+     * game instead of leaving it paused in the background: reopening the app then shows the
+     * library, and starting a game resumes from the auto-save. Our own game menu is started
+     * with FLAG_ACTIVITY_NO_USER_ACTION so it does not trigger this.
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!finishTriggered && !isFinishing) {
+            baseGameScreenViewModel.requestFinish()
+        }
+    }
+
     @Composable
     abstract fun GameScreen(viewModel: BaseGameScreenViewModel)
 
@@ -193,6 +213,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
         val intent =
             Intent(this, getDialogClass()).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
                 this.putExtra(GameMenuContract.EXTRA_CORE_OPTIONS, options.toTypedArray())
                 this.putExtra(GameMenuContract.EXTRA_ADVANCED_CORE_OPTIONS, advancedOptions.toTypedArray())
                 this.putExtra(

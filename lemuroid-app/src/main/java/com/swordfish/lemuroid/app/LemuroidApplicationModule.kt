@@ -27,6 +27,8 @@ import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.GameMenuActivity
 import com.swordfish.lemuroid.app.mobile.feature.input.GamePadBindingActivity
 import com.swordfish.lemuroid.app.mobile.feature.input.GamePadShortcutBindingActivity
+import com.swordfish.lemuroid.app.mobile.feature.input.InGameGamePadBindingActivity
+import com.swordfish.lemuroid.app.mobile.feature.input.InGameGamePadShortcutBindingActivity
 import com.swordfish.lemuroid.app.mobile.feature.main.MainActivity
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
@@ -122,6 +124,14 @@ abstract class LemuroidApplicationModule {
     @PerActivity
     @ContributesAndroidInjector(modules = [GamePadShortcutBindingActivity.Module::class])
     abstract fun gamepadShortcutBindingActivity(): GamePadShortcutBindingActivity
+
+    @PerActivity
+    @ContributesAndroidInjector(modules = [GamePadBindingActivity.Module::class])
+    abstract fun inGameGamepadBindingActivity(): InGameGamePadBindingActivity
+
+    @PerActivity
+    @ContributesAndroidInjector(modules = [GamePadShortcutBindingActivity.Module::class])
+    abstract fun inGameGamepadShortcutBindingActivity(): InGameGamePadShortcutBindingActivity
 
     @Module
     companion object {

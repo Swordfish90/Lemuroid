@@ -44,6 +44,11 @@ enum class GameMenuRoute(
         titleId = R.string.game_menu_settings,
         parent = HOME,
     ),
+    CONTROLLER(
+        route = "controller",
+        titleId = R.string.game_menu_controller_buttons,
+        parent = HOME,
+    ),
     ;
 
     fun canGoBack(): Boolean {

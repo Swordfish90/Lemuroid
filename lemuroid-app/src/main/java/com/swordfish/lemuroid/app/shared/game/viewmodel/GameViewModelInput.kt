@@ -9,14 +9,18 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.shared.input.BindingScope
+import com.swordfish.lemuroid.app.shared.input.GamePadKeyAliases
+import com.swordfish.lemuroid.app.shared.input.StickTargets
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.InputKey
+import com.swordfish.lemuroid.app.shared.input.RetroKey
 import com.swordfish.lemuroid.app.shared.input.inputclass.getInputClass
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.GameShortcutType
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.coroutines.safeCollect
-import com.swordfish.lemuroid.common.kotlin.NTuple2
+import com.swordfish.lemuroid.common.kotlin.NTuple3
 import com.swordfish.lemuroid.common.kotlin.NTuple4
 import com.swordfish.lemuroid.common.kotlin.filterNotNullValues
 import com.swordfish.lemuroid.common.kotlin.toIndexedMap
@@ -50,6 +54,7 @@ import kotlin.math.abs
 class GameViewModelInput(
     private val appContext: Context,
     private val system: GameSystem,
+    gameId: Int,
     private val systemCoreConfig: SystemCoreConfig,
     private val inputDeviceManager: InputDeviceManager,
     private val controllerConfigsManager: ControllerConfigsManager,
@@ -59,6 +64,12 @@ class GameViewModelInput(
     private val scope: CoroutineScope,
 ) : DefaultLifecycleObserver {
     private data class SingleAxisEvent(val axis: Int, val action: Int, val keyCode: Int, val port: Int)
+
+    /** Mapping scope for this game: its own mapping, else its system's, else the global one. */
+    private val bindingScope = BindingScope.Game(system.id.dbname, gameId)
+
+    /** Right-stick directions currently held through buttons mapped to [StickTargets], per port. */
+    private val heldStickTargets = mutableMapOf<Int, MutableSet<Int>>()
 
     private val controllerConfigsState = MutableStateFlow<Map<Int, ControllerConfig>>(mapOf())
     private val keyEventsFlow: MutableSharedFlow<KeyEvent?> = MutableSharedFlow()
@@ -77,14 +88,15 @@ class GameViewModelInput(
     private fun sendStickMotions(
         event: MotionEvent,
         port: Int,
+        hatThroughBindings: Boolean,
     ) {
         if (port < 0) return
         when (event.source) {
             InputDevice.SOURCE_JOYSTICK -> {
                 if (controllerConfigsState.value[port]?.mergeDPADAndLeftStickEvents == true) {
-                    sendMergedMotionEvents(event, port)
+                    sendMergedMotionEvents(event, port, hatThroughBindings)
                 } else {
-                    sendSeparateMotionEvents(event, port)
+                    sendSeparateMotionEvents(event, port, hatThroughBindings)
                 }
             }
         }
@@ -93,12 +105,15 @@ class GameViewModelInput(
     private fun sendMergedMotionEvents(
         event: MotionEvent,
         port: Int,
+        hatThroughBindings: Boolean,
     ) {
-        val events =
-            listOf(
-                retrieveCoordinates(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y),
-                retrieveCoordinates(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y),
-            )
+        val hat =
+            if (hatThroughBindings) {
+                PointF(0f, 0f)
+            } else {
+                retrieveCoordinates(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y)
+            }
+        val events = listOf(hat, retrieveCoordinates(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y))
 
         val xVal = events.maxByOrNull { abs(it.x) }?.x ?: 0f
         val yVal = events.maxByOrNull { abs(it.y) }?.y ?: 0f
@@ -123,6 +138,16 @@ class GameViewModelInput(
         port: Int,
     ) {
         val coords = retrieveCoordinates(event, xAxis, yAxis)
+        val held = heldStickTargets[port].orEmpty()
+        if (source == MOTION_SOURCE_ANALOG_RIGHT && held.isNotEmpty()) {
+            // Buttons mapped to right-stick directions (N64 C-buttons) win over the physical stick
+            // on the axes they hold, so moving another stick does not release them.
+            val (heldX, heldY) = StickTargets.position(held)
+            val x = if (heldX != 0f) heldX else coords.x
+            val y = if (heldY != 0f) heldY else coords.y
+            retroGameView.retroGameView?.sendMotionEvent(source, x, y, port)
+            return
+        }
         retroGameView.retroGameView?.sendMotionEvent(source, coords.x, coords.y, port)
     }
 
@@ -144,14 +169,18 @@ class GameViewModelInput(
     private fun sendSeparateMotionEvents(
         event: MotionEvent,
         port: Int,
+        hatThroughBindings: Boolean,
     ) {
-        sendDPADMotion(
-            event,
-            MOTION_SOURCE_DPAD,
-            MotionEvent.AXIS_HAT_X,
-            MotionEvent.AXIS_HAT_Y,
-            port,
-        )
+        // A remapped d-pad is sent as button presses instead (see initializeVirtualGamePadMotionsFlow).
+        if (!hatThroughBindings) {
+            sendDPADMotion(
+                event,
+                MOTION_SOURCE_DPAD,
+                MotionEvent.AXIS_HAT_X,
+                MotionEvent.AXIS_HAT_Y,
+                port,
+            )
+        }
         sendStickMotion(
             event,
             MOTION_SOURCE_ANALOG_LEFT,
@@ -180,13 +209,18 @@ class GameViewModelInput(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (InputKey(keyCode) in event.device.getInputClass().getInputKeys()) {
+        val gamePadKeyCode = GamePadKeyAliases.normalize(event.device, keyCode)
+        if (InputKey(gamePadKeyCode) in event.device.getInputClass().getInputKeys()) {
             scope.launch {
                 keyEventsFlow.emit(event)
             }
             return true
         }
         return false
+    }
+
+    fun requestMenu() {
+        sideEffects.showMenu(tilt, this)
     }
 
     fun sendMotionEvent(event: MotionEvent): Boolean {
@@ -285,14 +319,14 @@ class GameViewModelInput(
             keyEventsFlow
                 .filterNotNull()
                 .filter { it.repeatCount == 0 }
-                .map { Triple(it.device, it.action, it.keyCode) }
+                .map { Triple(it.device, it.action, GamePadKeyAliases.normalize(it.device, it.keyCode)) }
                 .distinctUntilChanged()
 
         val combinedObservable =
             combine(
                 inputDeviceManager.getGameShortcutsObservable(),
                 inputDeviceManager.getGamePadsPortMapperObservable(),
-                inputDeviceManager.getInputBindingsObservable(),
+                inputDeviceManager.getInputBindingsObservable(bindingScope),
                 filteredKeyEvents,
                 ::NTuple4,
             )
@@ -303,7 +337,7 @@ class GameViewModelInput(
             .safeCollect { (shortcuts, ports, bindings, event) ->
                 val (device, action, keyCode) = event
                 val port = ports(device)
-                val bindKeyCode = bindings(device)[InputKey(keyCode)]?.keyCode ?: keyCode
+                val bindKeyCode = mappedKeyCode(bindings(device), keyCode)
 
                 if (port == 0) {
                     if (bindKeyCode == KeyEvent.KEYCODE_BUTTON_MODE && action == KeyEvent.ACTION_DOWN) {
@@ -330,25 +364,43 @@ class GameViewModelInput(
                     }
                 }
 
-                port?.let {
-                    retroGameView.retroGameView?.sendKeyEvent(action, bindKeyCode, it)
-                }
+                port?.let { sendMappedKey(action, bindKeyCode, it) }
             }
     }
 
+    /**
+     * Sends a mapped input to the core: a regular virtual pad button, or a right-stick push for
+     * [StickTargets] (used for the N64 C-buttons when they are mapped to controller buttons).
+     */
+    private fun sendMappedKey(
+        action: Int,
+        keyCode: Int,
+        port: Int,
+    ) {
+        if (!StickTargets.isStickTarget(keyCode)) {
+            retroGameView.retroGameView?.sendKeyEvent(action, keyCode, port)
+            return
+        }
+        val held = heldStickTargets.getOrPut(port) { mutableSetOf() }
+        if (action == KeyEvent.ACTION_DOWN) held.add(keyCode) else held.remove(keyCode)
+        val (x, y) = StickTargets.position(held)
+        retroGameView.retroGameView?.sendMotionEvent(MOTION_SOURCE_ANALOG_RIGHT, x, y, port)
+    }
+
+    /** Turns analog triggers into L2/R2 presses, passed through the player's mapping. */
     private suspend fun initializeVirtualGamePadMotionsFlow() {
         val events =
             combine(
                 inputDeviceManager.getGamePadsPortMapperObservable(),
+                inputDeviceManager.getInputBindingsObservable(bindingScope),
                 motionEventsFlow,
-                ::NTuple2,
-            )
+            ) { ports, bindings, event -> Triple(ports, bindings, event) }
 
         events
-            .mapNotNull { (ports, event) ->
-                ports(event.device)?.let { it to event }
+            .mapNotNull { (ports, bindings, event) ->
+                ports(event.device)?.let { Triple(it, bindings(event.device), event) }
             }
-            .map { (port, event) ->
+            .map { (port, deviceBindings, event) ->
                 val axes = event.device.getInputClass().getAxesMap().entries
 
                 axes.map { (axis, button) ->
@@ -358,30 +410,75 @@ class GameViewModelInput(
                         } else {
                             KeyEvent.ACTION_UP
                         }
-                    SingleAxisEvent(axis, action, button, port)
-                }.toSet()
+                    val mappedKeyCode = deviceBindings[InputKey(button)]?.keyCode ?: button
+                    SingleAxisEvent(axis, action, mappedKeyCode, port)
+                }.toSet() + hatButtonEvents(event, deviceBindings, port)
             }
             .scan(emptySet<SingleAxisEvent>()) { prev, next ->
-                next.minus(prev).forEach {
-                    retroGameView.retroGameView?.sendKeyEvent(it.action, it.keyCode, it.port)
-                }
+                next.minus(prev).forEach { sendMappedKey(it.action, it.keyCode, it.port) }
                 next
             }
             .safeCollect { }
+    }
+
+    /**
+     * When the player has remapped the d-pad, the controller's hat (d-pad axes) is turned into
+     * d-pad button presses that go through their mapping, like any other button.
+     */
+    private fun hatButtonEvents(
+        event: MotionEvent,
+        deviceBindings: Map<InputKey, RetroKey>,
+        port: Int,
+    ): Set<SingleAxisEvent> {
+        if (!isDpadRemapped(deviceBindings)) return emptySet()
+        val x = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+        val y = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+        val pressed =
+            mapOf(
+                KeyEvent.KEYCODE_DPAD_LEFT to (x < -HAT_THRESHOLD),
+                KeyEvent.KEYCODE_DPAD_RIGHT to (x > HAT_THRESHOLD),
+                KeyEvent.KEYCODE_DPAD_UP to (y < -HAT_THRESHOLD),
+                KeyEvent.KEYCODE_DPAD_DOWN to (y > HAT_THRESHOLD),
+            )
+        return pressed.map { (direction, isPressed) ->
+            val action = if (isPressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
+            SingleAxisEvent(HAT_PSEUDO_AXIS_BASE + direction, action, mappedKeyCode(deviceBindings, direction), port)
+        }.toSet()
+    }
+
+    private fun isDpadRemapped(deviceBindings: Map<InputKey, RetroKey>): Boolean {
+        return deviceBindings.any { (input, retro) ->
+            retro.keyCode != KeyEvent.KEYCODE_UNKNOWN &&
+                input.keyCode != retro.keyCode &&
+                (input.keyCode in DPAD_KEYS || retro.keyCode in DPAD_KEYS)
+        }
+    }
+
+    /**
+     * The virtual pad input for a controller input. D-pad directions keep their meaning unless the
+     * player moved them: older saved mappings list them as unmapped because the d-pad was axes.
+     */
+    private fun mappedKeyCode(
+        deviceBindings: Map<InputKey, RetroKey>,
+        keyCode: Int,
+    ): Int {
+        val mapped = deviceBindings[InputKey(keyCode)]?.keyCode ?: return keyCode
+        return if (mapped == KeyEvent.KEYCODE_UNKNOWN && keyCode in DPAD_KEYS) keyCode else mapped
     }
 
     private suspend fun initializeGamePadMotionsFlow() {
         val events =
             combine(
                 inputDeviceManager.getGamePadsPortMapperObservable(),
+                inputDeviceManager.getInputBindingsObservable(bindingScope),
                 motionEventsFlow,
-                ::NTuple2,
+                ::NTuple3,
             )
 
         events
-            .safeCollect { (ports, event) ->
+            .safeCollect { (ports, bindings, event) ->
                 ports(event.device)?.let {
-                    sendStickMotions(event, it)
+                    sendStickMotions(event, it, isDpadRemapped(bindings(event.device)))
                 }
             }
     }
@@ -394,5 +491,20 @@ class GameViewModelInput(
         } catch (e: Exception) {
             Timber.e(e)
         }
+    }
+
+    companion object {
+        private const val HAT_THRESHOLD = 0.5f
+
+        /** Keeps hat directions apart from real axis ids in [SingleAxisEvent]. */
+        private const val HAT_PSEUDO_AXIS_BASE = 1000
+
+        private val DPAD_KEYS =
+            setOf(
+                KeyEvent.KEYCODE_DPAD_UP,
+                KeyEvent.KEYCODE_DPAD_DOWN,
+                KeyEvent.KEYCODE_DPAD_LEFT,
+                KeyEvent.KEYCODE_DPAD_RIGHT,
+            )
     }
 }

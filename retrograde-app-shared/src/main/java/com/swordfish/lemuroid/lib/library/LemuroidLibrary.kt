@@ -135,7 +135,13 @@ class LemuroidLibrary(
     ) {
         val updatedGames =
             entries
-                .map { it.game.copy(lastIndexedAt = startedAtMs) }
+                .map {
+                    it.game.copy(
+                        lastIndexedAt = startedAtMs,
+                        // Games indexed by older versions point at the dead thumbnails server.
+                        coverFrontUrl = LibretroThumbnails.migrate(it.game.coverFrontUrl),
+                    )
+                }
 
         updatedGames
             .forEach { Timber.d("Updating game: $it") }

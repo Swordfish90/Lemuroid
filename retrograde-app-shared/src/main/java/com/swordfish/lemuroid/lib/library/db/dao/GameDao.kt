@@ -58,6 +58,14 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE isFavorite = 1 ORDER BY lastPlayedAt DESC LIMIT :limit")
     fun selectFirstFavorites(limit: Int): Flow<List<Game>>
 
+    /** Every game A-Z, for the library screen. */
+    @Query("SELECT * FROM games ORDER BY title COLLATE NOCASE ASC, id ASC")
+    fun selectAllAlphabetical(): Flow<List<Game>>
+
+    /** Every game for the home carousel: most recently played first, then the rest A-Z. */
+    @Query("SELECT * FROM games ORDER BY lastPlayedAt IS NULL, lastPlayedAt DESC, title ASC")
+    fun selectAllForHome(): Flow<List<Game>>
+
     @Query("SELECT * FROM games WHERE lastPlayedAt IS NULL LIMIT :limit")
     fun selectFirstNotPlayed(limit: Int): Flow<List<Game>>
 

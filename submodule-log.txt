@@ -1,0 +1,9 @@
+﻿git : Submodule 'lemuroid-cores' (https://github.com/Swordfish90/LemuroidCores) registered for path 'lemuroid-cores'
+At line:1 char:336
++ ... roid-fire'; git -C $r -c core.longpaths=true submodule update --init  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Submodule 'lemu...lemuroid-cores':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Cloning into 'E:/vsprojects/lemuroid-fire/lemuroid-cores'...
+Submodule path 'lemuroid-cores': checked out 'fee2e824525daa22bcf318f96127fe43fa8a15ad'

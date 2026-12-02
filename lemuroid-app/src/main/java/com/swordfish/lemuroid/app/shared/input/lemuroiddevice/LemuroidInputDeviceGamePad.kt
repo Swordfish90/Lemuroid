@@ -3,6 +3,8 @@ package com.swordfish.lemuroid.app.shared.input.lemuroiddevice
 import android.content.Context
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
+import com.swordfish.lemuroid.app.shared.input.GamePadKeyAliases
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.InputKey
 import com.swordfish.lemuroid.app.shared.input.RetroKey
@@ -12,6 +14,7 @@ import com.swordfish.lemuroid.app.shared.input.inputclass.getInputClass
 import com.swordfish.lemuroid.app.shared.input.retroKeysOf
 import com.swordfish.lemuroid.app.shared.input.supportsAllKeys
 import com.swordfish.lemuroid.app.shared.settings.GameShortcutType
+import timber.log.Timber
 
 class LemuroidInputDeviceGamePad(private val device: InputDevice) : LemuroidInputDevice {
     override fun getDefaultBindings(): Map<InputKey, RetroKey> {
@@ -37,7 +40,7 @@ class LemuroidInputDeviceGamePad(private val device: InputDevice) : LemuroidInpu
         it: RetroKey,
     ): RetroKey {
         val defaultBinding =
-            if (device.hasKeys(it.keyCode).first()) {
+            if (GamePadKeyAliases.hasKey(device, it.keyCode) || hasTriggerAxisFor(it.keyCode) || hasHatFor(it.keyCode)) {
                 RetroKey(it.keyCode)
             } else {
                 RetroKey(KeyEvent.KEYCODE_UNKNOWN)
@@ -45,19 +48,42 @@ class LemuroidInputDeviceGamePad(private val device: InputDevice) : LemuroidInpu
         return defaultBinding
     }
 
+    /** True if the device reports [keyCode] (L2/R2) as an analog trigger axis rather than a key. */
+    private fun hasTriggerAxisFor(keyCode: Int): Boolean {
+        val deviceAxes = device.motionRanges.map { it.axis }.toSet()
+        return device.getInputClass().getAxesMap()
+            .any { (axis, button) -> button == keyCode && axis in deviceAxes }
+    }
+
+    /** True if [keyCode] is a d-pad direction and the device reports its d-pad as hat axes. */
+    private fun hasHatFor(keyCode: Int): Boolean {
+        val isDpad =
+            keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+        return isDpad && device.motionRanges.any { it.axis == MotionEvent.AXIS_HAT_X || it.axis == MotionEvent.AXIS_HAT_Y }
+    }
+
     override fun isEnabledByDefault(appContext: Context): Boolean {
-        return device.supportsAllKeys(MINIMAL_KEYS_DEFAULT_ENABLED)
+        return GamePadKeyAliases.hasAllKeys(device, MINIMAL_KEYS_DEFAULT_ENABLED.map { it.keyCode })
     }
 
     override fun getSupportedShortcuts(): List<GameShortcutType> = GameShortcutType.values().toList()
 
     override fun isSupported(): Boolean {
-        return sequenceOf(
-            device.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD,
-            device.supportsAllKeys(MINIMAL_SUPPORTED_KEYS),
-            device.isVirtual.not(),
-            device.controllerNumber > 0,
-        ).all { it }
+        val isGamePad = device.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+        val hasFaceButtons = device.supportsAllKeys(MINIMAL_SUPPORTED_KEYS)
+        val isPhysical = device.isVirtual.not()
+        val hasControllerNumber = device.controllerNumber > 0
+        Timber.d(
+            "Gamepad check '%s' sources=0x%x gamepad=%b faceButtons=%b physical=%b controllerNumber=%d",
+            device.name,
+            device.sources,
+            isGamePad,
+            hasFaceButtons,
+            isPhysical,
+            device.controllerNumber,
+        )
+        return isGamePad && hasFaceButtons && isPhysical && hasControllerNumber
     }
 
     override fun getCustomizableKeys(): List<RetroKey> {

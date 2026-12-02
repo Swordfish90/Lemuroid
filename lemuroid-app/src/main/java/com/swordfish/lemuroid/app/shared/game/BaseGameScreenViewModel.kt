@@ -110,6 +110,7 @@ class BaseGameScreenViewModel(
         GameViewModelInput(
             appContext,
             system,
+            game.id,
             systemCoreConfig,
             inputDeviceManager,
             controllerConfigsManager,
@@ -325,5 +326,10 @@ class BaseGameScreenViewModel(
 
     fun sendMotionEvent(event: MotionEvent): Boolean {
         return inputs.sendMotionEvent(event)
+    }
+
+    fun requestMenu() {
+        if (loadingState.value) return
+        inputs.requestMenu()
     }
 }

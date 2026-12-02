@@ -1,10 +1,10 @@
 package com.swordfish.lemuroid.lib.library
 
-import android.net.Uri
 import com.swordfish.lemuroid.common.files.readLines
 import com.swordfish.lemuroid.lib.storage.BaseStorageFile
 import com.swordfish.lemuroid.lib.storage.GroupedStorageFiles
 import com.swordfish.lemuroid.lib.storage.StorageProvider
+import timber.log.Timber
 
 object StorageFilesMerger {
     /** Merge files which belong to the same game. This includes bin/cue files and m3u playlists.*/
@@ -35,14 +35,10 @@ object StorageFilesMerger {
             .asSequence()
             .filter { it.extension == "m3u" }
             .forEach { m3uFile ->
-                val m3uFiles: List<String> =
-                    runCatching {
-                        storageProvider.getInputStream(m3uFile.uri)?.readLines()
-                    }.getOrNull() ?: listOf()
-
+                val m3uFiles = readPlaylistLines(storageProvider, m3uFile)
                 val filesNames = allFiles[m3uFile]?.map { it.name } ?: listOf()
 
-                if (!filesNames.containsAll(m3uFiles)) {
+                if (m3uFiles == null || !filesNames.containsAll(m3uFiles)) {
                     toBeRemoved.add(m3uFile)
                 }
             }
@@ -60,10 +56,7 @@ object StorageFilesMerger {
             .asSequence()
             .filter { it.extension == "m3u" }
             .forEach { m3uFile ->
-                val m3uFiles =
-                    runCatching {
-                        storageProvider.getInputStream(m3uFile.uri)?.readLines()
-                    }.getOrNull() ?: listOf()
+                val m3uFiles = readPlaylistLines(storageProvider, m3uFile) ?: return@forEach
 
                 val dataFiles = allFiles.filter { it.key.name in m3uFiles }
 
@@ -87,10 +80,10 @@ object StorageFilesMerger {
             .asSequence()
             .filter { it.extension == "cue" }
             .forEach {
-                val requestedFileNames = extractBinFiles(storageProvider, it.uri).toSet()
+                val requestedFileNames = extractBinFiles(storageProvider, it)?.toSet()
                 val givenFileNames = allFiles[it]?.map { it.name }?.toSet() ?: setOf()
 
-                if (requestedFileNames != givenFileNames) toBeRemoved.add(it)
+                if (requestedFileNames == null || requestedFileNames != givenFileNames) toBeRemoved.add(it)
             }
 
         toBeRemoved.forEach { allFiles.remove(it) }
@@ -106,7 +99,7 @@ object StorageFilesMerger {
             .asSequence()
             .filter { it.extension == "cue" }
             .forEach { cueFile ->
-                val requestedBinFiles = extractBinFiles(storageProvider, cueFile.uri)
+                val requestedBinFiles = extractBinFiles(storageProvider, cueFile) ?: return@forEach
 
                 val binFiles =
                     allFiles
@@ -124,12 +117,27 @@ object StorageFilesMerger {
 
     private fun extractBinFiles(
         storageProvider: StorageProvider,
-        uri: Uri,
-    ): List<String> {
-        return runCatching {
-            storageProvider.getInputStream(uri)?.readLines()
-                ?.mapNotNull { Regex("FILE \"(.*)\"").find(it)?.groupValues?.get(1) }
-                ?: listOf()
-        }.getOrDefault(listOf())
+        cueFile: BaseStorageFile,
+    ): List<String>? {
+        return readPlaylistLines(storageProvider, cueFile)
+            ?.mapNotNull { Regex("FILE \"(.*)\"").find(it)?.groupValues?.get(1) }
     }
+
+    /**
+     * Reads a small text playlist (.cue/.m3u). Returns null if the file is too large to be a real
+     * playlist or cannot be read. A misnamed disc image (hundreds of MB) would otherwise be read
+     * fully into memory and crash the library scan.
+     */
+    private fun readPlaylistLines(
+        storageProvider: StorageProvider,
+        file: BaseStorageFile,
+    ): List<String>? {
+        if (file.size > MAX_PLAYLIST_SIZE_BYTES) {
+            Timber.w("Skipping %s: %d bytes is too large for a playlist", file.name, file.size)
+            return null
+        }
+        return runCatching { storageProvider.getInputStream(file.uri)?.readLines() }.getOrNull()
+    }
+
+    private const val MAX_PLAYLIST_SIZE_BYTES = 64 * 1024L
 }

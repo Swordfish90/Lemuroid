@@ -43,6 +43,24 @@ enum class MainRoute(
     HOME(
         route = "home",
         titleId = R.string.title_home,
+        // The console-style home has its own shortcut buttons instead of the bottom tabs.
+        showBottomNavigation = false,
+    ),
+    LIBRARY(
+        route = "library?tab={tab}&search={search}",
+        titleId = R.string.library_all_games,
+        arguments =
+            listOf(
+                navArgument("tab") {
+                    type = NavType.StringType
+                    defaultValue = "all"
+                },
+                navArgument("search") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        showBottomNavigation = false,
     ),
     FAVORITES(
         route = "favorites",

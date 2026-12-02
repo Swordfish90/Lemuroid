@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
+import com.swordfish.lemuroid.app.shared.game.ExternalEmulators
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.common.displayToast
@@ -28,6 +29,7 @@ class GameInteractor(
         if (!ensureNotificationsPermissionAvailable()) {
             return
         }
+        if (ExternalEmulators.launchIfHandled(activity.activity(), game, retrogradeDb)) return
         gameLauncher.launchGameAsync(activity.activity(), game, true, useLeanback)
     }
 
@@ -38,6 +40,7 @@ class GameInteractor(
         if (!ensureNotificationsPermissionAvailable()) {
             return
         }
+        if (ExternalEmulators.launchIfHandled(activity.activity(), game, retrogradeDb)) return
         gameLauncher.launchGameAsync(activity.activity(), game, false, useLeanback)
     }
 
