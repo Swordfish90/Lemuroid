@@ -15,6 +15,11 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import com.swordfish.lemuroid.app.mobile.feature.app.LocalReservedBottomSpace
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NamedNavArgument
@@ -50,7 +55,11 @@ fun NavGraphBuilder.dialog(
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
             ),
-        content = content,
+        content = { entry ->
+            Box(Modifier.fillMaxSize().padding(bottom = LocalReservedBottomSpace.current)) {
+                content(entry)
+            }
+        },
     )
 }
 

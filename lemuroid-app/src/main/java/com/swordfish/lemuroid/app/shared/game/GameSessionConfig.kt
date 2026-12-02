@@ -52,12 +52,7 @@ internal object GameSessionConfig {
                     settings.screenFilter(),
                     GameSystem.findById(gameData.game.systemId),
                 ),
-            viewportAlignment =
-                when (settings.viewportAlignment()) {
-                    "top" -> ViewportAlignment.TOP
-                    "bottom" -> ViewportAlignment.BOTTOM
-                    else -> ViewportAlignment.CENTER
-                },
+            viewportAlignment = ViewportAlignment.CENTER,
             preferLowLatencyAudio = settings.lowLatencyAudio(),
             rumbleEventsEnabled = settings.enableRumble(),
             enableMicrophone = systemCoreConfig.supportsMicrophone && hasMicrophonePermission,

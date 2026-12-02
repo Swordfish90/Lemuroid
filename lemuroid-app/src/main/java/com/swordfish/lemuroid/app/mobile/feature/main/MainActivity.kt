@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -68,7 +68,8 @@ import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionHelp
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionSync
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidApp
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidAppViewModel
 import com.swordfish.lemuroid.app.shared.GameInteractor
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -80,6 +81,7 @@ import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.common.coroutines.safeLaunch
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
 import com.swordfish.lemuroid.lib.bios.BiosManager
 import com.swordfish.lemuroid.lib.core.CoresSelection
@@ -103,6 +105,9 @@ import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 class MainActivity :
     RetrogradeComponentActivity(),
     BusyActivity {
+    @Inject
+    lateinit var sharedPreferences: SharedPreferencesProvider
+
     @Inject
     lateinit var gameLaunchTaskHandler: GameLaunchTaskHandler
 
@@ -155,7 +160,11 @@ class MainActivity :
 
         setContent {
             val navController = rememberNavController()
-            LemuroidTheme {
+            LemuroidApp(
+                viewModel = viewModel(
+                    factory = LemuroidAppViewModel.Factory(applicationContext, sharedPreferences),
+                ),
+            ) {
                 MainScreen(navController)
             }
         }
@@ -467,7 +476,7 @@ class MainActivity :
                         .replace("\$SYSTEMS", systemFolders)
                 }
 
-            AlertDialog(
+            LemuroidAlertDialog(
                 text = { HtmlText(text = message) },
                 onDismissRequest = { infoDialogDisplayed.value = false },
                 confirmButton = { },

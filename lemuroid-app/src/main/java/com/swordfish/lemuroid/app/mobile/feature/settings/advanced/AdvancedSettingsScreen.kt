@@ -2,7 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.advanced
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -132,6 +132,14 @@ private fun GeneralSettings(
             title = { Text(text = stringResource(id = R.string.settings_title_direct_game_load)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_direct_game_load)) },
         )
+        LemuroidSettingsSlider(
+            state = intPreferenceState(stringResource(R.string.pref_key_bottom_space), 0),
+            steps = 9,
+            valueRange = 0f..500f,
+            enabled = true,
+            title = { Text(text = stringResource(R.string.settings_title_bottom_space)) },
+            subtitle = { Text(text = stringResource(R.string.settings_description_bottom_space)) },
+        )
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_reset_settings)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_reset_settings)) },
@@ -153,7 +161,7 @@ private fun FactoryResetDialog(
     val onDismiss = {
         factoryResetDialogState.value = false
     }
-    AlertDialog(
+    LemuroidAlertDialog(
         title = { Text(stringResource(id = R.string.reset_settings_warning_message_title)) },
         text = { Text(stringResource(id = R.string.reset_settings_warning_message_description)) },
         onDismissRequest = onDismiss,
