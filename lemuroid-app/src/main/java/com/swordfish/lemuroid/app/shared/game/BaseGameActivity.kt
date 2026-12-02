@@ -19,7 +19,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swordfish.lemuroid.app.mobile.feature.game.GameActivity
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidApp
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidAppViewModel
 import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.shared.ImmersiveActivity
 import com.swordfish.lemuroid.app.shared.coreoptions.CoreOption
@@ -127,7 +128,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         baseGameScreenViewModel = viewModel
 
         setContent {
-            LemuroidTheme {
+            LemuroidApp(
+                viewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = LemuroidAppViewModel.Factory(applicationContext, sharedPreferences),
+                ),
+            ) {
                 BaseGameScreen(viewModel = baseGameScreenViewModel) {
                     GameScreen(viewModel)
                 }

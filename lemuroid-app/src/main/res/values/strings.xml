@@ -41,7 +41,9 @@
     <string name="settings_description_hd_mode">Apply post-processing upscaling filter</string>
     <string name="settings_description_hd_quality">Adjust the quality of HD mode</string>
 
-    <string name="settings_title_viewport_alignment">Viewport alignment</string>
+    <string name="reset_bottom_space">Remove reserved bottom space</string>
+    <string name="settings_title_bottom_space">Reserved bottom space</string>
+    <string name="settings_description_bottom_space">Reserve space for a controller</string>
 
     <string name="settings_title_immersive_mode">Immersive mode</string>
     <string name="settings_description_immersive_mode">Dynamically colors the background based on game visuals</string>

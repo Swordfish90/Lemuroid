@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.focusable
-import androidx.compose.material3.AlertDialog
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -12,14 +12,19 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidTheme
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidApp
+import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidAppViewModel
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.ShortcutBindingUpdater
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.android.RetrogradeActivity
 import timber.log.Timber
 import javax.inject.Inject
 
 class GamePadShortcutBindingActivity : RetrogradeActivity() {
+    @Inject
+    lateinit var sharedPreferences: SharedPreferencesProvider
+
     @Inject
     lateinit var inputDeviceManager: InputDeviceManager
 
@@ -31,10 +36,14 @@ class GamePadShortcutBindingActivity : RetrogradeActivity() {
         shortcutBindingUpdater = ShortcutBindingUpdater(inputDeviceManager, intent)
 
         setContent {
-            LemuroidTheme {
+            LemuroidApp(
+                viewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = LemuroidAppViewModel.Factory(applicationContext, sharedPreferences),
+                ),
+            ) {
                 val focusRequester = remember { FocusRequester() }
 
-                AlertDialog(
+                LemuroidAlertDialog(
                     modifier =
                         Modifier
                             .focusRequester(focusRequester)

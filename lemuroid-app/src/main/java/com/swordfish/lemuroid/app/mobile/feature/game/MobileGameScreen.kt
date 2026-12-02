@@ -43,7 +43,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidDialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
 import com.swordfish.lemuroid.app.shared.game.GameSurface
@@ -242,7 +242,7 @@ private fun MenuEditTouchControls(
     val showEditControls = viewModel.isEditControlShown().collectAsState(false)
     if (!showEditControls.value) return
 
-    Dialog(onDismissRequest = { viewModel.showEditControls(false) }) {
+    LemuroidDialog(onDismissRequest = { viewModel.showEditControls(false) }) {
         Card(
             modifier =
                 Modifier
