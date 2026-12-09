@@ -29,7 +29,9 @@ fun MainNavigationBar(
             },
             selected = isSelected,
             onClick = {
-                navController.navigateToTab(destination.route)
+                if (currentRoute != MainRoute.HOME || destination.route != MainRoute.HOME) {
+                    navController.navigateToTab(destination.route)
+                }
             },
         )
     }
