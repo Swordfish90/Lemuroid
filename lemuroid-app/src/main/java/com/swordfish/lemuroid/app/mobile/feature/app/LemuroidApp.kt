@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -66,6 +67,7 @@ fun LemuroidApp(
 
                             IconButton(
                                 onClick = viewModel::resetBottomSpace,
+                                modifier = Modifier.focusProperties { canFocus = false },
                                 colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
                             ) {
                                 Icon(

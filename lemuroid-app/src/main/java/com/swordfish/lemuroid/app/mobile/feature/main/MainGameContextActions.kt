@@ -20,13 +20,10 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,11 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidBottomSheet
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidModalAdaptiveSheet
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainGameContextActions(
     selectedGameState: MutableState<Game?>,
@@ -49,20 +45,10 @@ fun MainGameContextActions(
     onCreateShortcut: (Game) -> Unit,
     onEditGame: (Game) -> Unit,
 ) {
-    val modalSheetState = rememberModalBottomSheetState(true)
     val selectedGame = selectedGameState.value
 
-    LaunchedEffect(selectedGame) {
-        if (selectedGame != null) {
-            modalSheetState.show()
-        } else {
-            modalSheetState.hide()
-        }
-    }
-
     if (selectedGame != null) {
-        LemuroidBottomSheet(
-            sheetState = modalSheetState,
+        LemuroidModalAdaptiveSheet(
             onDismissRequest = { selectedGameState.value = null },
         ) {
             LemuroidGameListRow(game = selectedGame)
