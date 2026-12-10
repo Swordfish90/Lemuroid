@@ -1,7 +1,7 @@
 /* ktlint-disable no-multi-spaces max-line-length */
 object deps {
     object android {
-        const val targetSdkVersion  = 35
+        const val targetSdkVersion  = 36
         const val compileSdkVersion = 37
         const val minSdkVersion     = 23
         const val buildToolsVersion = "36.0.0"
