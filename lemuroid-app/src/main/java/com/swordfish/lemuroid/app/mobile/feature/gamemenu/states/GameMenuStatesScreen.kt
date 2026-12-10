@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.gamemenu.states
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,8 @@ fun GameMenuStatesScreen(
                             contentScale = ContentScale.Crop,
                             contentDescription = null,
                         )
+                    } else {
+                        Spacer(modifier = Modifier.size(48.dp))
                     }
                 },
                 onClick = { onStateClicked(index) },

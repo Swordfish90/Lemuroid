@@ -12,6 +12,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.base.SettingValueState
 import com.alorma.compose.settings.ui.SettingsGroup
@@ -89,7 +90,7 @@ fun LemuroidSettingsGroup(
     SettingsGroup(
         modifier = modifier,
         title = title,
-        colors = ListItemDefaults.colors(headlineColor = MaterialTheme.colorScheme.primary),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.primary),
         content = content,
     )
 }
@@ -104,13 +105,15 @@ fun LemuroidSettingsSlider(
     title: @Composable () -> Unit,
     subtitle: @Composable () -> Unit = { },
 ) {
-    val defaultColors = ListItemDefaults.colors()
+    val defaultColors = ListItemDefaults.colors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
     val disabledColors =
         ListItemDefaults.colors(
-            headlineColor = defaultColors.disabledHeadlineColor,
-            leadingIconColor = defaultColors.disabledLeadingIconColor,
-            trailingIconColor = defaultColors.disabledTrailingIconColor,
-            supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
+            containerColor = Color.Transparent,
+            disabledContainerColor = Color.Transparent,
+            contentColor = defaultColors.disabledHeadlineColor,
+            leadingContentColor = defaultColors.disabledLeadingIconColor,
+            trailingContentColor = defaultColors.disabledTrailingIconColor,
+            supportingContentColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
         )
 
     SettingsSlider(
@@ -128,16 +131,18 @@ fun LemuroidSettingsSlider(
 
 @Composable
 private fun lemuroidSettingsColor(enabled: Boolean): ListItemColors {
-    val defaultColors = ListItemDefaults.colors()
+    val defaultColors = ListItemDefaults.colors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
 
     if (enabled) {
         return defaultColors
     }
 
     return ListItemDefaults.colors(
-        headlineColor = defaultColors.disabledHeadlineColor,
-        leadingIconColor = defaultColors.disabledLeadingIconColor,
-        trailingIconColor = defaultColors.disabledTrailingIconColor,
-        supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
+        containerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
+        contentColor = defaultColors.disabledHeadlineColor,
+        leadingContentColor = defaultColors.disabledLeadingIconColor,
+        trailingContentColor = defaultColors.disabledTrailingIconColor,
+        supportingContentColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
     )
 }
