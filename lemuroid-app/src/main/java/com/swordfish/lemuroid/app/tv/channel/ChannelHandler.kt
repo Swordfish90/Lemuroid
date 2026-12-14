@@ -137,7 +137,7 @@ class ChannelHandler(
 
     private suspend fun getChannelEntry(game: Game): ChannelEntry {
         val hasThumbnail =
-            game.coverFrontUrl
+            game.remoteCoverUrl()
                 ?.let { thumbnailsApi.thumbnailExists(it).isSuccessful }
                 ?: false
         return ChannelEntry(game, hasThumbnail)

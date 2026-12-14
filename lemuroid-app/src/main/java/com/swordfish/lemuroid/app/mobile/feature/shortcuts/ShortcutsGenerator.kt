@@ -58,7 +58,9 @@ class ShortcutsGenerator(
                         val inputStream = appContext.contentResolver.openInputStream(uri)
                         BitmapFactory.decodeStream(inputStream).cropToSquare()
                     } else {
-                        val response = thumbnailsApi.downloadThumbnail(game.coverFrontUrl!!)
+                        val coverUrl = game.remoteCoverUrl()
+                        requireNotNull(coverUrl) { "Missing cover URL for game ${game.id}" }
+                        val response = thumbnailsApi.downloadThumbnail(coverUrl)
                         BitmapFactory.decodeStream(response.body()).cropToSquare()
                     }
                 }
