@@ -244,6 +244,10 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 this.putExtra(GameMenuContract.EXTRA_TILT_ALL_CONFIGS, tiltConfigurations.toTypedArray())
             }
         startActivityForResult(intent, DIALOG_REQUEST)
+        overrideMenuOpenTransition()
+    }
+
+    protected open fun overrideMenuOpenTransition() {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 

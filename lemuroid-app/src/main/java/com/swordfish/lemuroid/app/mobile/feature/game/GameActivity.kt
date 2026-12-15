@@ -12,4 +12,8 @@ class GameActivity : BaseGameActivity() {
     }
 
     override fun getDialogClass() = GameMenuActivity::class.java
+
+    override fun overrideMenuOpenTransition() {
+        overridePendingTransition(0, 0)
+    }
 }
