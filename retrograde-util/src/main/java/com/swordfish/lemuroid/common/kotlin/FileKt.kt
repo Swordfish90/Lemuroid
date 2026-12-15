@@ -38,7 +38,7 @@ import java.util.zip.ZipInputStream
 
 private const val CRC32_BYTE_ARRAY_SIZE = 16 * 1024
 private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 8 * 1024
-private const val MAX_INITIAL_READ_SIZE = 16 * 1024 * 1024
+private const val MAX_INITIAL_READ_SIZE = 128 * 1024 * 1024
 
 fun InputStream.calculateCrc32(): String =
     this.use { fileStream ->
