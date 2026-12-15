@@ -18,7 +18,7 @@ fun LazyListScope.games(
         count = games.itemCount,
         contentType = { "game" },
         key = { index ->
-            games.getOrNull(index)?.let { "$baseKey:${it.id}" } ?: "$baseKey:placeholder:$index"
+            games.peekOrNull(index)?.let { "$baseKey:${it.id}" } ?: "$baseKey:placeholder:$index"
         },
     ) { index ->
         content(games.getOrNull(index))
@@ -33,11 +33,11 @@ fun LazyWeightedGridScope.games(
     items(
         count = games.itemCount,
         key = { index ->
-            games.getOrNull(index)?.let { "$baseKey:game:${it.id}" } ?: "$baseKey:placeholder:$index"
+            games.peekOrNull(index)?.let { "$baseKey:game:${it.id}" } ?: "$baseKey:placeholder:$index"
         },
         contentType = { "game" },
         itemRowWeight = { index ->
-            games.getOrNull(index)?.let(CoverArtPolicy::aspectRatio) ?: 1f
+            games.peekOrNull(index)?.let(CoverArtPolicy::aspectRatio) ?: 1f
         },
     ) { index ->
         content(games.getOrNull(index))
@@ -45,3 +45,5 @@ fun LazyWeightedGridScope.games(
 }
 
 fun <T : Any> LazyPagingItems<T>.getOrNull(index: Int): T? = if (index in 0 until itemCount) get(index) else null
+
+private fun <T : Any> LazyPagingItems<T>.peekOrNull(index: Int): T? = if (index in 0 until itemCount) peek(index) else null
