@@ -39,7 +39,7 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE lastIndexedAt < :lastIndexedAt")
     fun selectByLastIndexedAtLessThan(lastIndexedAt: Long): List<Game>
 
-    @Query("SELECT * FROM games ORDER BY lastPlayedAt DESC, title ASC, id ASC")
+    @Query("SELECT * FROM games ORDER BY lastPlayedAt DESC, id DESC")
     fun selectByLastPlayed(): PagingSource<Int, Game>
 
     @Query("SELECT * FROM games WHERE isFavorite = 1 ORDER BY title ASC")
