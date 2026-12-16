@@ -12,17 +12,19 @@ class LibretroThumbnailInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val fallbackUrl = libretroMirror(request.url) ?: return chain.proceed(request)
+        val fallbackUrls = libretroMirrors(request.url) ?: return chain.proceed(request)
 
-        try {
-            val response = chain.proceed(request)
+        for (url in listOf(request.url) + fallbackUrls.dropLast(1)) {
+            val response = try {
+                chain.proceed(request.newBuilder().url(url).build())
+            } catch (error: IOException) {
+                if (chain.call().isCanceled()) throw error
+                continue
+            }
             if (response.isSuccessful) return toJpeg(response)
             response.close()
-        } catch (error: IOException) {
-            if (chain.call().isCanceled()) throw error
         }
-
-        return toJpeg(chain.proceed(request.newBuilder().url(fallbackUrl).build()))
+        return toJpeg(chain.proceed(request.newBuilder().url(fallbackUrls.last()).build()))
     }
 
     private fun toJpeg(response: Response): Response {
@@ -38,20 +40,32 @@ class LibretroThumbnailInterceptor : Interceptor {
             .build()
     }
 
-    private fun libretroMirror(url: HttpUrl): HttpUrl? {
+    private fun libretroMirrors(url: HttpUrl): List<HttpUrl>? {
         if (url.host != "thumbnails.libretro.com" || url.pathSegments.size != 3) return null
         val (system, category, filename) = url.pathSegments
         if (system.isEmpty() || category != "Named_Boxarts" || filename.isEmpty()) return null
 
-        return HttpUrl
+        val repository = system.replace(' ', '_')
+        val cdn = HttpUrl
             .Builder()
             .scheme("https")
             .host("cdn.jsdelivr.net")
             .addPathSegment("gh")
             .addPathSegment("libretro-thumbnails")
-            .addPathSegment("${system.replace(' ', '_')}@master")
+            .addPathSegment("$repository@master")
             .addPathSegment(category)
             .addPathSegment(filename)
             .build()
+        val github = HttpUrl
+            .Builder()
+            .scheme("https")
+            .host("raw.githubusercontent.com")
+            .addPathSegment("libretro-thumbnails")
+            .addPathSegment(repository)
+            .addPathSegment("master")
+            .addPathSegment(category)
+            .addPathSegment(filename)
+            .build()
+        return listOf(cdn, github)
     }
 }
