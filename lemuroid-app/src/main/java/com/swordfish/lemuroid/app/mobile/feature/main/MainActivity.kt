@@ -260,6 +260,8 @@ class MainActivity :
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     navController = navController,
                     startDestination = MainRoute.HOME.route,
+                    enterTransition = { fadeIn(animationSpec = tween(350)) },
+                    exitTransition = { fadeOut(animationSpec = tween(350)) },
                 ) {
                     composable(MainRoute.HOME) {
                         HomeScreen(
