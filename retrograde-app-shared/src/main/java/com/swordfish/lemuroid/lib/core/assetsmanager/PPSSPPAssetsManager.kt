@@ -85,7 +85,7 @@ class PPSSPPAssetsManager : CoreID.AssetsManager {
         }
 
     companion object {
-        const val PPSSPP_ASSETS_VERSION = "1.15"
+        const val PPSSPP_ASSETS_VERSION = "1.18"
 
         val PPSSPP_ASSETS_URL: Uri =
             Uri
