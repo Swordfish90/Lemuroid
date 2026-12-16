@@ -59,10 +59,9 @@ class DolphinAssetsManager : CoreID.AssetsManager {
     private fun getAssetsDirectory(directoriesManager: DirectoriesManager) =
         File(directoriesManager.getSystemDirectory(), DOLPHIN_ASSETS_FOLDER_NAME)
 
-    // TODO Replace this from the buildbot version to the our "cached" version tied to our tagged cores version
     companion object {
-        private const val DOLPHIN_ASSETS_URL = "https://buildbot.libretro.com/assets/system/Dolphin.zip"
-        private const val DOLPHIN_ASSETS_VERSION = "2026-07-29"
+        private const val DOLPHIN_ASSETS_VERSION = "1.18"
+        private const val DOLPHIN_ASSETS_URL = "https://github.com/Swordfish90/LemuroidCores/raw/$DOLPHIN_ASSETS_VERSION/assets/dolphin.zip"
         private const val DOLPHIN_ASSETS_VERSION_KEY = "dolphin_assets_version_key"
         private const val DOLPHIN_ASSETS_FOLDER_NAME = "dolphin-emu"
     }
