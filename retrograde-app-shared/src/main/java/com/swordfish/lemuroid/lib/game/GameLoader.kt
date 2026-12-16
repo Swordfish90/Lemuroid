@@ -71,7 +71,6 @@ class GameLoader(
         game: Game,
         loadSave: Boolean,
         systemCoreConfig: SystemCoreConfig,
-        directLoad: Boolean,
     ): Flow<LoadingState> =
         flow {
             try {
@@ -95,7 +94,7 @@ class GameLoader(
                     throw GameLoaderException(GameLoaderError.MissingBiosFiles(missingBiosFiles))
                 }
 
-                val useVFS = systemCoreConfig.supportsLibretroVFS && directLoad
+                val useVFS = systemCoreConfig.supportsLibretroVFS
                 val dataFiles = retrogradeDatabase.dataFileDao().selectDataFilesForGame(game.id)
                 val (processedGame, processedDataFiles) =
                     CoreID.getGameFileProcessor(systemCoreConfig.coreID).process(game, dataFiles)

@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Afficher les paramètres avancés</string>
     <string name="settings_title_low_latency_audio">Préférer l\'audio à faible latence</string>
     <string name="settings_description_low_latency_audio">Réduire la latence audio sur les périphériques supportés. Cela peut augmenter les bugs audio.</string>
-    <string name="settings_title_direct_game_load">Chargement direct du jeu</string>
-    <string name="settings_description_direct_game_load">(Expérimental) Réduire le temps de chargement et l\'utilisation du cache sur les consoles supportées.</string>
     <string name="settings_title_enable_rumble">Vibrations</string>
     <string name="settings_description_enable_rumble">Activer les vibrations dans les jeux et les contrôleurs pris en charge</string>
     <string name="settings_title_enable_device_rumble">Vibrations de l\'appareil</string>

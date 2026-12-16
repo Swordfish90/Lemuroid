@@ -135,7 +135,6 @@ class BaseGameScreenViewModel(
                 game,
                 requestLoadSave && settingsManager.autoSave(),
                 systemCoreConfig,
-                settingsManager.allowDirectGameLoad(),
             )
 
         val data =

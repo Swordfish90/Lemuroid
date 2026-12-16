@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Visa avancerade inställningar</string>
     <string name="settings_title_low_latency_audio">Föredra ljud med låg fördröjning</string>
     <string name="settings_description_low_latency_audio">Minska ljudets fördröjning på enheter som stödjer detta. Kan öka ljudbuggar.</string>
-    <string name="settings_title_direct_game_load">Direkt spelinläsning</string>
-    <string name="settings_description_direct_game_load">(Experimentellt) Minska inläsningstiden och cacheanvändningen på konsoler som stöds.</string>
     <string name="settings_title_enable_rumble">Vibration</string>
     <string name="settings_description_enable_rumble">Aktivera vibration i spel och styrenheter som stöds</string>
     <string name="settings_title_enable_device_rumble">Enhetsvibration</string>
