@@ -12,10 +12,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,6 +70,7 @@ import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionHelp
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionSync
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidNavigationSuiteScaffold
 import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidApp
 import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidAppViewModel
 import com.swordfish.lemuroid.app.shared.GameInteractor
@@ -229,21 +232,17 @@ class MainActivity :
                 else -> NavigationSuiteType.NavigationBar
             }
 
-        NavigationSuiteScaffold(
+        val selectedTabFocus = remember { FocusRequester() }
+        LemuroidNavigationSuiteScaffold(
             modifier = Modifier.onPreviewKeyEvent { handleTabInput(it, currentRoute, navController) },
             navigationSuiteType = navigationSuiteType,
-            navigationItemVerticalArrangement = Arrangement.Center,
-            navigationSuiteColors =
-                NavigationSuiteDefaults.colors(
-                    navigationBarContainerColor = BottomAppBarDefaults.containerColor,
-                    navigationRailContainerColor = BottomAppBarDefaults.containerColor,
-                ),
+            selectedItemFocus = selectedTabFocus,
+            navigationSuiteColors = NavigationSuiteDefaults.colors(
+                navigationBarContainerColor = BottomAppBarDefaults.containerColor,
+                navigationRailContainerColor = BottomAppBarDefaults.containerColor,
+            ),
             navigationItems = {
-                MainNavigationBar(
-                    currentRoute = currentRoute,
-                    navController = navController,
-                    navigationSuiteType = navigationSuiteType,
-                )
+                MainNavigationBar(currentRoute, navController, navigationSuiteType, selectedTabFocus)
             },
         ) {
             val commonActions: @Composable RowScope.() -> Unit = {
