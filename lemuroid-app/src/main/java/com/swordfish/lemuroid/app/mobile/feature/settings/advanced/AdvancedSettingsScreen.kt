@@ -127,11 +127,6 @@ private fun GeneralSettings(
                     cacheState.values,
                 ),
         )
-        LemuroidSettingsSwitch(
-            state = booleanPreferenceState(R.string.pref_key_allow_direct_game_load, true),
-            title = { Text(text = stringResource(id = R.string.settings_title_direct_game_load)) },
-            subtitle = { Text(text = stringResource(id = R.string.settings_description_direct_game_load)) },
-        )
         LemuroidSettingsSlider(
             state = intPreferenceState(stringResource(R.string.pref_key_bottom_space), 0),
             steps = 9,

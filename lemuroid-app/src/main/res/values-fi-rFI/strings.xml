@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Näytä lisäasetukset</string>
     <string name="settings_title_low_latency_audio">Suosi alhaisen latenssin ääntä</string>
     <string name="settings_description_low_latency_audio">Vähentää äänilatenssia tuetuissa laitteissa. Voi lisätä ääniglitches.</string>
-    <string name="settings_title_direct_game_load">Suora peli kuormitus</string>
-    <string name="settings_description_direct_game_load">(Experimental) Vähentää latausaikaa ja välimuistin käyttöä tuetuilla konsoleilla.</string>
     <string name="settings_title_enable_rumble">Kelaa</string>
     <string name="settings_description_enable_rumble">Ota rumble käyttöön tuetuissa peleissä ja ohjaimissa</string>
     <string name="settings_title_enable_device_rumble">Laitteen rumble</string>

@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">显示高级设置</string>
     <string name="settings_title_low_latency_audio">偏好低延迟音频</string>
     <string name="settings_description_low_latency_audio">在支持的设备上减少音频延迟。可能会增加音频闪烁。</string>
-    <string name="settings_title_direct_game_load">直接加载游戏</string>
-    <string name="settings_description_direct_game_load">(实验性) 在支持的平台上减少加载时间和缓存使用量。</string>
     <string name="settings_title_enable_rumble">振动</string>
     <string name="settings_description_enable_rumble">在支持的游戏和控制器中启用振动。</string>
     <string name="settings_title_enable_device_rumble">设备振动</string>

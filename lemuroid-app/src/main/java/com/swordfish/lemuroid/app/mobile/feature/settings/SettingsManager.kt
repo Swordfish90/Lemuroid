@@ -54,7 +54,6 @@ class SettingsManager(
             CacheCleaner.getDefaultCacheLimit().toString(),
         )
 
-    suspend fun allowDirectGameLoad() = booleanPreference(R.string.pref_key_allow_direct_game_load, true)
 
     private suspend fun booleanPreference(
         keyId: Int,

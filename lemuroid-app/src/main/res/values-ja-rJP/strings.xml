@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">詳細設定を表示します</string>
     <string name="settings_title_low_latency_audio">低遅延音声を優先</string>
     <string name="settings_description_low_latency_audio">対応デバイスで音声の遅延を軽減します。音声の乱れが発生する場合があります。</string>
-    <string name="settings_title_direct_game_load">ゲームの直接ロード</string>
-    <string name="settings_description_direct_game_load">（実験的機能）対応しているコンソールで読み込み時間とキャッシュ使用量を削減します。</string>
     <string name="settings_title_enable_rumble">振動</string>
     <string name="settings_description_enable_rumble">対応しているゲームおよびコントローラーで振動機能を有効にする</string>
     <string name="settings_title_enable_device_rumble">デバイスの振動</string>

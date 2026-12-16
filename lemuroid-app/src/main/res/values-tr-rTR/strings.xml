@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Gelişmiş ayarları göster</string>
     <string name="settings_title_low_latency_audio">Düşük gecikmeli sesi tercih et</string>
     <string name="settings_description_low_latency_audio">Desteklenen cihazlarda ses gecikmesini azaltır ancak ses sorunları artabilir.</string>
-    <string name="settings_title_direct_game_load">Oyunları direkt yükle</string>
-    <string name="settings_description_direct_game_load">(Deneysel) Desteklenen konsollarda yükleme zamanını ve önbellek kullanımını azalt.</string>
     <string name="settings_title_enable_rumble">Titreşim</string>
     <string name="settings_description_enable_rumble">Destekleyen oyunlar ve kontrolcülerde titreşimi aç</string>
     <string name="settings_title_enable_device_rumble">Cihaz titreşimi</string>
