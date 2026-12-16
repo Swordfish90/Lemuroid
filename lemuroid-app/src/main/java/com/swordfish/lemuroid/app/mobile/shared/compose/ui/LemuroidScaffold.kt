@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -18,7 +19,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -34,6 +40,7 @@ fun LemuroidScaffold(
     title: @Composable () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior = defaultScrollBehavior(),
     loading: Boolean = false,
+    autoFocusContent: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -45,6 +52,7 @@ fun LemuroidScaffold(
         title = title,
         scrollBehavior = scrollBehavior,
         loading = loading,
+        autoFocusContent = autoFocusContent,
         navigationIcon = {
             if (canNavigateBack) {
                 IconButton(onClick = { navController.popBackStack() }) {
@@ -63,26 +71,45 @@ fun LemuroidScaffold(
     title: @Composable () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior = defaultScrollBehavior(),
     loading: Boolean = false,
+    autoFocusContent: Boolean = true,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val contentFocus = remember { FocusRequester() }
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier
+            .focusProperties {
+                onEnter = { if (autoFocusContent) contentFocus.requestFocus() }
+            }
+            .focusGroup()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CenterAlignedTopAppBar(
                 title = title,
                 modifier =
-                    Modifier.onFocusChanged { focusState ->
-                        if (focusState.hasFocus) scrollBehavior.state.heightOffset = 0f
-                    },
+                    Modifier
+                        .focusProperties {
+                            onEnter = {
+                                val blackList = setOf(FocusDirection.Left, FocusDirection.Right)
+                                if (requestedFocusDirection in blackList) {
+                                    cancelFocusChange()
+                                }
+                            }
+                        }
+                        .onFocusChanged { focusState ->
+                            if (focusState.hasFocus) scrollBehavior.state.heightOffset = 0f
+                        }
+                        .focusGroup(),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = navigationIcon,
                 actions = actions,
             )
         },
         content = { padding ->
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier
+                .fillMaxSize()
+                .focusRequester(contentFocus)) {
                 content(padding)
                 LemuroidOperationProgressIndicator(
                     visible = loading,

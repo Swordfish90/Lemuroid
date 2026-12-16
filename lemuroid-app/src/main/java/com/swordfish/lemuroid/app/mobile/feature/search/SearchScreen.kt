@@ -47,6 +47,7 @@ fun SearchScreen(
         navController = navController,
         title = { LemuroidSearchView(viewModel.query, modifier = Modifier.focusRequester(focusRequester)) },
         loading = searchState == SearchViewModel.UIState.Loading,
+        autoFocusContent = false,
         actions = commonActions,
         content = { padding ->
             SearchScreenContent(
