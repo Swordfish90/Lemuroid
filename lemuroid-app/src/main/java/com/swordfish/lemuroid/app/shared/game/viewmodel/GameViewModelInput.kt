@@ -46,6 +46,8 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.sqrt
 
 class GameViewModelInput(
     private val appContext: Context,
@@ -78,14 +80,15 @@ class GameViewModelInput(
     private fun sendStickMotions(
         event: MotionEvent,
         port: Int,
+        analogDiagonalBoost: Boolean,
     ) {
         if (port < 0) return
         when (event.source) {
             InputDevice.SOURCE_JOYSTICK -> {
                 if (controllerConfigsState.value[port]?.mergeDPADAndLeftStickEvents == true) {
-                    sendMergedMotionEvents(event, port)
+                    sendMergedMotionEvents(event, port, analogDiagonalBoost)
                 } else {
-                    sendSeparateMotionEvents(event, port)
+                    sendSeparateMotionEvents(event, port, analogDiagonalBoost)
                 }
             }
         }
@@ -94,11 +97,12 @@ class GameViewModelInput(
     private fun sendMergedMotionEvents(
         event: MotionEvent,
         port: Int,
+        analogDiagonalBoost: Boolean,
     ) {
         val events =
             listOf(
                 retrieveCoordinates(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y),
-                retrieveCoordinates(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y),
+                retrieveStickCoordinates(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y, analogDiagonalBoost),
             )
 
         val xVal = events.maxByOrNull { abs(it.x) }?.x ?: 0f
@@ -113,6 +117,7 @@ class GameViewModelInput(
             MotionEvent.AXIS_Z,
             MotionEvent.AXIS_RZ,
             port,
+            analogDiagonalBoost,
         )
     }
 
@@ -122,8 +127,9 @@ class GameViewModelInput(
         xAxis: Int,
         yAxis: Int,
         port: Int,
+        analogDiagonalBoost: Boolean,
     ) {
-        val coords = retrieveCoordinates(event, xAxis, yAxis)
+        val coords = retrieveStickCoordinates(event, xAxis, yAxis, analogDiagonalBoost)
         LibretroDroidSession.sendMotionEvent(source, coords.x, coords.y, port)
     }
 
@@ -145,6 +151,7 @@ class GameViewModelInput(
     private fun sendSeparateMotionEvents(
         event: MotionEvent,
         port: Int,
+        analogDiagonalBoost: Boolean,
     ) {
         sendDPADMotion(
             event,
@@ -159,6 +166,7 @@ class GameViewModelInput(
             MotionEvent.AXIS_X,
             MotionEvent.AXIS_Y,
             port,
+            analogDiagonalBoost,
         )
         sendStickMotion(
             event,
@@ -166,6 +174,7 @@ class GameViewModelInput(
             MotionEvent.AXIS_Z,
             MotionEvent.AXIS_RZ,
             port,
+            analogDiagonalBoost,
         )
     }
 
@@ -174,6 +183,19 @@ class GameViewModelInput(
         xAxis: Int,
         yAxis: Int,
     ): PointF = PointF(event.getAxisValue(xAxis), event.getAxisValue(yAxis))
+
+    private fun retrieveStickCoordinates(event: MotionEvent, xAxis: Int, yAxis: Int, analogDiagonalBoost: Boolean): PointF {
+        val coords = retrieveCoordinates(event, xAxis, yAxis)
+        if (analogDiagonalBoost) {
+            val largest = max(abs(coords.x), abs(coords.y))
+            if (largest > 0f) {
+                val factor = sqrt(coords.x * coords.x + coords.y * coords.y) / largest
+                coords.x = (coords.x * factor).coerceIn(-1f, 1f)
+                coords.y = (coords.y * factor).coerceIn(-1f, 1f)
+            }
+        }
+        return coords
+    }
 
     fun sendKeyEvent(
         keyCode: Int,
@@ -372,14 +394,15 @@ class GameViewModelInput(
         val events =
             combine(
                 inputDeviceManager.getGamePadsPortMapperObservable(),
+                inputDeviceManager.getAnalogDiagonalBoostObservable(),
                 motionEventsFlow,
-                ::NTuple2,
+                ::Triple,
             )
 
         events
-            .safeCollect { (ports, event) ->
+            .safeCollect { (ports, analogDiagonalBoost, event) ->
                 ports(event.device)?.let {
-                    sendStickMotions(event, it)
+                    sendStickMotions(event, it, analogDiagonalBoost[event.device] == true)
                 }
             }
     }
