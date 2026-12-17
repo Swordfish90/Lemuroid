@@ -719,7 +719,7 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("mupen64plus-43screensize", "320x240"),
-                                    CoreVariable("mupen64plus-FrameDuping", "True"),
+                                    CoreVariable("mupen64plus-EnableFragmentDepthWrite", "True"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(
