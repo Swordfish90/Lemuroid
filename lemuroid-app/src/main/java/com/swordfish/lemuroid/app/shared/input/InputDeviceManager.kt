@@ -4,6 +4,7 @@ import android.content.Context
 import android.hardware.input.InputManager
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.core.content.edit
 import com.swordfish.lemuroid.app.shared.input.lemuroiddevice.getLemuroidInputDevice
 import com.swordfish.lemuroid.app.shared.settings.GameShortcut
@@ -55,6 +56,18 @@ class InputDeviceManager(
             return@map { inputDevice -> portMappings[inputDevice?.id] }
         }
     }
+
+    fun getAnalogDiagonalBoostObservable(): Flow<Map<InputDevice, Boolean>> =
+        getEnabledInputsObservable()
+            .flatMapLatest { devices ->
+                val diagonalBoostPreferences = devices.map { device ->
+                    sharedPreferencesFactory.getFlow()
+                        .getBoolean(computeAnalogDiagonalBoostPreference(device), false)
+                        .asFlow()
+                        .map { device to it }
+                }
+                combine(diagonalBoostPreferences) { it.toMap() }
+            }
 
     private suspend fun getBindingsFlow(inputDevice: InputDevice): Flow<Map<InputKey, RetroKey>> =
         sharedPreferencesFactory.getFlow()
@@ -240,6 +253,7 @@ class InputDeviceManager(
     companion object {
         private const val GAME_PAD_BINDING_PREFERENCE_BASE_KEY = "pref_key_gamepad_binding_key"
         private const val GAME_PAD_ENABLED_PREFERENCE_BASE_KEY = "pref_key_gamepad_enabled"
+        private const val GAME_PAD_ANALOG_DIAGONAL_BOOST_KEY = "pref_key_gamepad_analog_diagonal_boost"
 
         private val bindingsMapSerializer = MapSerializer(InputKey.serializer(), RetroKey.serializer())
         private val bindingsComboSerializer = PairSerializer(InputKey.serializer(), InputKey.serializer())
@@ -255,6 +269,16 @@ class InputDeviceManager(
 
         fun computeEnabledGamePadPreference(inputDevice: InputDevice) =
             "${GAME_PAD_ENABLED_PREFERENCE_BASE_KEY}_${getSharedPreferencesId(inputDevice)}"
+
+        fun computeAnalogDiagonalBoostPreference(inputDevice: InputDevice) =
+            "${GAME_PAD_ANALOG_DIAGONAL_BOOST_KEY}_${getSharedPreferencesId(inputDevice)}"
+
+        fun hasAnalogStick(device: InputDevice): Boolean =
+            listOf(MotionEvent.AXIS_X to MotionEvent.AXIS_Y, MotionEvent.AXIS_Z to MotionEvent.AXIS_RZ)
+                .any { (x, y) ->
+                    device.getMotionRange(x, InputDevice.SOURCE_JOYSTICK) != null &&
+                        device.getMotionRange(y, InputDevice.SOURCE_JOYSTICK) != null
+                }
 
         fun computeGameShortcutPreference(
             inputDevice: InputDevice,

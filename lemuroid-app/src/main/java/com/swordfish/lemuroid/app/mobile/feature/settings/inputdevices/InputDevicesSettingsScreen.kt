@@ -18,6 +18,7 @@ import com.swordfish.lemuroid.app.mobile.feature.input.GamePadBindingActivity
 import com.swordfish.lemuroid.app.mobile.feature.input.GamePadShortcutBindingActivity
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
 import com.swordfish.lemuroid.app.shared.input.InputBindingUpdater
+import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.InputKey
 import com.swordfish.lemuroid.app.shared.input.ShortcutBindingUpdater
 import com.swordfish.lemuroid.app.shared.input.lemuroiddevice.getLemuroidInputDevice
@@ -94,6 +95,14 @@ private fun DeviceBindingCategory(
 
         bindings.shortcuts.forEach {
             DeviceShortcutBinding(context, device, it)
+        }
+
+        if (InputDeviceManager.hasAnalogStick(device)) {
+            LemuroidSettingsSwitch(
+                state = booleanPreferenceState(InputDeviceManager.computeAnalogDiagonalBoostPreference(device), false),
+                title = { Text(stringResource(R.string.settings_gamepad_analog_diagonal_boost)) },
+                subtitle = { Text(stringResource(R.string.settings_gamepad_analog_diagonal_boost_summary)) },
+            )
         }
     }
 }
