@@ -859,6 +859,7 @@ data class GameSystem(
                                 ),
                             supportsLibretroVFS = true,
                             supportedOnlyArchitectures = setOf("arm64-v8a"),
+                            defaultSettings = listOf(CoreVariable("dolphin_main_cpu_thread", "disabled")),
                         ),
                     ),
                     uniqueExtensions = listOf("gcm"),
