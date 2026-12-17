@@ -33,6 +33,7 @@ import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.RetroException
 import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.SessionState
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
@@ -56,7 +57,6 @@ class BaseGameScreenViewModel(
     controllerConfigsManager: ControllerConfigsManager,
     private val system: GameSystem,
     private val systemCoreConfig: SystemCoreConfig,
-    // TODO This causes a rather large disk read violation that we should fix.
     sharedPreferences: SharedPreferencesProvider,
     savesManager: SavesManager,
     statesManager: StatesManager,
@@ -102,12 +102,12 @@ class BaseGameScreenViewModel(
         )
 
     data class GameState(
-        val running: Boolean = false,
+        val session: SessionState = SessionState.Closed,
         val busy: Boolean = false,
         val exiting: Boolean = false,
     ) {
-        val displayLoading: Boolean get() = !running || busy
-        val displayOverlay: Boolean get() = !running
+        val displayLoading: Boolean get() = session != SessionState.Ready || busy
+        val displayOverlay: Boolean get() = session != SessionState.Ready
     }
 
     private val mutableState = MutableStateFlow(GameState())
@@ -117,7 +117,6 @@ class BaseGameScreenViewModel(
         viewModelScope.launch {
             try {
                 startGame(gameLoader, game, requestLoadSave)
-                observeSessionErrors()
             } catch (e: Exception) {
                 reportStartupError(e)
             }
@@ -147,18 +146,25 @@ class BaseGameScreenViewModel(
 
         LibretroDroidSession.create(config, data.saveRAMData, data.initialState)
 
-        mutableState.update { it.copy(running = true) }
+        observeSessionState()
     }
 
-    private suspend fun observeSessionErrors() {
-        LibretroDroidSession.errors.collect {
-            sideEffects.requestFailureFinish(
-                GameMessages.gameErrorMessage(
-                    appContext,
-                    GameMessages.sessionError((it as? RetroException)?.errorCode ?: LibretroDroidSession.ERROR_GENERIC),
-                ),
-            )
-        }
+    private suspend fun observeSessionState() {
+        LibretroDroidSession.state
+            .collect { sessionState ->
+                mutableState.update { it.copy(session = sessionState) }
+                if (sessionState is SessionState.Failed) {
+                    val errorCode = (sessionState.error as? RetroException)?.errorCode
+                        ?: LibretroDroidSession.ERROR_GENERIC
+
+                    sideEffects.requestFailureFinish(
+                        GameMessages.gameErrorMessage(
+                            appContext,
+                            GameMessages.sessionError(errorCode),
+                        ),
+                    )
+                }
+            }
     }
 
     private fun reportStartupError(exception: Exception) {
@@ -174,11 +180,11 @@ class BaseGameScreenViewModel(
 
     private fun withLoading(block: suspend () -> Unit) {
         val currentState = state.value
-        if (!currentState.running || currentState.busy) return
+        if (currentState.session != SessionState.Ready || currentState.busy) return
         viewModelScope.launch {
-            mutableState.update { currentState.copy(busy = true) }
+            mutableState.update { it.copy(busy = true) }
             runCatching { block() }
-            mutableState.update { currentState.copy(busy = false) }
+            mutableState.update { it.copy(busy = false) }
         }
     }
 
@@ -256,7 +262,7 @@ class BaseGameScreenViewModel(
     }
 
     fun toggleFastForward() {
-        if (!state.value.running) return
+        if (state.value.session != SessionState.Ready) return
         LibretroDroidSession.apply {
             frameSpeed = if (frameSpeed == 1) 2 else 1
         }
@@ -264,7 +270,7 @@ class BaseGameScreenViewModel(
 
     fun requestFinish() {
         val currentState = state.value
-        if (!currentState.running) {
+        if (currentState.session != SessionState.Ready) {
             sideEffects.requestSuccessfulFinish()
             return
         }
@@ -280,7 +286,7 @@ class BaseGameScreenViewModel(
 
     fun requestBackgroundSave() {
         val currentState = state.value
-        if (!currentState.running || currentState.busy) return
+        if (currentState.session != SessionState.Ready || currentState.busy) return
         GameService.schedule {
             saves.writeSaveSnapshot(saves.captureSaveSnapshot())
         }

@@ -26,6 +26,7 @@ import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.libretrodroid.Controller
 import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.SessionState
 import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_LEFT
 import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_ANALOG_RIGHT
 import com.swordfish.libretrodroid.session.LibretroDroidSession.MOTION_SOURCE_DPAD
@@ -266,14 +267,15 @@ class GameViewModelInput(
             initializeGamePadMotionsFlow()
         }
 
-        owner.launchOnState(Lifecycle.State.RESUMED) {
+        owner.launchOnState(Lifecycle.State.CREATED) {
             initializeControllersConfigFlow()
         }
     }
 
     private suspend fun initializeControllerConfigsFlow() {
-        controllerConfigsState.safeCollect {
-            updateControllers(it)
+        combine(controllerConfigsState, LibretroDroidSession.state, ::Pair)
+            .filter { (_, state) -> state == SessionState.Ready }
+            .safeCollect { (controllers, _) -> updateControllers(controllers)
         }
     }
 
