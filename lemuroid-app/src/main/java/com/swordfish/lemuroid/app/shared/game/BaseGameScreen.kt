@@ -36,9 +36,7 @@ fun BaseGameScreen(
                 .fillMaxSize()
                 .background(Color.Black),
     ) {
-        if (state.running) {
-            gameScreen(viewModel)
-        }
+        gameScreen(viewModel)
 
         AnimatedVisibility(
             visible = state.displayOverlay,

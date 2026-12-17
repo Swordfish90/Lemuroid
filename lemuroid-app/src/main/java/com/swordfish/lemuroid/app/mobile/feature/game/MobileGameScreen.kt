@@ -35,14 +35,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toIntRect
+import androidx.compose.ui.unit.toRect
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidDialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
@@ -114,22 +116,25 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             simulatedState = tiltSimulatedStates,
             simulatedControlIds = tiltSimulatedControls,
         ) {
-            val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
-            val viewportPosition = remember { mutableStateOf<Rect?>(null) }
+            val windowSize = LocalWindowInfo.current.containerSize.toIntRect().toRect()
+            val fullScreenPosition = remember { mutableStateOf(windowSize) }
+            val viewportPosition = remember { mutableStateOf(windowSize) }
+
+            val gameState = viewModel.state.collectAsState()
 
             GameSurface(
-                viewModel = viewModel,
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
+                sessionState = gameState.value.session,
+                hasTouchScreen = viewModel.hasTouchScreen,
             )
 
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
 
             LaunchedEffect(fullPos, viewPos) {
-                if (fullPos == null || viewPos == null) return@LaunchedEffect
                 val viewport =
                     RectF(
                         (viewPos.left - fullPos.left) / fullPos.width,

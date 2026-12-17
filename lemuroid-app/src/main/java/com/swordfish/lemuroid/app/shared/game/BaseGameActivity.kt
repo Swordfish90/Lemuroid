@@ -45,6 +45,7 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.SessionState
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -155,9 +156,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     private fun registerLifecycleObservers() {
         lifecycle.addObserver(baseGameScreenViewModel.tilt)
         lifecycle.addObserver(baseGameScreenViewModel.touchControls)
+        lifecycle.addObserver(baseGameScreenViewModel.inputs)
         lifecycleScope.launch {
-            baseGameScreenViewModel.state.first { it.running }
-            lifecycle.addObserver(baseGameScreenViewModel.inputs)
+            baseGameScreenViewModel.state.first { it.session == SessionState.Initializing || it.session == SessionState.Ready }
             lifecycle.addObserver(
                 object : DefaultLifecycleObserver {
                     override fun onResume(owner: LifecycleOwner) = LibretroDroidSession.start()
@@ -202,7 +203,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         tiltConfigurations: List<TiltConfiguration>,
     ) {
         val currentState = baseGameScreenViewModel.state.value
-        if (!currentState.running || currentState.busy) {
+        if (currentState.session != SessionState.Ready || currentState.busy) {
             return
         }
 

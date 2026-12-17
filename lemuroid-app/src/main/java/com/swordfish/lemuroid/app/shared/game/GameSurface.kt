@@ -2,17 +2,25 @@ package com.swordfish.lemuroid.app.shared.game
 
 import android.view.MotionEvent
 import android.view.SurfaceView
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.swordfish.lemuroid.common.view.disableTouchEvents
 import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.SessionState
 
 @Composable
 fun GameSurface(
-    viewModel: BaseGameScreenViewModel,
     modifier: Modifier = Modifier,
+    sessionState: SessionState,
+    hasTouchScreen: Boolean,
 ) {
+    if (sessionState != SessionState.Ready) {
+        Box(modifier = modifier)
+        return
+    }
+
     AndroidView(
         modifier = modifier,
         factory = { viewContext ->
@@ -20,7 +28,7 @@ fun GameSurface(
                 keepScreenOn = true
                 isFocusable = false
                 isFocusableInTouchMode = false
-                if (viewModel.hasTouchScreen) {
+                if (hasTouchScreen) {
                     // TODO This needs to be migrated to a PadKit touchpad for simplicity.
                     setOnTouchListener { view, event ->
                         when (event.actionMasked) {
