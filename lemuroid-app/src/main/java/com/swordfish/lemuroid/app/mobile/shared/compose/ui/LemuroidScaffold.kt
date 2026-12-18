@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -109,6 +110,7 @@ fun LemuroidScaffold(
         content = { padding ->
             Box(modifier = Modifier
                 .fillMaxSize()
+                .focusRestorer()
                 .focusRequester(contentFocus)) {
                 content(padding)
                 LemuroidOperationProgressIndicator(
