@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,9 +49,10 @@ fun MainGameContextActions(
     if (selectedGame != null) {
         LemuroidModalAdaptiveSheet(
             onDismissRequest = { selectedGameState.value = null },
+            header = {
+                LemuroidGameListRow(game = selectedGame)
+            },
         ) {
-            LemuroidGameListRow(game = selectedGame)
-            HorizontalDivider()
             ContextActionContent(
                 selectedGame = selectedGame,
                 onGamePlay = onGamePlay,
