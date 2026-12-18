@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -38,14 +40,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -58,11 +63,12 @@ import kotlin.math.roundToInt
 
 private enum class SheetPosition { Hidden, Expanded }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LemuroidModalAdaptiveSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    header: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reservedBottomSpace = LocalReservedBottomSpace.current
@@ -74,44 +80,62 @@ fun LemuroidModalAdaptiveSheet(
 
     CompositionLocalProvider(LocalBringIntoViewSpec provides DefaultBringIntoViewSpec) {
         if (useSideSheet) {
-            ModalSideSheet(
+            LemuroidModalSideSheet(
                 modifier = modifier,
                 onDismissRequest = onDismissRequest,
-                content = content,
-            )
+            ) { dismiss -> SheetContent(dismiss, header, content) }
         } else {
-            ModalBottomSheet(
+            LemuroidModalBottomSheet(
+                modifier = modifier,
                 onDismissRequest = onDismissRequest,
-                modifier = modifier.padding(bottom = reservedBottomSpace),
-                sheetState =
-                    rememberBottomSheetState(
-                        initialValue = SheetValue.Hidden,
-                        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                    ),
-                content = content,
-            )
+                reservedBottomSpace = reservedBottomSpace,
+            ) { dismiss -> SheetContent(dismiss, header, content) }
         }
+    }
+}
+
+@Composable
+private fun SheetContent(
+    dismiss: () -> Unit,
+    header: (@Composable ColumnScope.(() -> Unit) -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val contentFocus = remember { FocusRequester() }
+    Column(
+        modifier = Modifier
+            .focusProperties { onEnter = { contentFocus.requestFocus() } }
+            .focusGroup(),
+    ) {
+        if (header != null) {
+            header(dismiss)
+            HorizontalDivider()
+        }
+        Column(
+            modifier = Modifier
+                .focusRequester(contentFocus)
+                .focusGroup(),
+            content = content
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ModalSideSheet(
+private fun LemuroidModalSideSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(requestDismiss: () -> Unit) -> Unit,
 ) {
     val reservedBottomSpace = LocalReservedBottomSpace.current
     val state = remember { AnchoredDraggableState(SheetPosition.Hidden) }
     val scope = rememberCoroutineScope()
-    val onDismiss = rememberUpdatedState(onDismissRequest)
     val defaultFling = AnchoredDraggableDefaults.flingBehavior(state)
     val dismissingFling =
-        remember(state, defaultFling) {
+        remember(state, defaultFling, onDismissRequest) {
             object : FlingBehavior {
                 override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
                     val remainingVelocity = with(defaultFling) { performFling(initialVelocity) }
-                    if (state.currentValue == SheetPosition.Hidden) onDismiss.value()
+                    if (state.currentValue == SheetPosition.Hidden) onDismissRequest()
                     return remainingVelocity
                 }
             }
@@ -120,7 +144,9 @@ private fun ModalSideSheet(
     fun dismiss() {
         scope.launch {
             state.animateTo(SheetPosition.Hidden)
-            if (state.settledValue == SheetPosition.Hidden) onDismiss.value()
+            if (state.settledValue == SheetPosition.Hidden) {
+                onDismissRequest()
+            }
         }
     }
 
@@ -134,7 +160,11 @@ private fun ModalSideSheet(
             LaunchedEffect(state) { state.animateTo(SheetPosition.Expanded) }
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().pointerInput(state) { detectTapGestures { dismiss() } })
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(state) { detectTapGestures { dismiss() } }
+            )
             Surface(
                 modifier =
                     modifier
@@ -149,9 +179,11 @@ private fun ModalSideSheet(
                                     SheetPosition.Hidden at size.width.toFloat()
                                 },
                             )
-                        }.offset {
+                        }
+                        .offset {
                             IntOffset(if (state.offset.isNaN()) 0 else state.requireOffset().roundToInt(), 0)
-                        }.anchoredDraggable(
+                        }
+                        .anchoredDraggable(
                             state = state,
                             orientation = Orientation.Horizontal,
                             enabled = state.settledValue != SheetPosition.Hidden,
@@ -165,8 +197,38 @@ private fun ModalSideSheet(
                         Modifier.windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                         ),
-                    content = content,
-                )
+                ) {
+                    content(::dismiss)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun LemuroidModalBottomSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
+    reservedBottomSpace: Dp,
+    content: @Composable (ColumnScope.(() -> Unit) -> Unit)
+) {
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier.padding(bottom = reservedBottomSpace),
+        dragHandle = null,
+        sheetState = sheetState,
+    ) {
+        content {
+            scope.launch {
+                sheetState.hide()
+                if (!sheetState.isVisible) onDismissRequest()
             }
         }
     }

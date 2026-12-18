@@ -9,25 +9,25 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -54,7 +54,6 @@ import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import java.security.InvalidParameterException
 import javax.inject.Inject
-import androidx.compose.ui.graphics.Color as ComposeColor
 
 class GameMenuActivity : RetrogradeComponentActivity() {
     @Inject
@@ -136,7 +135,6 @@ class GameMenuActivity : RetrogradeComponentActivity() {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun GameMenuScreen(gameMenuRequest: GameMenuRequest) {
         LemuroidApp(
@@ -155,33 +153,18 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     ?.let { GameMenuRoute.findByRoute(it) }
                     ?: GameMenuRoute.HOME
 
-            LemuroidModalAdaptiveSheet(onDismissRequest = { onResult { } }) {
-                BackHandler(enabled = currentRoute.canGoBack()) { navController.popBackStack() }
-                TopAppBar(
-                    title = { Text(stringResource(currentRoute.titleId)) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = ComposeColor.Transparent),
-                    windowInsets = WindowInsets(0.dp),
-                    navigationIcon = {
-                        AnimatedContent(targetState = currentRoute.canGoBack(), label = "Back") { canGoBack ->
-                            if (canGoBack) {
-                                IconButton(onClick = { navController.popBackStack() }) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
-                                        stringResource(R.string.back),
-                                    )
-                                }
-                            } else {
-                                IconButton(onClick = { onResult { } }) {
-                                    Icon(
-                                        Icons.Filled.Close,
-                                        stringResource(R.string.close),
-                                    )
-                                }
-                            }
-                        }
-                    },
-                )
-                Divider(modifier = Modifier.fillMaxWidth())
+            LemuroidModalAdaptiveSheet(
+                onDismissRequest = { onResult { } },
+                header = { requestDismiss ->
+                    BackHandler(enabled = currentRoute.canGoBack()) { navController.popBackStack() }
+                    GameMenuHeader(
+                        title = stringResource(currentRoute.titleId),
+                        canGoBack = currentRoute.canGoBack(),
+                        onBack = { navController.popBackStack() },
+                        onClose = requestDismiss,
+                    )
+                },
+            ) {
                 NavHost(
                     modifier =
                         Modifier
@@ -250,4 +233,44 @@ class GameMenuActivity : RetrogradeComponentActivity() {
 
     @dagger.Module
     abstract class Module
+}
+
+@Composable
+private fun GameMenuHeader(
+    title: String,
+    canGoBack: Boolean,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 8.dp)
+    ) {
+        AnimatedVisibility(
+            modifier = Modifier.align(Alignment.CenterStart),
+            visible = canGoBack,
+            label = "Back",
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+            }
+        }
+        Text(
+            modifier = Modifier.align(Alignment.Center),
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        IconButton(
+            modifier = Modifier.align(Alignment.CenterEnd),
+            onClick = onClose
+        ) {
+            Icon(Icons.Filled.Close, stringResource(R.string.close))
+        }
+    }
 }
