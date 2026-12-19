@@ -12,19 +12,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +34,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -70,7 +70,10 @@ import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionHelp
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidActionSync
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidNavigationSuiteScaffold
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.FocusRestore
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.restoreFocusOnEnter
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.lemuroidNavigationEnterTransition
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.lemuroidNavigationExitTransition
 import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidApp
 import com.swordfish.lemuroid.app.mobile.feature.app.LemuroidAppViewModel
 import com.swordfish.lemuroid.app.shared.GameInteractor
@@ -232,17 +235,27 @@ class MainActivity :
                 else -> NavigationSuiteType.NavigationBar
             }
 
-        val selectedTabFocus = remember { FocusRequester() }
-        LemuroidNavigationSuiteScaffold(
+        NavigationSuiteScaffold(
             modifier = Modifier.onPreviewKeyEvent { handleTabInput(it, currentRoute, navController) },
             navigationSuiteType = navigationSuiteType,
-            selectedItemFocus = selectedTabFocus,
+            navigationItemVerticalArrangement = Arrangement.Center,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
                 navigationBarContainerColor = BottomAppBarDefaults.containerColor,
                 navigationRailContainerColor = BottomAppBarDefaults.containerColor,
             ),
             navigationItems = {
-                MainNavigationBar(currentRoute, navController, navigationSuiteType, selectedTabFocus)
+                FocusRestore(selectFocusKey = { currentRoute.root.route }) {
+                    val focusModifier = Modifier.restoreFocusOnEnter().focusGroup()
+                    if (navigationSuiteType == NavigationSuiteType.NavigationBar) {
+                        Row(modifier = focusModifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            MainNavigationBar(currentRoute, navController, navigationSuiteType)
+                        }
+                    } else {
+                        Column(modifier = focusModifier) {
+                            MainNavigationBar(currentRoute, navController, navigationSuiteType)
+                        }
+                    }
+                }
             },
         ) {
             val commonActions: @Composable RowScope.() -> Unit = {
@@ -260,8 +273,8 @@ class MainActivity :
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     navController = navController,
                     startDestination = MainRoute.HOME.route,
-                    enterTransition = { fadeIn(animationSpec = tween(350)) },
-                    exitTransition = { fadeOut(animationSpec = tween(350)) },
+                    enterTransition = { lemuroidNavigationEnterTransition },
+                    exitTransition = { lemuroidNavigationExitTransition },
                 ) {
                     composable(MainRoute.HOME) {
                         HomeScreen(
