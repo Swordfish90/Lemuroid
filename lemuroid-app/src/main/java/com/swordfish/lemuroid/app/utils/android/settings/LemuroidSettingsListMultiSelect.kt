@@ -48,6 +48,7 @@ fun LemuroidSettingsListMultiSelect(
     val scrollState = rememberScrollState()
 
     LemuroidSettingsMenuLink(
+        modifier = modifier,
         enabled = enabled,
         icon = icon,
         title = title,

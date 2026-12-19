@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -25,7 +26,6 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -33,6 +33,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.window.core.layout.WindowSizeClass
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.FocusRestore
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.restoreFocusOnEnter
 
 @Composable
 fun LemuroidScaffold(
@@ -103,27 +105,37 @@ fun LemuroidScaffold(
                         }
                         .focusGroup(),
                 scrollBehavior = scrollBehavior,
-                navigationIcon = navigationIcon,
-                actions = actions,
+                navigationIcon = {
+                    Box(Modifier.focusProperties { down = contentFocus }) { navigationIcon() }
+                },
+                actions = {
+                    Row(Modifier.focusProperties { down = contentFocus }, content = actions)
+                },
             )
         },
         content = { padding ->
-            Box(modifier = Modifier
-                .fillMaxSize()
-                .focusRestorer()
-                .focusRequester(contentFocus)) {
-                content(padding)
-                LemuroidOperationProgressIndicator(
-                    visible = loading,
+            FocusRestore {
+                Box(
                     modifier =
-                        Modifier.padding(
-                            top =
-                                maxOf(
-                                    padding.calculateTopPadding(),
-                                    WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                                ),
-                        ),
-                )
+                        Modifier
+                            .fillMaxSize()
+                            .restoreFocusOnEnter()
+                            .focusRequester(contentFocus)
+                            .focusGroup(),
+                ) {
+                    content(padding)
+                    LemuroidOperationProgressIndicator(
+                        visible = loading,
+                        modifier =
+                            Modifier.padding(
+                                top =
+                                    maxOf(
+                                        padding.calculateTopPadding(),
+                                        WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                                    ),
+                            ),
+                    )
+                }
             }
         },
     )

@@ -12,7 +12,9 @@ fun NavGraphBuilder.composable(
     route: GameMenuRoute,
     content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
 ) {
-    this.composable(route = route.route, content = content)
+    this.composable(route = route.route) { entry ->
+        GameMenuScreen { content(entry) }
+    }
 }
 
 fun NavController.navigateToRoute(route: GameMenuRoute) {

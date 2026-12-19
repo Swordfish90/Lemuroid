@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.saveFocus
 
 @Composable
 fun LemuroidCard(
@@ -34,6 +35,7 @@ fun LemuroidCard(
     ElevatedCard(
         modifier =
             modifier
+                .saveFocus()
                 .zIndex(if (isFocused) 1f else 0f)
                 .combinedClickable(
                     interactionSource = interactionSource,

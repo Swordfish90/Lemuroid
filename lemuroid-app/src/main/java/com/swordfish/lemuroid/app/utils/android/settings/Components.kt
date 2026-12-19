@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.utils.android.settings
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.base.SettingValueState
@@ -21,6 +21,7 @@ import com.alorma.compose.settings.ui.SettingsGroup
 import com.alorma.compose.settings.ui.SettingsMenuLink
 import com.alorma.compose.settings.ui.SettingsSlider
 import com.alorma.compose.settings.ui.SettingsSwitch
+import com.swordfish.lemuroid.app.mobile.shared.compose.utils.saveFocus
 import kotlin.math.roundToInt
 
 @Composable
@@ -33,7 +34,6 @@ fun LemuroidSettingsPage(
             modifier
                 .fillMaxWidth()
                 .focusGroup()
-                .focusRestorer()
                 .verticalScroll(rememberScrollState())
                 .padding(top = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -44,6 +44,7 @@ fun LemuroidSettingsPage(
 
 @Composable
 fun LemuroidSettingsSwitch(
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     state: SettingValueState<Boolean>,
     icon: @Composable (() -> Unit)? = null,
@@ -51,22 +52,25 @@ fun LemuroidSettingsSwitch(
     subtitle: @Composable (() -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
-    SettingsSwitch(
-        enabled = enabled,
-        state = state.value,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onCheckedChange = {
-            state.value = it
-            onCheckedChange(it)
-        },
-        colors = lemuroidSettingsColor(enabled),
-    )
+    Box(modifier.saveFocus()) {
+        SettingsSwitch(
+            enabled = enabled,
+            state = state.value,
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            onCheckedChange = {
+                state.value = it
+                onCheckedChange(it)
+            },
+            colors = lemuroidSettingsColor(enabled),
+        )
+    }
 }
 
 @Composable
 fun LemuroidSettingsMenuLink(
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     title: @Composable () -> Unit,
@@ -74,15 +78,17 @@ fun LemuroidSettingsMenuLink(
     action: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    SettingsMenuLink(
-        enabled = enabled,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        action = action,
-        onClick = onClick,
-        colors = lemuroidSettingsColor(enabled),
-    )
+    Box(modifier.saveFocus()) {
+        SettingsMenuLink(
+            enabled = enabled,
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            action = action,
+            onClick = onClick,
+            colors = lemuroidSettingsColor(enabled),
+        )
+    }
 }
 
 @Composable
@@ -120,17 +126,18 @@ fun LemuroidSettingsSlider(
             supportingContentColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
         )
 
-    SettingsSlider(
-        modifier = modifier,
-        steps = steps,
-        value = state.value.toFloat(),
-        onValueChange = { state.value = it.roundToInt() },
-        valueRange = valueRange,
-        title = title,
-        subtitle = subtitle,
-        enabled = enabled,
-        colors = if (enabled) defaultColors else disabledColors,
-    )
+    Box(modifier.saveFocus()) {
+        SettingsSlider(
+            steps = steps,
+            value = state.value.toFloat(),
+            onValueChange = { state.value = it.roundToInt() },
+            valueRange = valueRange,
+            title = title,
+            subtitle = subtitle,
+            enabled = enabled,
+            colors = if (enabled) defaultColors else disabledColors,
+        )
+    }
 }
 
 @Composable
