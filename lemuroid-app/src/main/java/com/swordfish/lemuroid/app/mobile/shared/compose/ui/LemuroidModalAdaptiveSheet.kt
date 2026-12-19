@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -45,6 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -68,6 +69,7 @@ private enum class SheetPosition { Hidden, Expanded }
 fun LemuroidModalAdaptiveSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = RectangleShape, // This looks better when using a gamepad, otherwise the focus ring is clipped with rounded shapes
     header: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -83,13 +85,15 @@ fun LemuroidModalAdaptiveSheet(
             LemuroidModalSideSheet(
                 modifier = modifier,
                 onDismissRequest = onDismissRequest,
+                shape = shape,
             ) { dismiss -> SheetContent(dismiss, header, content) }
         } else {
             LemuroidModalBottomSheet(
                 modifier = modifier,
                 onDismissRequest = onDismissRequest,
                 reservedBottomSpace = reservedBottomSpace,
-            ) { dismiss -> SheetContent(dismiss, header, content) }
+                shape = shape,
+                ) { dismiss -> SheetContent(dismiss, header, content) }
         }
     }
 }
@@ -124,6 +128,7 @@ private fun SheetContent(
 private fun LemuroidModalSideSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier,
+    shape: Shape,
     content: @Composable ColumnScope.(requestDismiss: () -> Unit) -> Unit,
 ) {
     val reservedBottomSpace = LocalReservedBottomSpace.current
@@ -189,7 +194,7 @@ private fun LemuroidModalSideSheet(
                             enabled = state.settledValue != SheetPosition.Hidden,
                             flingBehavior = dismissingFling,
                         ),
-                shape = MaterialTheme.shapes.large,
+                shape = shape,
                 color = BottomSheetDefaults.ContainerColor,
             ) {
                 Column(
@@ -210,6 +215,7 @@ private fun LemuroidModalSideSheet(
 private fun LemuroidModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier,
+    shape: Shape = RectangleShape,
     reservedBottomSpace: Dp,
     content: @Composable (ColumnScope.(() -> Unit) -> Unit)
 ) {
@@ -224,6 +230,7 @@ private fun LemuroidModalBottomSheet(
         modifier = modifier.padding(bottom = reservedBottomSpace),
         dragHandle = null,
         sheetState = sheetState,
+        shape = shape,
     ) {
         content {
             scope.launch {
