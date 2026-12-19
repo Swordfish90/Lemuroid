@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class MainViewModel(
     private val appContext: Context,
@@ -73,7 +73,7 @@ class MainViewModel(
                         type = current.operation,
                         details = operationFactory.create(current, openStoreAction),
                     )
-                }.debounce(500.milliseconds)
+                }.debounce(1.seconds)
 
         val combinedFlows =
             combine(
