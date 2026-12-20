@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 
 class GamesViewModel(
     private val retrogradeDb: RetrogradeDatabase,
-    initialMetaSystem: MetaSystemID,
+    val initialMetaSystem: MetaSystemID,
 ) : ViewModel() {
     class Factory(
         private val retrogradeDb: RetrogradeDatabase,
