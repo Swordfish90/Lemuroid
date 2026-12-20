@@ -33,7 +33,10 @@ import java.io.Serializable
         Index("title"),
         Index("systemId"),
         Index("lastIndexedAt"),
-        Index("lastPlayedAt"),
+        Index(
+            value = ["lastPlayedAt", "id"],
+            orders = [Index.Order.DESC, Index.Order.ASC],
+        ),
         Index("isFavorite"),
     ],
 )

@@ -4,6 +4,19 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migrations {
+    val VERSION_9_10: Migration =
+        object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP INDEX IF EXISTS `index_games_lastPlayedAt`")
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS `index_games_lastPlayedAt_id`
+                    ON `games` (`lastPlayedAt` DESC, `id` ASC)
+                    """.trimIndent(),
+                )
+            }
+        }
+
     val VERSION_8_9: Migration =
         object : Migration(8, 9) {
             override fun migrate(database: SupportSQLiteDatabase) {
