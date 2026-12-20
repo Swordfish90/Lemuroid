@@ -25,6 +25,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import com.swordfish.lemuroid.common.files.safeDelete
+import com.swordfish.lemuroid.common.kotlin.calculateSha256
 import com.swordfish.lemuroid.common.kotlin.writeToFile
 import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.library.CoreID
@@ -73,7 +74,7 @@ class CoreUpdaterImpl(
         context: Context,
         coreID: CoreID,
     ) {
-        findBundledLibrary(context, coreID) ?: downloadCoreFromGithub(coreID)
+        findBundledLibrary(context, coreID) ?: downloadCoreFromGithub(context, coreID)
     }
 
     private suspend fun retrieveAssets(
@@ -85,7 +86,7 @@ class CoreUpdaterImpl(
             .retrieveAssetsIfNeeded(api, directoriesManager, sharedPreferences)
     }
 
-    private suspend fun downloadCoreFromGithub(coreID: CoreID): File {
+    private suspend fun downloadCoreFromGithub(context: Context, coreID: CoreID): File {
         Timber.i("Downloading core $coreID from github")
 
         val mainCoresDirectory = directoriesManager.getCoresDirectory()
@@ -96,10 +97,12 @@ class CoreUpdaterImpl(
 
         val libFileName = coreID.libretroFileName
         val destFile = File(coresDirectory, libFileName)
-
         if (destFile.exists()) {
             return destFile
         }
+
+        val abi = Build.SUPPORTED_ABIS.first()
+        val expectedHash = expectedHash(context, "$abi/$libFileName")
 
         runCatching {
             deleteOutdatedCores(mainCoresDirectory, CORES_VERSION)
@@ -109,16 +112,18 @@ class CoreUpdaterImpl(
             baseUri
                 .buildUpon()
                 .appendEncodedPath("raw/$CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
-                .appendPath(Build.SUPPORTED_ABIS.first())
+                .appendPath(abi)
                 .appendPath(libFileName)
                 .build()
 
+        val temporaryFile = File(coresDirectory, "$libFileName.download")
         try {
-            downloadFile(uri, destFile)
+            downloadFile(uri, temporaryFile)
+            check(expectedHash == null || temporaryFile.calculateSha256() == expectedHash) { "Core hash mismatch: $libFileName" }
+            check(temporaryFile.renameTo(destFile)) { "Unable to save core: $libFileName" }
             return destFile
-        } catch (e: Throwable) {
-            destFile.safeDelete()
-            throw e
+        } finally {
+            temporaryFile.safeDelete()
         }
     }
 
@@ -133,7 +138,18 @@ class CoreUpdaterImpl(
             throw Exception(response.errorBody()?.string() ?: "Download error")
         }
 
-        response.body()?.writeToFile(destFile)
+        (response.body() ?: error("Empty core download response")).writeToFile(destFile)
+    }
+
+    private fun expectedHash(context: Context, core: String): String? {
+        if (context.assets.list("")?.contains("core-sha256.txt") != true) return null
+
+        return context.assets.open("core-sha256.txt").bufferedReader().useLines { lines ->
+            lines
+                .map { it.split(' ', limit = 2) }
+                .firstOrNull { it.size == 2 && it[0] == core }
+                ?.get(1)
+        } ?: error("Missing core hash for $core")
     }
 
     private suspend fun findBundledLibrary(
