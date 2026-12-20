@@ -33,6 +33,8 @@
     <string name="settings_title_hd_quality">HD mode quality</string>
     <string name="settings_title_maximum_cache_usage">Cache size limit</string>
 
+    <string name="settings_title_performance_mode">Performance mode</string>
+    <string name="settings_description_performance_mode">Limit game output to 720p and turn off HD, display effects and immersive backgrounds. Applies next time you start a game.</string>
     <string name="settings_title_hd_mode">HD mode</string>
     <string name="settings_description_hd_mode">Apply post-processing upscaling filter</string>
     <string name="settings_description_hd_quality">Adjust the quality of HD mode</string>

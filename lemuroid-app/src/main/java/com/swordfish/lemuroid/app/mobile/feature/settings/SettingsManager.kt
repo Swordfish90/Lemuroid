@@ -2,19 +2,17 @@ package com.swordfish.lemuroid.app.mobile.feature.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.shared.settings.GameVideoSettings
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
 import com.swordfish.lemuroid.common.math.Fraction
 import com.swordfish.lemuroid.lib.storage.cache.CacheCleaner
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class SettingsManager(private val context: Context, sharedPreferences: Lazy<SharedPreferences>) {
-    private val sharedPreferences by lazy { FlowSharedPreferences(sharedPreferences.get()) }
+    private val sharedPreferences by lazy { sharedPreferences.get() }
 
     private fun getString(resId: Int) = context.getString(resId)
 
@@ -24,17 +22,24 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
 
     suspend fun lowLatencyAudio() = booleanPreference(R.string.pref_key_low_latency_audio, false)
 
-    suspend fun screenFilter() =
-        stringPreference(
-            R.string.pref_key_shader_filter,
-            context.resources.getStringArray(R.array.pref_key_shader_filter_values).first(),
-        )
-
-    suspend fun hdMode() = booleanPreference(R.string.pref_key_hd_mode, false)
+    suspend fun gameVideoSettings() =
+        withContext(Dispatchers.IO) {
+            val prefs = sharedPreferences
+            val hdEnabled = prefs.getBoolean(getString(R.string.pref_key_hd_mode), false)
+            GameVideoSettings(
+                performanceMode = prefs.getBoolean(getString(R.string.pref_key_performance_mode), false),
+                screenFilter = prefs.getString(getString(R.string.pref_key_shader_filter), "auto") ?: "auto",
+                hdQuality =
+                    if (hdEnabled) {
+                        HDModeQuality.parse(prefs.getInt(getString(R.string.pref_key_hd_mode_quality), 1))
+                    } else {
+                        null
+                    },
+                immersiveMode = prefs.getBoolean(getString(R.string.pref_key_enable_immersive_mode), false),
+            )
+        }
 
     suspend fun viewportAlignment() = stringPreference(R.string.pref_key_viewport_alignment, "center")
-
-    suspend fun hdModeQuality() = HDModeQuality.parse(intPreference(R.string.pref_key_hd_mode_quality, 1))
 
     suspend fun tiltSensitivity() = floatPreference(R.string.pref_key_tilt_sensitivity_index, 10, 6)
 
@@ -47,8 +52,6 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
     suspend fun enableRumble() = booleanPreference(R.string.pref_key_enable_rumble, false)
 
     suspend fun enableDeviceRumble() = booleanPreference(R.string.pref_key_enable_device_rumble, false)
-
-    suspend fun enableImmersiveMode() = booleanPreference(R.string.pref_key_enable_immersive_mode, false)
 
     suspend fun cacheSizeBytes() =
         stringPreference(
@@ -64,8 +67,6 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
     ): Boolean =
         withContext(Dispatchers.IO) {
             sharedPreferences.getBoolean(getString(keyId), default)
-                .asFlow()
-                .first()
         }
 
     private suspend fun stringPreference(
@@ -73,9 +74,7 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
         default: String,
     ): String =
         withContext(Dispatchers.IO) {
-            sharedPreferences.getString(getString(keyId), default)
-                .asFlow()
-                .first()
+            sharedPreferences.getString(getString(keyId), default) ?: default
         }
 
     private suspend fun stringSetPreference(
@@ -83,9 +82,7 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
         default: Set<String>,
     ): Set<String> =
         withContext(Dispatchers.IO) {
-            sharedPreferences.getStringSet(getString(keyId), default)
-                .asFlow()
-                .first()
+            sharedPreferences.getStringSet(getString(keyId), default) ?: default
         }
 
     private suspend fun floatPreference(
@@ -94,19 +91,7 @@ class SettingsManager(private val context: Context, sharedPreferences: Lazy<Shar
         defaultNumerator: Int,
     ): Float =
         withContext(Dispatchers.IO) {
-            sharedPreferences.getInt(getString(keyId), defaultNumerator)
-                .asFlow()
-                .map { Fraction(it, denominator).floatValue }
-                .first()
-        }
-
-    private suspend fun intPreference(
-        keyId: Int,
-        default: Int,
-    ): Int =
-        withContext(Dispatchers.IO) {
-            sharedPreferences.getInt(getString(keyId), default)
-                .asFlow()
-                .first()
+            val numerator = sharedPreferences.getInt(getString(keyId), defaultNumerator)
+            Fraction(numerator, denominator).floatValue
         }
 }

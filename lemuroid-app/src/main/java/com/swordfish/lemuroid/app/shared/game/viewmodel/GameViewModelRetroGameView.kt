@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.shared.game.viewmodel
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
@@ -11,7 +12,8 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.shared.game.ShaderChooser
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
-import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
+import com.swordfish.lemuroid.app.shared.settings.GameVideoSettings
+import com.swordfish.lemuroid.app.utils.android.getGLSLVersion
 import com.swordfish.lemuroid.common.coroutines.MutableStateProperty
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.view.disableTouchEvents
@@ -65,6 +67,7 @@ class GameViewModelRetroGameView(
         data class Loaded(
             val gameData: GameLoader.GameData,
             val retroViewData: GLRetroViewData,
+            val video: GameVideoSettings,
         ) : GameState
 
         data object Ready : GameState
@@ -76,7 +79,7 @@ class GameViewModelRetroGameView(
     var retroGameView: GLRetroView? by MutableStateProperty(retroGameViewFlow)
 
     fun getGameState(): Flow<GameState> {
-        return gameState.debounce(200)
+        return gameState
     }
 
     suspend fun initialize(
@@ -90,14 +93,16 @@ class GameViewModelRetroGameView(
         if (currentState != GameState.Uninitialized) return
 
         val autoSaveEnabled = settingsManager.autoSave()
-        val filter = settingsManager.screenFilter()
-        val hdMode = settingsManager.hdMode()
-        val hdModeQuality = settingsManager.hdModeQuality()
+        val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val video =
+            settingsManager.gameVideoSettings().resolve(
+                lowRam = activityManager.isLowRamDevice,
+                glesVersion = appContext.getGLSLVersion(),
+            )
         val alignment = settingsManager.viewportAlignment()
         val lowLatencyAudio = settingsManager.lowLatencyAudio()
         val enableRumble = settingsManager.enableRumble()
         val directLoad = settingsManager.allowDirectGameLoad()
-        val enableImmersiveMode = settingsManager.enableImmersiveMode()
 
         val hasMicrophonePermission =
             ContextCompat.checkSelfPermission(
@@ -137,18 +142,16 @@ class GameViewModelRetroGameView(
                                 applicationContext,
                                 systemCoreConfig,
                                 loadingState.gameData,
-                                hdMode,
-                                hdModeQuality,
-                                filter,
+                                video,
                                 alignment,
                                 lowLatencyAudio,
                                 enableRumble,
                                 enableMicrophone,
-                                enableImmersiveMode,
                             )
                         GameState.Loaded(
                             gameData = loadingState.gameData,
                             retroViewData = retroViewData,
+                            video = video,
                         )
                     } else {
                         GameState.Loading(getLoadingMessage(loadingState))
@@ -169,6 +172,18 @@ class GameViewModelRetroGameView(
                     isFocusable = false
                     isFocusableInTouchMode = false
                 }
+
+        if (currentState.video.performanceMode) {
+            val video = currentState.video
+            result.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                val size = video.fixedSurfaceSize(view.width, view.height)
+                if (size == null) {
+                    result.holder.setSizeFromLayout()
+                } else {
+                    result.holder.setFixedSize(size.first, size.second)
+                }
+            }
+        }
 
         if (!system.hasTouchScreen) {
             result.disableTouchEvents()
@@ -208,14 +223,11 @@ class GameViewModelRetroGameView(
         appContext: Context,
         systemCoreConfig: SystemCoreConfig,
         gameData: GameLoader.GameData,
-        hdMode: Boolean,
-        hdModeQuality: HDModeQuality,
-        screenFilter: String,
+        video: GameVideoSettings,
         alignment: String,
         lowLatencyAudio: Boolean,
         requestRumble: Boolean,
         requestMicrophone: Boolean,
-        enableImmersiveMode: Boolean,
     ): GLRetroViewData {
         return GLRetroViewData(appContext).apply {
             coreFilePath = gameData.coreLibrary
@@ -234,14 +246,7 @@ class GameViewModelRetroGameView(
             savesDirectory = gameData.savesDirectory.absolutePath
             variables = gameData.coreVariables.map { Variable(it.key, it.value) }.toTypedArray()
             saveRAMState = gameData.saveRAMData
-            shader =
-                ShaderChooser.getShaderForSystem(
-                    appContext,
-                    hdMode,
-                    hdModeQuality,
-                    screenFilter,
-                    GameSystem.findById(gameData.game.systemId),
-                )
+            shader = ShaderChooser.getShaderForSystem(video, system)
             viewportAlignment =
                 when (alignment) {
                     "top" -> ViewportAlignment.TOP
@@ -252,7 +257,7 @@ class GameViewModelRetroGameView(
             rumbleEventsEnabled = requestRumble
             skipDuplicateFrames = systemCoreConfig.skipDuplicateFrames
             enableMicrophone = requestMicrophone
-            immersiveMode = buildImmersiveModeConfiguration(enableImmersiveMode)
+            immersiveMode = buildImmersiveModeConfiguration(video.immersiveMode)
         }
     }
 
