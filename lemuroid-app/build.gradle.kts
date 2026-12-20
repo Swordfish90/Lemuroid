@@ -1,3 +1,5 @@
+import buildlogic.calculateSha256
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -9,6 +11,7 @@ plugins {
 }
 
 android {
+    sourceSets.maybeCreate("freeDynamic").assets.srcDir(layout.buildDirectory.dir("generated/core-hashes").get().asFile)
     defaultConfig {
         versionCode = 253
         versionName = "1.18.0" // Always remember to update Cores Tag!
@@ -230,4 +233,28 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
             },
         )
     }
+}
+
+val generateCoreHashes by tasks.registering {
+    description = "Generates SHA-256 hashes for cores downloaded by the freeDynamic variant."
+    val cores = fileTree("$rootDir/lemuroid-cores") {
+        include("lemuroid_core_*/src/main/jniLibs/*/*.so")
+    }
+    inputs.files(cores)
+    outputs.dir(layout.buildDirectory.dir("generated/core-hashes"))
+    doLast {
+        val cores = inputs.files
+        val output = outputs.files.singleFile.resolve("core-sha256.txt")
+        output.parentFile.mkdirs()
+        check(!cores.isEmpty) { "Core binaries are missing; initialize the lemuroid-cores submodule" }
+        output.printWriter().use { writer ->
+            cores.files.sortedBy { it.path }.forEach { file ->
+                writer.println("${file.parentFile.name}/${file.name} ${file.calculateSha256()}")
+            }
+        }
+    }
+}
+
+tasks.matching { it.name.matches(Regex("mergeFreeDynamic.*Assets")) }.configureEach {
+    dependsOn(generateCoreHashes)
 }
