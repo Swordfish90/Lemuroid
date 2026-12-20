@@ -256,7 +256,7 @@
     <string name="game_edit_pick_artwork">Choose image</string>
     <string name="game_edit_restore">Restore defaults</string>
     <string name="game_edit_save">Save</string>
-    <string name="background_scan_progress">%1$d files processed · %2$d games found</string>
+    <string name="background_scan_progress">%1$d files processed</string>
     <string name="background_cores_progress">%1$d of %2$d cores ready</string>
     <string name="background_sync_progress">%1$d files transferred</string>
     <string name="background_open_play">Open Google Play</string>

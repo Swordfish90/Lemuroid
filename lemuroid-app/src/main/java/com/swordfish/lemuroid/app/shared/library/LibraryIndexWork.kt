@@ -53,7 +53,6 @@ class LibraryIndexWork(
                                 applicationContext.getString(
                                     R.string.background_scan_progress,
                                     progress.filesProcessed,
-                                    progress.gamesFound,
                                 )
                             }
                     reportBackgroundProgress(
