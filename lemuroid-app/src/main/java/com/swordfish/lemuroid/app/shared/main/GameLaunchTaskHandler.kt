@@ -9,13 +9,10 @@ import com.swordfish.lemuroid.app.shared.gamecrash.GameCrashActivity
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 import com.swordfish.lemuroid.app.shared.storage.cache.CacheCleanerWork
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
-import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
-import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlinx.coroutines.delay
 
 class GameLaunchTaskHandler(
     private val reviewManager: ReviewManager,
-    private val retrogradeDb: RetrogradeDatabase,
 ) {
     fun handleGameStart(context: Context) {
         cancelBackgroundWork(context)
@@ -73,9 +70,6 @@ class GameLaunchTaskHandler(
         val duration =
             data?.extras?.getLong(BaseGameActivity.PLAY_GAME_RESULT_SESSION_DURATION)
                 ?: 0L
-        val game = data?.extras?.getSerializable(BaseGameActivity.PLAY_GAME_RESULT_GAME) as Game
-
-        updateGamePlayedTimestamp(game)
         if (enableRatingFlow) {
             displayReviewRequest(activity, duration)
         }
@@ -89,7 +83,4 @@ class GameLaunchTaskHandler(
         reviewManager.launchReviewFlow(activity, durationMillis)
     }
 
-    private suspend fun updateGamePlayedTimestamp(game: Game) {
-        retrogradeDb.gameDao().update(game.copy(lastPlayedAt = System.currentTimeMillis()))
-    }
 }

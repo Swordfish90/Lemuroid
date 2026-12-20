@@ -34,6 +34,7 @@ class HomeViewModel(
     private val appContext: Context,
     retrogradeDb: RetrogradeDatabase,
     private val coresSelection: CoresSelection,
+    val gameLaunches: Flow<Unit>,
 ) : ViewModel() {
     companion object {
         val DEBOUNCE_DURATION = 100.milliseconds
@@ -43,9 +44,10 @@ class HomeViewModel(
         val appContext: Context,
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
+        val gameLaunches: Flow<Unit>,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            HomeViewModel(appContext, retrogradeDb, coresSelection) as T
+            HomeViewModel(appContext, retrogradeDb, coresSelection, gameLaunches) as T
     }
 
     data class UIState(

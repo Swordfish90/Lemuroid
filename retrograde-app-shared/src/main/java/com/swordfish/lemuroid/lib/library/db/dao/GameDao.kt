@@ -84,6 +84,9 @@ interface GameDao {
         coverUrl: String?,
     )
 
+    @Query("UPDATE games SET lastPlayedAt = :timestamp WHERE id = :gameId")
+    suspend fun updateLastPlayedAt(gameId: Int, timestamp: Long)
+
     @Update
     suspend fun update(game: Game)
 
