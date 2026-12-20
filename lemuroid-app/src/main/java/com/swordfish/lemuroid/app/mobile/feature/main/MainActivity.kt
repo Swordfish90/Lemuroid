@@ -287,6 +287,7 @@ class MainActivity :
                                             applicationContext,
                                             retrogradeDb,
                                             coresSelection,
+                                            mainViewModel.gameLaunches,
                                         ),
                                 ),
                             onGameClick = onGameClick,
@@ -559,11 +560,13 @@ class MainActivity :
             @PerActivity
             @JvmStatic
             fun gameInteractor(
-                activity: MainActivity,
+                mainActivity: MainActivity,
                 retrogradeDb: RetrogradeDatabase,
                 shortcutsGenerator: ShortcutsGenerator,
                 gameLauncher: GameLauncher,
-            ) = GameInteractor(activity, retrogradeDb, false, shortcutsGenerator, gameLauncher)
+            ) = GameInteractor(mainActivity, retrogradeDb, false, shortcutsGenerator, gameLauncher) {
+                mainActivity.mainViewModel.onGameLaunched()
+            }
         }
     }
 }

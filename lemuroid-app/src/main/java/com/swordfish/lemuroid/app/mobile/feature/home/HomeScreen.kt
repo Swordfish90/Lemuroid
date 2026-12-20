@@ -13,14 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +54,11 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val applicationContext = context.applicationContext
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(viewModel, gridState) {
+        viewModel.gameLaunches.collect { gridState.scrollToItem(0) }
+    }
 
     ComposableLifecycle { _, event ->
         when (event) {
@@ -85,6 +92,7 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(paddingValues),
                 state = state.value,
+                gridState = gridState,
                 games = viewModel.games.collectAsLazyPagingItems(),
                 onGameClicked = onGameClick,
                 onGameLongClick = onGameLongClick,
@@ -100,6 +108,7 @@ fun HomeScreen(
 private fun HomeScreenContent(
     modifier: Modifier,
     state: HomeViewModel.UIState,
+    gridState: LazyGridState,
     games: LazyPagingItems<Game>,
     onGameClicked: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
@@ -118,6 +127,7 @@ private fun HomeScreenContent(
 
     LazyWeightedVerticalGrid(
         modifier = modifier,
+        state = gridState,
         contentPadding = PaddingValues(16.dp),
         spacing = 16.dp,
     ) {

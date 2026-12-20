@@ -346,8 +346,7 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun postGameHandler(retrogradeDatabase: RetrogradeDatabase) =
-            GameLaunchTaskHandler(ReviewManager(), retrogradeDatabase)
+        fun postGameHandler() = GameLaunchTaskHandler(ReviewManager())
 
         @Provides
         @PerApp
@@ -391,7 +390,8 @@ abstract class LemuroidApplicationModule {
         fun gameLauncher(
             coresSelection: CoresSelection,
             gameLaunchTaskHandler: GameLaunchTaskHandler,
-        ) = GameLauncher(coresSelection, gameLaunchTaskHandler)
+            retrogradeDatabase: RetrogradeDatabase,
+        ) = GameLauncher(coresSelection, gameLaunchTaskHandler, retrogradeDatabase)
 
         @Provides
         @PerApp
