@@ -86,14 +86,18 @@ fun LemuroidModalAdaptiveSheet(
                 modifier = modifier,
                 onDismissRequest = onDismissRequest,
                 shape = shape,
-            ) { dismiss -> SheetContent(dismiss, header, content) }
+            ) {
+                dismiss -> SheetContent(dismiss, header, content)
+            }
         } else {
             LemuroidModalBottomSheet(
                 modifier = modifier,
                 onDismissRequest = onDismissRequest,
                 reservedBottomSpace = reservedBottomSpace,
                 shape = shape,
-                ) { dismiss -> SheetContent(dismiss, header, content) }
+            ) {
+                dismiss -> SheetContent(dismiss, header, content)
+            }
         }
     }
 }
