@@ -24,7 +24,7 @@ fun LemuroidGameImage(
     game: Game,
 ) {
     val context = LocalContext.current
-    var failed by remember(game) {
+    var failed by remember(game.coverFrontUrl) {
         mutableStateOf(game.coverFrontUrl == null)
     }
 
@@ -35,7 +35,7 @@ fun LemuroidGameImage(
 
     if (failed) {
         val fallback =
-            remember(context, game) {
+            remember(context, game.title, game.systemId) {
                 CoverUtils.getDetailedFallbackDrawable(context, game)
             }
         Image(

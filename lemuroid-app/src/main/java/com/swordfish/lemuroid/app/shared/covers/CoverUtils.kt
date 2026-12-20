@@ -66,14 +66,8 @@ object CoverUtils {
     ) = DetailedCoverPlaceholderDrawable(
         title = game.titleWithoutTags,
         platform = context.getString(GameSystem.findById(game.systemId).titleResId).uppercase(),
-        metadata = coverMetadata(game),
         backgroundColor = computeColor(game),
     )
-
-    private fun coverMetadata(game: Game): String {
-        val metadata = game.tags.asSequence() + sequenceOf(game.developer).filterNotNull().filter(String::isNotBlank)
-        return metadata.joinToString(" - ")
-    }
 
     fun getFallbackRemoteUrl(game: Game): String {
         val color = Integer.toHexString(computeColor(game)).substring(2)
