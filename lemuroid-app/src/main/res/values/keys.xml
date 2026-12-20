@@ -27,6 +27,7 @@
     <string name="pref_key_save_sync_cores" translatable="false">save_sync_cores</string>
 
     <string name="pref_key_shader_filter" translatable="false">shader_filter_0</string>
+    <string name="pref_key_performance_mode" translatable="false">performance_mode</string>
     <string name="pref_key_hd_mode" translatable="false">hd_mode</string>
     <string name="pref_key_viewport_alignment" translatable="false">viewport_alignment</string>
 

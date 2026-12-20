@@ -15,7 +15,16 @@
             android:defaultValue="true"/>
 
         <SwitchPreference
+            android:key="@string/pref_key_performance_mode"
+            android:title="@string/settings_title_performance_mode"
+            android:summary="@string/settings_description_performance_mode"
+            app:iconSpaceReserved="false"
+            app:disableDependentsState="true"
+            android:defaultValue="false"/>
+
+        <SwitchPreference
             android:key="@string/pref_key_enable_immersive_mode"
+            app:dependency="@string/pref_key_performance_mode"
             android:title="@string/settings_title_immersive_mode"
             android:summary="@string/settings_description_immersive_mode"
             app:iconSpaceReserved="false"
@@ -23,6 +32,7 @@
 
         <SwitchPreference
             android:key="@string/pref_key_hd_mode"
+            app:dependency="@string/pref_key_performance_mode"
             android:title="@string/settings_title_hd_mode"
             android:summary="@string/settings_description_hd_mode"
             app:iconSpaceReserved="false"
@@ -31,6 +41,7 @@
 
         <SeekBarPreference
             android:key="@string/pref_key_hd_mode_quality"
+            app:dependency="@string/pref_key_performance_mode"
             android:title="@string/settings_title_hd_quality"
             android:summary="@string/settings_description_hd_quality"
             app:min="0"

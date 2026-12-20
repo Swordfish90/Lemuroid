@@ -106,14 +106,13 @@ class GameLoader(
 
                 val quickSaveData =
                     runCatching {
-                        val shouldDiscardSave =
+                        if (systemCoreConfig.statesSupported && loadSave &&
                             !savesCoherencyEngine.shouldDiscardAutoSaveState(
                                 game,
                                 systemCoreConfig.coreID,
                                 saveRAM.timestampOverride,
                             )
-
-                        if (systemCoreConfig.statesSupported && loadSave && shouldDiscardSave) {
+                        ) {
                             statesManager.getAutoSave(game, systemCoreConfig.coreID)
                         } else {
                             null
@@ -159,15 +158,15 @@ class GameLoader(
         context: Context,
         coreID: CoreID,
     ): File? {
-        val files =
-            sequenceOf(
-                File(context.applicationInfo.nativeLibraryDir),
-                context.filesDir,
-            )
+        val nativeDir = File(context.applicationInfo.nativeLibraryDir)
+        val fileName = coreID.libretroFileName
+        val bundled = File(nativeDir, fileName)
+        if (bundled.isFile) return bundled
 
-        return files
-            .flatMap { it.walkBottomUp() }
-            .firstOrNull { it.name == coreID.libretroFileName }
+        // Preserve bundled-core priority and avoid scanning unrelated app files for downloaded cores.
+        return nativeDir.walkBottomUp().firstOrNull { it.name == fileName && it.isFile }
+            ?: directoriesManager.getCoresDirectory().walkTopDown().firstOrNull { it.name == fileName && it.isFile }
+            ?: context.filesDir.walkBottomUp().firstOrNull { it.name == fileName && it.isFile }
     }
 
     @Suppress("ArrayInDataClass")

@@ -1,8 +1,7 @@
 package com.swordfish.lemuroid.app.shared.game
 
-import android.content.Context
+import com.swordfish.lemuroid.app.shared.settings.GameVideoSettings
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
-import com.swordfish.lemuroid.app.utils.android.getGLSLVersion
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.libretrodroid.ShaderConfig
@@ -10,31 +9,17 @@ import timber.log.Timber
 
 object ShaderChooser {
     fun getShaderForSystem(
-        context: Context,
-        hdMode: Boolean,
-        requestedHdModeQuality: HDModeQuality,
-        screenFilter: String,
+        video: GameVideoSettings,
         system: GameSystem,
     ): ShaderConfig {
-        Timber.i(
-            "Choosing shader for this config: screenFilter= $screenFilter hdMode=$hdMode hdModeQuality=$requestedHdModeQuality",
-        )
-        val hdModeQuality =
-            if (context.getGLSLVersion() >= 3) {
-                requestedHdModeQuality
-            } else {
-                HDModeQuality.LOW
-            }
-        return when {
-            hdMode -> getHDShaderForSystem(system, hdModeQuality)
-            else ->
-                when (screenFilter) {
-                    "crt" -> ShaderConfig.CRT
-                    "lcd" -> ShaderConfig.LCD
-                    "smooth" -> ShaderConfig.Default
-                    "sharp" -> ShaderConfig.Sharp
-                    else -> getDefaultShaderForSystem(system)
-                }
+        Timber.i("Choosing shader for $video")
+        video.hdQuality?.let { return getHDShaderForSystem(system, it) }
+        return when (video.screenFilter) {
+            "crt" -> ShaderConfig.CRT
+            "lcd" -> ShaderConfig.LCD
+            "smooth" -> ShaderConfig.Default
+            "sharp" -> ShaderConfig.Sharp
+            else -> getDefaultShaderForSystem(system)
         }
     }
 

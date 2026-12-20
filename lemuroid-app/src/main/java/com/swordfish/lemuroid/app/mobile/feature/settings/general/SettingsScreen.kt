@@ -135,6 +135,7 @@ private fun InputSettings(navController: NavController) {
 
 @Composable
 private fun GeneralSettings() {
+    val performanceMode = booleanPreferenceState(R.string.pref_key_performance_mode, false)
     val hdMode = booleanPreferenceState(R.string.pref_key_hd_mode, false)
     val immersiveMode = booleanPreferenceState(R.string.pref_key_enable_immersive_mode, false)
 
@@ -147,17 +148,24 @@ private fun GeneralSettings() {
             subtitle = { Text(text = stringResource(id = R.string.settings_description_enable_autosave)) },
         )
         LemuroidSettingsSwitch(
+            state = performanceMode,
+            title = { Text(text = stringResource(id = R.string.settings_title_performance_mode)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_performance_mode)) },
+        )
+        LemuroidSettingsSwitch(
+            enabled = !performanceMode.value,
             state = immersiveMode,
             title = { Text(text = stringResource(id = R.string.settings_title_immersive_mode)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_immersive_mode)) },
         )
         LemuroidSettingsSwitch(
+            enabled = !performanceMode.value,
             state = hdMode,
             title = { Text(text = stringResource(id = R.string.settings_title_hd_mode)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_hd_mode)) },
         )
         LemuroidSettingsSlider(
-            enabled = hdMode.value,
+            enabled = !performanceMode.value && hdMode.value,
             state =
                 intPreferenceState(
                     key = stringResource(id = R.string.pref_key_hd_mode_quality),
@@ -169,7 +177,7 @@ private fun GeneralSettings() {
             subtitle = { Text(text = stringResource(id = R.string.settings_description_hd_quality)) },
         )
         LemuroidSettingsList(
-            enabled = !hdMode.value,
+            enabled = !performanceMode.value && !hdMode.value,
             state =
                 indexPreferenceState(
                     R.string.pref_key_shader_filter,

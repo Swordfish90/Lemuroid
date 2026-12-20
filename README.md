@@ -57,5 +57,18 @@ It originated from a rib of [Retrograde](https://github.com/retrograde/retrograd
 - Cloud save sync
 - HD mode
 
+### Playing on older devices
+
+On phones and Android TV, open **Settings → General → Performance mode** and start a game.
+This limits the game surface to 1280 × 720 pixels (or the portrait equivalent), preserves
+the aspect ratio, and uses the Smooth filter without HD upscaling or immersive backgrounds.
+Controls stay full size. Turn the switch off and reopen the game to restore your display settings.
+
+With Performance mode off, the Auto filter uses Smooth on devices Android identifies as
+low RAM and on OpenGL ES 2 devices. You can still select a specific filter or enable HD mode.
+
+The resolution limit reduces the work of drawing the final image. It leaves the emulator
+core’s internal resolution and speed unchanged, so CPU-heavy games can still run slowly.
+
 ### Languages:
 You can help translate Lemuroid in your native language by going here: https://crowdin.com/project/lemuroid
