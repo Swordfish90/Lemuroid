@@ -259,13 +259,13 @@ class MainActivity :
             },
         ) {
             val commonActions: @Composable RowScope.() -> Unit = {
-                LemuroidActionHelp(onClick = onHelpPressed)
                 if (mainUIState.saveSyncEnabled) {
                     LemuroidActionSync(
                         onClick = { SaveSyncWork.enqueueManualWork(applicationContext) },
                         enabled = !mainUIState.operationInProgress,
                     )
                 }
+                LemuroidActionHelp(onClick = onHelpPressed)
             }
 
             Column(modifier = Modifier.fillMaxSize()) {

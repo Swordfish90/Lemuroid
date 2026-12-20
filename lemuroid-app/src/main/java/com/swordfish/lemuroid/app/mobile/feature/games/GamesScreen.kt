@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
@@ -29,7 +28,7 @@ fun GamesScreen(
     LemuroidScaffold(
         modifier = modifier,
         navController = navController,
-        title = { Text(stringResource(R.string.title_games)) },
+        title = { Text(stringResource(viewModel.initialMetaSystem.titleResId)) },
         content = { padding ->
             GamesScreenContent(
                 modifier = Modifier.padding(padding),
