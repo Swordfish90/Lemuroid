@@ -81,6 +81,7 @@ data class GameSystem(
                                         R.string.setting_stella_crop_hoverscan,
                                     ),
                                 ),
+                            defaultSettings = listOf(CoreVariable("stella_crop_hoverscan", "enabled")),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.ATARI_2600),
@@ -115,6 +116,11 @@ data class GameSystem(
                                         R.string.setting_fceumm_nospritelimit,
                                     ),
                                 ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("fceumm_overscan_h", "enabled"),
+                                    CoreVariable("fceumm_overscan_v", "enabled"),
+                                ),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.NES),
@@ -131,6 +137,8 @@ data class GameSystem(
                     listOf(
                         SystemCoreConfig(
                             CoreID.SNES9X,
+                            exposedSettings = listOf(ExposedSetting("snes9x_overscan", R.string.setting_snes9x_overscan)),
+                            defaultSettings = listOf(CoreVariable("snes9x_overscan", "auto")),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.SNES),
@@ -809,7 +817,10 @@ data class GameSystem(
                             controllerConfigs = hashMapOf(
                                 0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK),
                             ),
-                            defaultSettings = listOf(CoreVariable("armsx2_renderer", "OpenGL")),
+                            defaultSettings = listOf(
+                                CoreVariable("armsx2_renderer", "OpenGL"),
+                                CoreVariable("armsx2_aspect_ratio", "Stretch"),
+                            ),
                             requiredBIOS =
                                 listOf(
                                     BiosRequirement(
@@ -859,7 +870,11 @@ data class GameSystem(
                                 ),
                             supportsLibretroVFS = true,
                             supportedOnlyArchitectures = setOf("arm64-v8a"),
-                            defaultSettings = listOf(CoreVariable("dolphin_main_cpu_thread", "disabled")),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("dolphin_main_cpu_thread", "disabled"),
+                                    CoreVariable("dolphin_crop_overscan", "enabled"),
+                                ),
                         ),
                     ),
                     uniqueExtensions = listOf("gcm"),
