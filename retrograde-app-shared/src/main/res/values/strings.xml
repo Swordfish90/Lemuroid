@@ -21,6 +21,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">TV effect</string>
     <string name="setting_stella_crop_hoverscan">Crop horizontal overscan</string>
+    <string name="setting_snes9x_overscan">Crop overscan</string>
     <string name="setting_fceumm_overscan_h">Crop horizontal overscan</string>
     <string name="setting_fceumm_overscan_v">Crop vertical overscan</string>
     <string name="setting_fceumm_nospritelimit">No sprite limit</string>
