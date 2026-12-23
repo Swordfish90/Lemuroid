@@ -34,7 +34,6 @@
     <string name="settings_title_hd_mode">HD-läge</string>
     <string name="settings_description_hd_mode">Använd efterbehandlande uppskalningsfilter</string>
     <string name="settings_description_hd_quality">Justera kvaliteten för HD-läget</string>
-    <string name="settings_title_viewport_alignment">Justering av visningsporten</string>
     <string name="settings_title_immersive_mode">Omslutande läge</string>
     <string name="settings_description_immersive_mode">Färgar bakgrunden dynamiskt baserat på spelets grafik</string>
     <string name="settings_title_gamepad_settings">Externa enheter</string>
@@ -57,8 +56,6 @@
     <string name="settings_description_advanced_settings">Visa avancerade inställningar</string>
     <string name="settings_title_low_latency_audio">Föredra ljud med låg fördröjning</string>
     <string name="settings_description_low_latency_audio">Minska ljudets fördröjning på enheter som stödjer detta. Kan öka ljudbuggar.</string>
-    <string name="settings_title_direct_game_load">Direkt spelinläsning</string>
-    <string name="settings_description_direct_game_load">(Experimentellt) Minska inläsningstiden och cacheanvändningen på konsoler som stöds.</string>
     <string name="settings_title_enable_rumble">Vibration</string>
     <string name="settings_description_enable_rumble">Aktivera vibration i spel och styrenheter som stöds</string>
     <string name="settings_title_enable_device_rumble">Enhetsvibration</string>
@@ -81,14 +78,6 @@
     <string name="game_context_menu_resume">Återuppta</string>
     <string name="game_context_menu_restart">Starta om</string>
     <string name="game_context_menu_create_shortcut">Fäst på startskärmen</string>
-    <string name="game_context_menu_add_custom_name">Lägg till eget namn</string>
-    <string name="game_context_menu_remove_custom_name">Ta bort eget namn</string>
-    <string name="game_context_menu_add_custom_artwork">Lägg till egen omslagsbild</string>
-    <string name="game_context_menu_remove_custom_artwork">Ta bort egen omslagsbild</string>
-    <string name="game_context_menu_custom_name_dialog_title">Ange eget namn</string>
-    <string name="home_notification_title">Aktivera aviseringar</string>
-    <string name="home_notification_message">Lemuroid använder aviseringar för att informera dig om när ett spel eller åtgärd körs i bakgrunden.</string>
-    <string name="home_notification_action">Aktivera</string>
     <string name="home_microphone_title">Aktivera mikrofon</string>
     <string name="home_microphone_message">Nintendo DS-spel kan använda mikrofonen för att tillhandahålla viss funktionalitet.</string>
     <string name="home_microphone_action">Aktivera</string>
@@ -160,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">En handkontroll krävs för att spela. Vänligen anslut en.</string>
     <string name="game_edit_touch_controls_error_not_visible">Koppla ifrån din handkontroll för att ändra dina touchkontroller</string>
     <string name="game_interactory_busy">Vänta på att de pågående operationerna slutförs</string>
-    <string name="game_interactor_notification_permission_required">Aktivera aviseringar från Hem för att fortsätta</string>
     <string name="game_process_another_game_running">Stäng det aktuella spelet innan du startar ett annat</string>
     <string name="mobile_settings_help">Hjälp</string>
     <string name="mobile_settings_support">Support</string>
