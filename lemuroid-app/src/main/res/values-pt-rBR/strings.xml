@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Exibir configurações avançadas</string>
     <string name="settings_title_low_latency_audio">Preferir áudio com baixa latência</string>
     <string name="settings_description_low_latency_audio">Reduzir a latência do áudio nos dispositivos suportados. Pode aumentar as falhas no áudio.</string>
-    <string name="settings_title_direct_game_load">Carregamento direto do jogo</string>
-    <string name="settings_description_direct_game_load">(Experimental) Reduzir o tempo de carregamento e o uso do cache em consoles suportados.</string>
     <string name="settings_title_enable_rumble">Vibração</string>
     <string name="settings_description_enable_rumble">Ativar vibração em jogos e controles suportados</string>
     <string name="settings_title_enable_device_rumble">Vibração do dispositivo</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Continuar</string>
     <string name="game_context_menu_restart">Reiniciar</string>
     <string name="game_context_menu_create_shortcut">Fixar na tela inicial</string>
-    <string name="home_notification_title">Ativar notificações</string>
-    <string name="home_notification_message">O Lemuroid usa notificações para informar quando um jogo ou uma operação está rodando em segundo plano.</string>
-    <string name="home_notification_action">Ativar</string>
     <string name="home_microphone_title">Ativar microfone</string>
     <string name="home_microphone_message">Os jogos de Nintendo DS podem usar o microfone para algumas funções.</string>
     <string name="home_microphone_action">Ativar</string>
@@ -154,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Controles são necessários para jogar. Por favor, conecte um.</string>
     <string name="game_edit_touch_controls_error_not_visible">Desconecte seu controle para editar seus controles de toque</string>
     <string name="game_interactory_busy">Aguarde a conclusão das operações pendentes</string>
-    <string name="game_interactor_notification_permission_required">Por favor, ative as notificações da tela inicial para continuar</string>
     <string name="game_process_another_game_running">Por favor, feche o jogo atual antes de iniciar outro</string>
     <string name="mobile_settings_help">Ajuda</string>
     <string name="mobile_settings_support">Apoie-nos</string>
