@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Vis avancerede indstillinger</string>
     <string name="settings_title_low_latency_audio">Foretræk low-latency lyd</string>
     <string name="settings_description_low_latency_audio">Reducer latency på understøttede enheder. Kan øge antallet af lydfejl.</string>
-    <string name="settings_title_direct_game_load">Direkte spil indlæsning</string>
-    <string name="settings_description_direct_game_load">(Eksperimentel) Reducer indlæsningstiden og cacheforbruget på understøttede konsoller.</string>
     <string name="settings_title_enable_rumble">Rumble</string>
     <string name="settings_description_enable_rumble">Aktiver rumble i understøttede spil og controllere</string>
     <string name="settings_title_enable_device_rumble">Enhedens rumble</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Fortsæt</string>
     <string name="game_context_menu_restart">Genstart</string>
     <string name="game_context_menu_create_shortcut">Føj til Startskærm</string>
-    <string name="home_notification_title">Aktiver notifikationer</string>
-    <string name="home_notification_message">Lemuroid bruger notifikationer til at lade dig vide, når et spil eller en operation kører i baggrunden.</string>
-    <string name="home_notification_action">Aktiver</string>
     <string name="home_microphone_title">Aktiver mikrofon</string>
     <string name="home_microphone_message">Nintendo DS spil kan bruge mikrofonen til at give nogle funktionaliteter.</string>
     <string name="home_microphone_action">Aktiver</string>
