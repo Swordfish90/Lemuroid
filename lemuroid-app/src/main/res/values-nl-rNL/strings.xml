@@ -34,7 +34,6 @@
     <string name="settings_title_hd_mode">HD-modus</string>
     <string name="settings_description_hd_mode">Pas achteraf een opschaalfilter toe</string>
     <string name="settings_description_hd_quality">De kwaliteit van HD-modus aanpassen</string>
-    <string name="settings_title_viewport_alignment">Viewport uitlijnen</string>
     <string name="settings_title_immersive_mode">Meeslepende modus</string>
     <string name="settings_description_immersive_mode">Dynamisch kleuren van de achtergrond gebaseerd op de spelvisuals</string>
     <string name="settings_title_gamepad_settings">Externe apparaten</string>
@@ -57,8 +56,6 @@
     <string name="settings_description_advanced_settings">Geavanceerde en experimentele instellingen</string>
     <string name="settings_title_low_latency_audio">Audio met lage latentie</string>
     <string name="settings_description_low_latency_audio">Vermindert audiovertraging op ondersteunde apparaten, maar kan zorgen voor audio-glitches</string>
-    <string name="settings_title_direct_game_load">Spel direct laden</string>
-    <string name="settings_description_direct_game_load">Verminder laadtijd en cache-gebruik op ondersteunde consoles (experimenteel)</string>
     <string name="settings_title_enable_rumble">Trilling</string>
     <string name="settings_description_enable_rumble">Schakel trilling in voor ondersteunde games en controllers</string>
     <string name="settings_title_enable_device_rumble">Trilling van apparaat</string>
@@ -81,14 +78,6 @@
     <string name="game_context_menu_resume">Hervatten</string>
     <string name="game_context_menu_restart">Herstarten</string>
     <string name="game_context_menu_create_shortcut">Vastzetten aan launcher</string>
-    <string name="game_context_menu_add_custom_name">Aangepaste naam</string>
-    <string name="game_context_menu_remove_custom_name">Aangepaste naam verwijderen</string>
-    <string name="game_context_menu_add_custom_artwork">Aangepaste hoes</string>
-    <string name="game_context_menu_remove_custom_artwork">Aangepaste hoes verwijderen</string>
-    <string name="game_context_menu_custom_name_dialog_title">Aangepaste naam instellen</string>
-    <string name="home_notification_title">Meldingen inschakelen</string>
-    <string name="home_notification_message">Lemuroid gebruikt meldingen om je te laten weten wanneer een spel of bewerking op de achtergrond draait.</string>
-    <string name="home_notification_action">Inschakelen</string>
     <string name="home_microphone_title">Microfoon inschakelen</string>
     <string name="home_microphone_message">Nintendo DS spellen kunnen de microfoon gebruiken om enkele functies te bieden.</string>
     <string name="home_microphone_action">Inschakelen</string>
@@ -160,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Gamepads zijn vereist om te spelen. Gelieve er een te verbinden.</string>
     <string name="game_edit_touch_controls_error_not_visible">Koppel je pad los om je aanraakbesturingselementen te bewerken</string>
     <string name="game_interactory_busy">Wacht tot de lopende opdrachten zijn voltooid</string>
-    <string name="game_interactor_notification_permission_required">Schakel meldingen van Start in om door te gaan</string>
     <string name="game_process_another_game_running">Sluit het huidige spel voor je een andere begint</string>
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Ondersteuning</string>
