@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Zobrazit pokročilé nastavení</string>
     <string name="settings_title_low_latency_audio">Preferovat zvuk s nízkou latencí</string>
     <string name="settings_description_low_latency_audio">Snížit latenci zvuku na podporovaných zařízeních. Může způsobit nepříjemné zvuky.</string>
-    <string name="settings_title_direct_game_load">Přímé načtení hry</string>
-    <string name="settings_description_direct_game_load">(Experimentální) Sníží čas načítání a využití cache na podporovaných konzolích.</string>
     <string name="settings_title_enable_rumble">Vibrace</string>
     <string name="settings_description_enable_rumble">Povolit vybrace v podporovaných hrách a ovladačích</string>
     <string name="settings_title_enable_device_rumble">Vybrace zařízení</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Pokračovat</string>
     <string name="game_context_menu_restart">Restartovat</string>
     <string name="game_context_menu_create_shortcut">Připnout do launcheru</string>
-    <string name="home_notification_title">Povolit oznámení</string>
-    <string name="home_notification_message">Lemuroid používá oznámení, aby informoval, zda hra nebo operace běží v pozadí.</string>
-    <string name="home_notification_action">Povolit</string>
     <string name="home_microphone_title">Povolit mikrofon</string>
     <string name="home_microphone_message">Nintendo DS hry mohou používat mikrofon k poskytování některých funkcí.</string>
     <string name="home_microphone_action">Povolit</string>
