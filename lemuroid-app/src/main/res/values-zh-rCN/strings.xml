@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">显示高级设置</string>
     <string name="settings_title_low_latency_audio">偏好低延迟音频</string>
     <string name="settings_description_low_latency_audio">在支持的设备上减少音频延迟。可能会增加音频闪烁。</string>
-    <string name="settings_title_direct_game_load">直接加载游戏</string>
-    <string name="settings_description_direct_game_load">(实验性) 在支持的平台上减少加载时间和缓存使用量。</string>
     <string name="settings_title_enable_rumble">振动</string>
     <string name="settings_description_enable_rumble">在支持的游戏和控制器中启用振动。</string>
     <string name="settings_title_enable_device_rumble">设备振动</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">继续</string>
     <string name="game_context_menu_restart">重新开始</string>
     <string name="game_context_menu_create_shortcut">添加到桌面</string>
-    <string name="home_notification_title">开启推送</string>
-    <string name="home_notification_message">Lemuroid 使用通知让您知道游戏或操作正在后台运行。</string>
-    <string name="home_notification_action">启用</string>
     <string name="home_microphone_title">启用麦克风</string>
     <string name="home_microphone_message">Nintendo DS 游戏可以利用麦克风提供一些功能。</string>
     <string name="home_microphone_action">启用</string>
@@ -154,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">需要手柄才能玩。 请连接手柄。</string>
     <string name="game_edit_touch_controls_error_not_visible">您需要断开手柄来编辑您的触摸控制</string>
     <string name="game_interactory_busy">等待进行中的操作完成</string>
-    <string name="game_interactor_notification_permission_required">请​在首页启用通知权限以继续</string>
     <string name="game_process_another_game_running">请先关闭当前游戏，再启动另一个</string>
     <string name="mobile_settings_help">帮助</string>
     <string name="mobile_settings_support">支持</string>
