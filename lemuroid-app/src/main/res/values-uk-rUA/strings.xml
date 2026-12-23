@@ -34,7 +34,6 @@
     <string name="settings_title_hd_mode">HD режим</string>
     <string name="settings_description_hd_mode">Застосувати фільтр пост-обробки масштабування</string>
     <string name="settings_description_hd_quality">Налаштування якості HD-режиму</string>
-    <string name="settings_title_viewport_alignment">Вирівнювання області перегляду</string>
     <string name="settings_title_immersive_mode">Режим занурення</string>
     <string name="settings_description_immersive_mode">Інтелектуальний фон на основі візуальних ефектів</string>
     <string name="settings_title_gamepad_settings">Зовнішні пристрої</string>
@@ -57,8 +56,6 @@
     <string name="settings_description_advanced_settings">Показати додаткові налаштування</string>
     <string name="settings_title_low_latency_audio">Надавати перевагу звуку з низькою затримкою</string>
     <string name="settings_description_low_latency_audio">Зменшення затримки аудіо на підтримуваних пристроях. Може збільшити збої аудіо.</string>
-    <string name="settings_title_direct_game_load">Пряме завантаження гри</string>
-    <string name="settings_description_direct_game_load">(Експериментальне) Зменшує час завантаження та використання кешу на підтримуваних консолях.</string>
     <string name="settings_title_enable_rumble">Вібрація</string>
     <string name="settings_description_enable_rumble">Увімкнення вібрації для сумісних ігор та контролерів</string>
     <string name="settings_title_enable_device_rumble">Вібрація пристрою</string>
@@ -81,14 +78,6 @@
     <string name="game_context_menu_resume">Поновити</string>
     <string name="game_context_menu_restart">Перезапуск</string>
     <string name="game_context_menu_create_shortcut">Закріпити у лаунчері</string>
-    <string name="game_context_menu_add_custom_name">Додати власне ім\'я</string>
-    <string name="game_context_menu_remove_custom_name">Видалити власне ім’я</string>
-    <string name="game_context_menu_add_custom_artwork">Додати власне зображення</string>
-    <string name="game_context_menu_remove_custom_artwork">Видалити власне зображення</string>
-    <string name="game_context_menu_custom_name_dialog_title">Встановити власне ім\'я</string>
-    <string name="home_notification_title">Увімкнути сповіщення</string>
-    <string name="home_notification_message">Lemuroid використовує сповіщення, щоб повідомити, коли гра або операція працює у фоновому режимі.</string>
-    <string name="home_notification_action">Увімкнути</string>
     <string name="home_microphone_title">Увімкнути мікрофон</string>
     <string name="home_microphone_message">Ігри для Nintendo DS можуть використовувати мікрофон для надання деяких функцій.</string>
     <string name="home_microphone_action">Увімкнути</string>
@@ -160,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Для гри потрібен ґеймпад. Будь ласка, під\'єднайте його.</string>
     <string name="game_edit_touch_controls_error_not_visible">Від\'єднайте ґеймпад для редагування сенсорних кнопок</string>
     <string name="game_interactory_busy">Дочекайтеся завершення операції</string>
-    <string name="game_interactor_notification_permission_required">Будь ласка, увімкніть сповіщення з Головної, щоб продовжити</string>
     <string name="game_process_another_game_running">Будь ласка, закрийте поточну гру, перш ніж розпочати іншу</string>
     <string name="mobile_settings_help">Допомога</string>
     <string name="mobile_settings_support">Підтримка</string>
