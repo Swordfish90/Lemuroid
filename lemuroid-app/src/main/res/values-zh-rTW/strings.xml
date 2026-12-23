@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">顯示進階設定</string>
     <string name="settings_title_low_latency_audio">偏好低延遲音頻</string>
     <string name="settings_description_low_latency_audio">在支持的設備上減少音頻延遲。可能會增加音頻閃爍。</string>
-    <string name="settings_title_direct_game_load">直接加載遊戲</string>
-    <string name="settings_description_direct_game_load">減少支持的控制台上的加載時間和緩存使用。(實驗性質)</string>
     <string name="settings_title_enable_rumble">震動</string>
     <string name="settings_description_enable_rumble">在支援的遊戲和控制器中啟用振動</string>
     <string name="settings_title_enable_device_rumble">設備振動</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">繼續遊戲</string>
     <string name="game_context_menu_restart">重新啟動</string>
     <string name="game_context_menu_create_shortcut">新增桌布捷徑</string>
-    <string name="home_notification_title">啟用通知</string>
-    <string name="home_notification_message">Lemuroid 使用通知來讓您知道遊戲或操作在背景中運行時的狀態。</string>
-    <string name="home_notification_action">啟用</string>
     <string name="home_microphone_title">啟用麥克風</string>
     <string name="home_microphone_message">Nintendo DS 遊戲可以使用麥克風來提供一些功能。</string>
     <string name="home_microphone_action">啟用</string>
