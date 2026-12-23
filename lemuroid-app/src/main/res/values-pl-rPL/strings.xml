@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Wyświetl ustawienia zaawansowane</string>
     <string name="settings_title_low_latency_audio">Preferuj dźwięk o niskim opóźnieniu</string>
     <string name="settings_description_low_latency_audio">Zmniejsza opóźnienie dźwięku na obsługiwanych urządzeniach. Może zwiększyć występowanie błędów dźwięku.</string>
-    <string name="settings_title_direct_game_load">Bezpośrednie ładowanie gry</string>
-    <string name="settings_description_direct_game_load">(Eksperymentalne) Skraca czasy ładowania i zmniejsza zużycie pamięci cache na obsługiwanych konsolach.</string>
     <string name="settings_title_enable_rumble">Wibracje</string>
     <string name="settings_description_enable_rumble">Włącz wibracje w obsługiwanych grach i kontrolerach</string>
     <string name="settings_title_enable_device_rumble">Wibracje urządzenia</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Wznów</string>
     <string name="game_context_menu_restart">Zrestartuj</string>
     <string name="game_context_menu_create_shortcut">Dodaj do launchera</string>
-    <string name="home_notification_title">Włącz powiadomienia</string>
-    <string name="home_notification_message">Lemuroid używa powiadomień, aby dać Ci znać, gdy gra lub operacja działa w tle.</string>
-    <string name="home_notification_action">Włącz</string>
     <string name="home_microphone_title">Włącz mikrofon</string>
     <string name="home_microphone_message">Gry Nintendo DS mogą korzystać z mikrofonu, aby zapewnić niektóre funkcje.</string>
     <string name="home_microphone_action">Włącz</string>
