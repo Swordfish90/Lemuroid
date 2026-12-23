@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Εμφάνιση σύνθετων ρυθμίσεων</string>
     <string name="settings_title_low_latency_audio">Προτιμήστε low-latency ήχο</string>
     <string name="settings_description_low_latency_audio">Μείωση καθυστέρησης ήχου σε υποστηριζόμενες συσκευές. Μπορεί να αυξήσει τα glitches στον ήχο.</string>
-    <string name="settings_title_direct_game_load">Άμεση φόρτωση παιχνιδιού</string>
-    <string name="settings_description_direct_game_load">(Πειραματικό) Μειώστε το χρόνο φόρτωσης και τη χρήση cache σε υποστηριζόμενες κονσόλες.</string>
     <string name="settings_title_enable_rumble">Δόνηση</string>
     <string name="settings_description_enable_rumble">Ενεργοποίηση δόνησης σε υποστηριζόμενα παιχνίδια και χειριστήρια</string>
     <string name="settings_title_enable_device_rumble">Δόνηση συσκευής</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Συνέχεια</string>
     <string name="game_context_menu_restart">Επανεκκίνηση</string>
     <string name="game_context_menu_create_shortcut">Καρφίτσωμα στον launcher</string>
-    <string name="home_notification_title">Ενεργοποίηση ειδοποιήσεων</string>
-    <string name="home_notification_message">Το Lemuroid χρησιμοποιεί ειδοποιήσεις για να σας ενημερώνει όταν ένα παιχνίδι ή μια λειτουργία τρέχει στο παρασκήνιο.</string>
-    <string name="home_notification_action">Ενεργοποίηση</string>
     <string name="home_microphone_title">Ενεργοποίηση μικροφώνου</string>
     <string name="home_microphone_message">Τα παιχνίδια Nintendo DS μπορούν να χρησιμοποιήσουν το μικρόφωνο για να παρέχουν ορισμένες λειτουργίες.</string>
     <string name="home_microphone_action">Ενεργοποίηση</string>
