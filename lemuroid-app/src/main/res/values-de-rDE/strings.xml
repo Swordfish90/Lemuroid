@@ -34,7 +34,6 @@
     <string name="settings_title_hd_mode">HD-Modus</string>
     <string name="settings_description_hd_mode">Hochskalierungsfilter nach Bearbeitung anwenden</string>
     <string name="settings_description_hd_quality">Qualität des HD-Modus anpassen</string>
-    <string name="settings_title_viewport_alignment">Viewport-Ausrichtung</string>
     <string name="settings_title_immersive_mode">Immersive-Modus</string>
     <string name="settings_description_immersive_mode">Dynamische Farben des Hintergrunds basierend auf Spielvisuellen</string>
     <string name="settings_title_gamepad_settings">Externe Geräte</string>
@@ -57,8 +56,6 @@
     <string name="settings_description_advanced_settings">Erweiterte Einstellungen anzeigen</string>
     <string name="settings_title_low_latency_audio">Bevorzuge latenzarmen Ton</string>
     <string name="settings_description_low_latency_audio">Reduziert die Audio-Latenz auf unterstützten Geräten. Erhöht möglicherweise Audiofehler.</string>
-    <string name="settings_title_direct_game_load">Spiele sofort laden</string>
-    <string name="settings_description_direct_game_load">(Experimentell) Reduziert Ladezeit und Cache-Nutzung auf unterstützten Konsolen.</string>
     <string name="settings_title_enable_rumble">Rumble</string>
     <string name="settings_description_enable_rumble">Rumble in unterstützten Spielen und Controllern aktivieren</string>
     <string name="settings_title_enable_device_rumble">Gerät-Rumble</string>
@@ -81,14 +78,6 @@
     <string name="game_context_menu_resume">Fortsetzen</string>
     <string name="game_context_menu_restart">Neustart</string>
     <string name="game_context_menu_create_shortcut">Zum Startbildschirm hinzufügen</string>
-    <string name="game_context_menu_add_custom_name">Eigenen Namen hinzufügen</string>
-    <string name="game_context_menu_remove_custom_name">Eigenen Namen entfernen</string>
-    <string name="game_context_menu_add_custom_artwork">Eigene Bild hinzufügen</string>
-    <string name="game_context_menu_remove_custom_artwork">Eigene Bild entfernen</string>
-    <string name="game_context_menu_custom_name_dialog_title">Eigenen Namen hinzufügen</string>
-    <string name="home_notification_title">Alle Benachrichtigungen aktivieren</string>
-    <string name="home_notification_message">Lemuroid verwendet Benachrichtigungen, um dich darüber zu informieren, wenn ein Spiel oder eine Operation im Hintergrund läuft.</string>
-    <string name="home_notification_action">Aktivieren</string>
     <string name="home_microphone_title">Mikrofon aktivieren</string>
     <string name="home_microphone_message">Nintendo DS Spiele können das Mikrofon verwenden, um einige Funktionen bereitzustellen.</string>
     <string name="home_microphone_action">Aktivieren</string>
@@ -160,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Controller sind zum Spielen erforderlich. Bitte eines verbinden.</string>
     <string name="game_edit_touch_controls_error_not_visible">Trenne dein Pad, um deine Touchsteuerungen zu bearbeiten</string>
     <string name="game_interactory_busy">Warte, bis der Vorgang abgeschlossen ist</string>
-    <string name="game_interactor_notification_permission_required">Bitte Benachrichtigungen von der Startseite erlauben um fortzufahren</string>
     <string name="game_process_another_game_running">Bitte das laufende Spiel beenden bevor ein neues gestartet wird</string>
     <string name="mobile_settings_help">Hilfe</string>
     <string name="mobile_settings_support">Unterstützung</string>
