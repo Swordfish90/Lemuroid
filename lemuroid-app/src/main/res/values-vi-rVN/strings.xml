@@ -53,8 +53,6 @@
     <string name="settings_description_advanced_settings">Hiển thị cài đặt nâng cao</string>
     <string name="settings_title_low_latency_audio">Ưu tiên âm thanh độ trễ thấp</string>
     <string name="settings_description_low_latency_audio">Giảm độ trễ âm thanh ở các thiết bị được hỗ trợ. Có thể làm tăng lỗi âm thanh.</string>
-    <string name="settings_title_direct_game_load">Trực tiếp tải trò chơi</string>
-    <string name="settings_description_direct_game_load">(Thử nghiệm) Giảm thời gian tải và sử dụng bộ nhớ cache trên bảng điều khiển được hỗ trợ.</string>
     <string name="settings_title_enable_rumble">Rumble</string>
     <string name="settings_description_enable_rumble">Bật rumble ở các trò chơi và tay cầm điều khiển được hỗ trợ</string>
     <string name="settings_title_enable_device_rumble">Rumble thiết bị</string>
@@ -77,9 +75,6 @@
     <string name="game_context_menu_resume">Tiếp tục</string>
     <string name="game_context_menu_restart">Bắt đầu lại</string>
     <string name="game_context_menu_create_shortcut">Ghim vào launcher</string>
-    <string name="home_notification_title">Bật thông báo</string>
-    <string name="home_notification_message">Lemuroid sử dụng thông báo để cho bạn biết khi có trò chơi hoặc hoạt động chạy trong nền.</string>
-    <string name="home_notification_action">Bật</string>
     <string name="home_empty_title">Chọn thư mục chứa ROM</string>
     <string name="home_empty_message">Lemuroid cần quét một thư mục chứa các tệp ROM.\nViệc này có thể sẽ mất tối đa một vài phút.</string>
     <string name="home_empty_action">Chọn thư mục</string>
