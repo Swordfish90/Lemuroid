@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Gelişmiş ayarları göster</string>
     <string name="settings_title_low_latency_audio">Düşük gecikmeli sesi tercih et</string>
     <string name="settings_description_low_latency_audio">Desteklenen cihazlarda ses gecikmesini azaltır ancak ses sorunları artabilir.</string>
-    <string name="settings_title_direct_game_load">Oyunları direkt yükle</string>
-    <string name="settings_description_direct_game_load">(Deneysel) Desteklenen konsollarda yükleme zamanını ve önbellek kullanımını azalt.</string>
     <string name="settings_title_enable_rumble">Titreşim</string>
     <string name="settings_description_enable_rumble">Destekleyen oyunlar ve kontrolcülerde titreşimi aç</string>
     <string name="settings_title_enable_device_rumble">Cihaz titreşimi</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Devam Et</string>
     <string name="game_context_menu_restart">Yeniden Başlat</string>
     <string name="game_context_menu_create_shortcut">Ana Ekrana Sabitle</string>
-    <string name="home_notification_title">Bildirimleri Aç</string>
-    <string name="home_notification_message">Lemuroid, bir oyun veya işlemin arka planda çalıştığını size bildirmek için bildirimleri kullanır.</string>
-    <string name="home_notification_action">Aç</string>
     <string name="home_microphone_title">Mikrofonu etkinleştir</string>
     <string name="home_microphone_message">Nintendo DS oyunları, bazı işlevleri sağlamak için mikrofonu kullanabilir.</string>
     <string name="home_microphone_action">Etkinleştir</string>
@@ -154,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Gamepad\'ler oynamak için gerekli. Lütfen birini bağlayın.</string>
     <string name="game_edit_touch_controls_error_not_visible">Dokunma kontrollerinizi düzenlemek için pad\'in bağlantısını kesin</string>
     <string name="game_interactory_busy">çalışmakta olan işlemlerin bitmesini bekleyin!</string>
-    <string name="game_interactor_notification_permission_required">Lütfen devam etmek için ana sayfadan bildirimlere izin verin</string>
     <string name="game_process_another_game_running">Lütfen başka bir oyun başlatmadan önce mevcut oyunu kapatın</string>
     <string name="mobile_settings_help">Yardım</string>
     <string name="mobile_settings_support">Destek</string>
