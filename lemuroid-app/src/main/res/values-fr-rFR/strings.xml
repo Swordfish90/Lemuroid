@@ -56,8 +56,6 @@
     <string name="settings_description_advanced_settings">Afficher les paramètres avancés</string>
     <string name="settings_title_low_latency_audio">Préférer l\'audio à faible latence</string>
     <string name="settings_description_low_latency_audio">Réduire la latence audio sur les périphériques supportés. Cela peut augmenter les bugs audio.</string>
-    <string name="settings_title_direct_game_load">Chargement direct du jeu</string>
-    <string name="settings_description_direct_game_load">(Expérimental) Réduire le temps de chargement et l\'utilisation du cache sur les consoles supportées.</string>
     <string name="settings_title_enable_rumble">Vibrations</string>
     <string name="settings_description_enable_rumble">Activer les vibrations dans les jeux et les contrôleurs pris en charge</string>
     <string name="settings_title_enable_device_rumble">Vibrations de l\'appareil</string>
@@ -80,9 +78,6 @@
     <string name="game_context_menu_resume">Reprendre</string>
     <string name="game_context_menu_restart">Redémarrer</string>
     <string name="game_context_menu_create_shortcut">Épingler à l\'accueil</string>
-    <string name="home_notification_title">Activer les notifications</string>
-    <string name="home_notification_message">Lemuroid utilise des notifications pour vous informer lorsqu\'un jeu ou une opération est en cours d\'exécution en arrière-plan.</string>
-    <string name="home_notification_action">Activer</string>
     <string name="home_microphone_title">Activer le microphone</string>
     <string name="home_microphone_message">Les jeux Nintendo DS peuvent utiliser le microphone pour fournir certaines fonctionnalités.</string>
     <string name="home_microphone_action">Activer</string>
@@ -154,7 +149,6 @@
     <string name="tv_game_message_missing_gamepad">Les manettes sont nécessaires pour jouer. Veuillez en connecter une.</string>
     <string name="game_edit_touch_controls_error_not_visible">Déconnectez votre manette pour modifier vos commandes tactiles</string>
     <string name="game_interactory_busy">Attendez que l\'opération se termine</string>
-    <string name="game_interactor_notification_permission_required">Veuillez activer les notifications de la page d\'accueil pour continuer</string>
     <string name="game_process_another_game_running">Veuillez fermer la partie en cours avant de commencer une autre</string>
     <string name="mobile_settings_help">Aide</string>
     <string name="mobile_settings_support">Soutien</string>
