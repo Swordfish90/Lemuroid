@@ -34,7 +34,6 @@
     <string name="settings_title_hd_mode">HD-режим</string>
     <string name="settings_description_hd_mode">Применять для постобработки фильтр масштабирования</string>
     <string name="settings_description_hd_quality">Настройка качества HD-режима</string>
-    <string name="settings_title_viewport_alignment">Выравнивание области просмотра</string>
     <string name="settings_title_immersive_mode">Режим погружения</string>
     <string name="settings_description_immersive_mode">Динамически меняет цвет фона в соответствие с изображением игры</string>
     <string name="settings_title_gamepad_settings">Внешние устройства</string>
@@ -57,8 +56,6 @@
     <string name="settings_description_advanced_settings">Показать дополнительные параметры</string>
     <string name="settings_title_low_latency_audio">Звук с низкой задержкой</string>
     <string name="settings_description_low_latency_audio">Снижает задержку звука на поддерживаемых устройствах. Может увеличить искажения звука.</string>
-    <string name="settings_title_direct_game_load">Прямая загрузка игры</string>
-    <string name="settings_description_direct_game_load">(Экспериментально) Уменьшает время загрузки и использование кэша для поддерживаемых консолей.</string>
     <string name="settings_title_enable_rumble">Вибрация</string>
     <string name="settings_description_enable_rumble">Включить отдачу для поддерживаемых игр и контроллеров</string>
     <string name="settings_title_enable_device_rumble">Вибрация устройства</string>
@@ -81,14 +78,6 @@
     <string name="game_context_menu_resume">Продолжить</string>
     <string name="game_context_menu_restart">Перезапустить</string>
     <string name="game_context_menu_create_shortcut">Закрепить в лаунчере</string>
-    <string name="game_context_menu_add_custom_name">Добавить собственное имя</string>
-    <string name="game_context_menu_remove_custom_name">Удалить пользовательское имя</string>
-    <string name="game_context_menu_add_custom_artwork">Добавить собственное изображение</string>
-    <string name="game_context_menu_remove_custom_artwork">Удалить пользовательское изображение</string>
-    <string name="game_context_menu_custom_name_dialog_title">Установить свое имя</string>
-    <string name="home_notification_title">Включить уведомления</string>
-    <string name="home_notification_message">Lemuroid использует уведомления, чтобы сообщить, когда игра или операция выполняется в фоновом режиме.</string>
-    <string name="home_notification_action">Включить</string>
     <string name="home_microphone_title">Включить микрофон</string>
     <string name="home_microphone_message">Игры Nintendo DS могут использовать микрофон для расширенных функций.</string>
     <string name="home_microphone_action">Включить</string>
@@ -128,9 +117,9 @@
     <string name="save_sync_notification_message">Это может занять несколько минут</string>
     <string name="game_running_notification_title_alternative">Игра запущена</string>
     <string name="game_running_notification_message">Обязательно сохраните свой прогресс</string>
-    <string name="game_loader_error_gl_incompatible">Это ядро требует версии OpenGL ES, которая не поддерживается вашим устройством.</string>
+    <string name="game_loader_error_gl_incompatible">Это ядро требует версию OpenGL ES, которая не поддерживается вашим устройством.</string>
     <string name="game_loader_error_load_game">При загрузке игры произошла ошибка. Убедитесь, что ROM поддерживается Lemuroid и запустите повторное сканирование игр.</string>
-    <string name="game_loader_error_save">Что-то пошло не так с вашим файлом сохранения. Если проблема не исчезает, попробуйте отключить автосохранение.</string>
+    <string name="game_loader_error_save">Произошла ошибка с вашим файлом сохранения. Если проблема не исчезает, попробуйте отключить автосохранение.</string>
     <string name="game_loader_error_unsupported_architecture">Это ядро не поддерживается вашим устройством.</string>
     <string name="game_loader_error_generic">Произошла ошибка. Попробуйте следующее:\n
         \n\u2022 Отключите автосохранение и перезапустите игру
@@ -157,10 +146,9 @@
     <string name="shortcut_binding_update_title">Привязка \"Сочетания клавиш %1$s\"</string>
     <string name="shortcut_binding_update_description">Нажмите первую, затем вторую кнопки, чтобы назначить сочетание клавиш для действия «%1$s»</string>
     <string name="tv_search_results">Игры</string>
-    <string name="tv_game_message_missing_gamepad">Для игры необходимы геймпады. Пожалуйста, подключите один.</string>
+    <string name="tv_game_message_missing_gamepad">Для игры необходимы контроллеры. Пожалуйста, подключите один.</string>
     <string name="game_edit_touch_controls_error_not_visible">Отключите геймпад для настройки экранного управления</string>
     <string name="game_interactory_busy">Дождитесь завершения текущих операций</string>
-    <string name="game_interactor_notification_permission_required">Для продолжения включите уведомления на главном экране</string>
     <string name="game_process_another_game_running">Пожалуйста, закройте текущую игру перед началом другой</string>
     <string name="mobile_settings_help">Помощь</string>
     <string name="mobile_settings_support">Поддержка</string>
@@ -185,8 +173,8 @@
     <string name="viewport_alignment_names_center">Центр</string>
     <string name="viewport_alignment_names_bottom">Внизу</string>
     <string name="haptic_feedback_mode_names_none">Нет</string>
-    <string name="haptic_feedback_mode_names_press">При нажатии</string>
-    <string name="haptic_feedback_mode_names_press_release">При нажатии и отпускании</string>
+    <string name="haptic_feedback_mode_names_press">Нажать</string>
+    <string name="haptic_feedback_mode_names_press_release">Нажать и отпустить</string>
     <string name="tilt_configuration_disabled">Откл.</string>
     <string name="tilt_configuration_cross">DPAD</string>
     <string name="tilt_configuration_analog_left">Левый стик</string>
