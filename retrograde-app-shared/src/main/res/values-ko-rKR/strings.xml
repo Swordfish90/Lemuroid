@@ -16,6 +16,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">TV 효과</string>
     <string name="setting_stella_crop_hoverscan">가로 오버스캔 잘라내기</string>
+    <string name="setting_snes9x_overscan">오버스캔 잘라내기</string>
     <string name="setting_fceumm_overscan_h">가로 오버스캔 잘라내기</string>
     <string name="setting_fceumm_overscan_v">세로 오버스캔 잘라내기</string>
     <string name="setting_fceumm_nospritelimit">스프라이트 제한 없애기</string>
@@ -43,6 +44,9 @@
     <string name="setting_ppsspp_frameskip">프레임 스킵</string>
     <string name="setting_ppsspp_cpu_core">다이내믹 리컴파일러</string>
     <string name="setting_ppsspp_internal_resolution">해상도</string>
+    <string name="setting_armsx2_upscale">해상도</string>
+    <string name="setting_armsx2_blending_accuracy">혼합 정확도</string>
+    <string name="setting_dolphin_efb_scale">해상도</string>
     <string name="setting_ppsspp_texture_scaling_level">텍스쳐 스케일링 수준</string>
     <string name="setting_ppsspp_texture_scaling_type">텍스쳐 스케일링 형식</string>
     <string name="setting_ppsspp_texture_filtering">텍스쳐 필터링</string>
