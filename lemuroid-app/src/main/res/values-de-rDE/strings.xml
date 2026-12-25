@@ -21,6 +21,10 @@
     <string name="show_all">Alle anzeigen</string>
     <string name="back">Zurück</string>
     <string name="close">Schließen</string>
+    <string name="discard_unsaved_changes_title">Ungespeicherte Änderungen verwerfen?</string>
+    <string name="discard_unsaved_changes_message">Sie haben Änderungen, die verworfen werden, wenn Sie schließen.</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="discard">Verwerfen</string>
     <string name="game_page_search_suggestion">Spielsuche</string>
     <string name="settings_category_general">Allgemein</string>
     <string name="settings_category_input">Eingabe</string>
@@ -34,6 +38,9 @@
     <string name="settings_title_hd_mode">HD-Modus</string>
     <string name="settings_description_hd_mode">Hochskalierungsfilter nach Bearbeitung anwenden</string>
     <string name="settings_description_hd_quality">Qualität des HD-Modus anpassen</string>
+    <string name="reset_bottom_space">Reservierten unteren Raum Bereich</string>
+    <string name="settings_title_bottom_space">Reservierter unterer Bereich</string>
+    <string name="settings_description_bottom_space">Platz für einen Controller reservieren</string>
     <string name="settings_title_immersive_mode">Immersive-Modus</string>
     <string name="settings_description_immersive_mode">Dynamische Farben des Hintergrunds basierend auf Spielvisuellen</string>
     <string name="settings_title_gamepad_settings">Externe Geräte</string>
@@ -41,11 +48,14 @@
     <string name="settings_retropad_button_name">RetroPad %1$s</string>
     <string name="settings_gamepad_category_enabled">Aktivierte Geräte</string>
     <string name="settings_gamepad_category_general">Allgemein</string>
+    <string name="settings_gamepad_analog_diagonal_boost">Analoge Signale verstärken</string>
+    <string name="settings_gamepad_analog_diagonal_boost_summary">Hilft Spielen volle diagonale Bewegung mit kreisförmigen, analogen Sticks zu erreichen</string>
     <string name="settings_gamepad_title_reset_bindings">Zuordnungen zurücksetzen</string>
     <string name="settings_gamepad_title_game_menu">Menü</string>
     <string name="settings_title_open_cores_selection">Kerne ändern</string>
     <string name="settings_description_open_cores_selection">Wähle aus, welcher Kern einem System zugeordnet ist</string>
     <string name="settings_core_selection_ds_info">DeSmuME ist veraltet und wird bald entfernt. Speichern Sie im Spiel und wechseln Sie dann zu melonDS: Im Spiel spart das Laden dort automatisch, aber der Zustand bleibt auf dem Kern, der sie geschaffen hat.</string>
+    <string name="settings_core_selection_3ds_info">Citra ist veraltet und wird in einem zukünftigen Update entfernt. Die Speicherstände werden nicht auf Azahar übertragen.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Zeige erkannte und unterstützte BIOS-Dateien</string>
     <string name="settings_bios_category_detected">Detected</string>
