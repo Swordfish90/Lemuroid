@@ -56,6 +56,8 @@
     <string name="settings_description_open_cores_selection">Wähle aus, welcher Kern einem System zugeordnet ist</string>
     <string name="settings_core_selection_ds_info">DeSmuME ist veraltet und wird bald entfernt. Speichern Sie im Spiel und wechseln Sie dann zu melonDS: Im Spiel spart das Laden dort automatisch, aber der Zustand bleibt auf dem Kern, der sie geschaffen hat.</string>
     <string name="settings_core_selection_3ds_info">Citra ist veraltet und wird in einem zukünftigen Update entfernt. Die Speicherstände werden nicht auf Azahar übertragen.</string>
+    <string name="settings_core_selection_desmume_warning">Dieser Kern wird in einem zukünftigen Update entfernt. Wechsle zu melonDS. Speicherstände im Spiel werden automatisch übertragen, aber manuelle Spielstände nicht.</string>
+    <string name="settings_core_selection_citra_warning">Dieser Kern wird in einem zukünftigen Update entfernt. Wechsle zu Azahar. Die Speicherstände werden nicht übertragen.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Zeige erkannte und unterstützte BIOS-Dateien</string>
     <string name="settings_bios_category_detected">Detected</string>
@@ -95,6 +97,7 @@
     <string name="home_empty_message">Lemuroid muss ein Verzeichnis mit ROM Dateien scannen.\nDies kann einige Minuten dauern.</string>
     <string name="home_empty_action">Verzeichnis wählen</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME wird bald ausscheiden</string>
+    <string name="home_notification_change_core_action">Kern ändern</string>
     <string name="home_notification_desmume_deprecated_message">Sparen Sie im Spiel, wechseln Sie zu MelonDS und Ihr Fortschritt wird übertragen. Spart Staaten bleiben an DeSmuME gebunden.</string>
     <string name="home_notification_desmume_deprecated_action">Zu MelonDS wechseln</string>
     <string name="game_menu_save">Speichern</string>
