@@ -8,12 +8,12 @@
     <string name="recent">Останні</string>
     <string name="favorites">Обране</string>
     <string name="discover">Огляд</string>
-    <string name="rescan">Сканувати знову</string>
+    <string name="rescan">Пересканувати</string>
     <string name="stop">Зупинити</string>
     <string name="none">Нiчого</string>
     <string name="directory">Каталог</string>
-    <string name="display_filter">Відобразити фільтр</string>
-    <string name="roms">Прошивки</string>
+    <string name="display_filter">Фільтр зображення</string>
+    <string name="roms">ROMs</string>
     <string name="ok">ОК</string>
     <string name="cancel">Скасувати</string>
     <string name="settings">Налаштування</string>
@@ -149,6 +149,7 @@
     <string name="tv_game_message_missing_gamepad">Для гри потрібен ґеймпад. Будь ласка, під\'єднайте його.</string>
     <string name="game_edit_touch_controls_error_not_visible">Від\'єднайте ґеймпад для редагування сенсорних кнопок</string>
     <string name="game_interactory_busy">Дочекайтеся завершення операції</string>
+    <string name="game_process_another_game_running">Будь ласка, закрийте поточну гру, перш ніж розпочати іншу</string>
     <string name="mobile_settings_help">Допомога</string>
     <string name="mobile_settings_support">Підтримка</string>
     <string name="lemuroid_help_content"><![CDATA[        <b>&#8226;Як я використовую Лемуроїд?</b><br/>
@@ -167,6 +168,9 @@
     <string name="shader_filter_names_smooth">Згладжений</string>
     <string name="shader_filter_names_crt">Ефект \"старого\" телевізора</string>
     <string name="shader_filter_names_lcd">LCD дисплей</string>
+    <string name="viewport_alignment_names_top">Вгорі</string>
+    <string name="viewport_alignment_names_center">Центр</string>
+    <string name="viewport_alignment_names_bottom">Знизу</string>
     <string name="haptic_feedback_mode_names_none">Відсутньо</string>
     <string name="haptic_feedback_mode_names_press">Натисніть</string>
     <string name="haptic_feedback_mode_names_press_release">Натисніть &amp; відпустіть</string>

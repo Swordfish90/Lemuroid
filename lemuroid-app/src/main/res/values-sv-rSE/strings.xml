@@ -149,6 +149,7 @@
     <string name="tv_game_message_missing_gamepad">En handkontroll krävs för att spela. Vänligen anslut en.</string>
     <string name="game_edit_touch_controls_error_not_visible">Koppla ifrån din handkontroll för att ändra dina touchkontroller</string>
     <string name="game_interactory_busy">Vänta på att de pågående operationerna slutförs</string>
+    <string name="game_process_another_game_running">Stäng det aktuella spelet innan du startar ett annat</string>
     <string name="mobile_settings_help">Hjälp</string>
     <string name="mobile_settings_support">Support</string>
     <string name="lemuroid_help_content"><![CDATA[        <b>&#8226;Hur använder jag Lemuroid?</b><br/>
@@ -168,6 +169,9 @@
     <string name="shader_filter_names_smooth">Mjuk</string>
     <string name="shader_filter_names_crt">CRT</string>
     <string name="shader_filter_names_lcd">LCD</string>
+    <string name="viewport_alignment_names_top">Överst</string>
+    <string name="viewport_alignment_names_center">Mitten</string>
+    <string name="viewport_alignment_names_bottom">Nederst</string>
     <string name="haptic_feedback_mode_names_none">Ingen</string>
     <string name="haptic_feedback_mode_names_press">Tryck</string>
     <string name="haptic_feedback_mode_names_press_release">Tryck &amp; släpp</string>

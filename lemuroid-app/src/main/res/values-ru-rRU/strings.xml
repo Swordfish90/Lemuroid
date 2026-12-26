@@ -12,7 +12,7 @@
     <string name="stop">Остановить</string>
     <string name="none">Нет</string>
     <string name="directory">Каталог</string>
-    <string name="display_filter">Фильтр изображения</string>
+    <string name="display_filter">Фильтр отображения</string>
     <string name="roms">ROM\'ы</string>
     <string name="ok">ОК</string>
     <string name="cancel">Отмена</string>
@@ -22,9 +22,9 @@
     <string name="back">Назад</string>
     <string name="close">Закрыть</string>
     <string name="game_page_search_suggestion">Поиск игр</string>
-    <string name="settings_category_general">Общие</string>
+    <string name="settings_category_general">Общее</string>
     <string name="settings_category_input">Ввод</string>
-    <string name="settings_category_misc">Прочее</string>
+    <string name="settings_category_misc">Разное</string>
     <string name="settings_title_enable_autosave">Автосохранение</string>
     <string name="settings_description_enable_autosave">Сохранять состояние при выходе через меню игры</string>
     <string name="settings_title_enable_touch_feedback">Вибрация при нажатии</string>
@@ -149,7 +149,7 @@
     <string name="tv_game_message_missing_gamepad">Для игры необходимы контроллеры. Пожалуйста, подключите один.</string>
     <string name="game_edit_touch_controls_error_not_visible">Отключите геймпад для настройки экранного управления</string>
     <string name="game_interactory_busy">Дождитесь завершения текущих операций</string>
-    <string name="game_process_another_game_running">Пожалуйста, закройте текущую игру перед запуском новой</string>
+    <string name="game_process_another_game_running">Пожалуйста, закройте текущую игру перед началом другой</string>
     <string name="mobile_settings_help">Помощь</string>
     <string name="mobile_settings_support">Поддержка</string>
     <string name="lemuroid_help_content"><![CDATA[        <b>&#8226;Как пользоваться Lemuroid?</b><br/>
@@ -169,6 +169,9 @@
     <string name="shader_filter_names_smooth">Мягкий</string>
     <string name="shader_filter_names_crt">ЭЛТ</string>
     <string name="shader_filter_names_lcd">ЖК</string>
+    <string name="viewport_alignment_names_top">Вверху</string>
+    <string name="viewport_alignment_names_center">Центр</string>
+    <string name="viewport_alignment_names_bottom">Внизу</string>
     <string name="haptic_feedback_mode_names_none">Нет</string>
     <string name="haptic_feedback_mode_names_press">Нажать</string>
     <string name="haptic_feedback_mode_names_press_release">Нажать и отпустить</string>

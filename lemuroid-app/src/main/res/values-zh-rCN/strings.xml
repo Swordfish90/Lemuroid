@@ -32,7 +32,7 @@
     <string name="settings_title_hd_quality">高清模式</string>
     <string name="settings_title_maximum_cache_usage">缓存大小限制</string>
     <string name="settings_title_hd_mode">高清模式</string>
-    <string name="settings_description_hd_mode">使用\'后处理提升\'滤镜</string>
+    <string name="settings_description_hd_mode">使用后处理提升滤镜</string>
     <string name="settings_description_hd_quality">调整高清模式的质量</string>
     <string name="settings_title_immersive_mode">沉浸模式</string>
     <string name="settings_description_immersive_mode">动态颜色基于游戏视觉背景</string>
@@ -85,8 +85,8 @@
     <string name="home_empty_message">Lemuroid 需要扫描一个包含 ROM 文件的目录。\n这可能需要几分钟的时间。</string>
     <string name="home_empty_action">选择目录</string>
     <string name="home_notification_desmume_deprecated_title">Désmume 即将退出</string>
-    <string name="home_notification_desmume_deprecated_message">在游戏中保存，切换到melondDS，进度将会传输。保存状态将保持与 DeSmuME 的绑定。</string>
-    <string name="home_notification_desmume_deprecated_action">切换到熔化</string>
+    <string name="home_notification_desmume_deprecated_message">在游戏中保存，切换到 melondDS，进度将会传输。保存状态将保持与 DeSmuME 的绑定。</string>
+    <string name="home_notification_desmume_deprecated_action">切换到 melondDS</string>
     <string name="game_menu_save">保存</string>
     <string name="game_menu_load">载入</string>
     <string name="game_menu_restart">重新开始</string>
@@ -149,6 +149,7 @@
     <string name="tv_game_message_missing_gamepad">需要手柄才能玩。 请连接手柄。</string>
     <string name="game_edit_touch_controls_error_not_visible">您需要断开手柄来编辑您的触摸控制</string>
     <string name="game_interactory_busy">等待进行中的操作完成</string>
+    <string name="game_process_another_game_running">请先关闭当前游戏，再启动另一个</string>
     <string name="mobile_settings_help">帮助</string>
     <string name="mobile_settings_support">支持</string>
     <string name="lemuroid_help_content"><![CDATA[        <b>&#8226;我如何使用 Lemuroid？</b><br/>
