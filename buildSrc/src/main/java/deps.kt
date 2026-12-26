@@ -3,7 +3,7 @@ object deps {
     object android {
         const val targetSdkVersion  = 36
         const val compileSdkVersion = 37
-        const val minSdkVersion     = 23
+        const val minSdkVersion     = 24
         const val buildToolsVersion = "36.0.0"
     }
 
@@ -23,7 +23,7 @@ object deps {
         const val serialization   = "1.2.2"
         const val fragment        = "1.5.1"
         const val activity        = "1.7.2"
-        const val libretrodroid   = "45e716fcc"
+        const val libretrodroid   = "ff29deb25"
         const val composeBom      = "2026.06.01"
         const val padkit          = "1.0.0-beta1"
 
