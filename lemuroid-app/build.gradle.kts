@@ -13,7 +13,7 @@ plugins {
 android {
     sourceSets.maybeCreate("freeDynamic").assets.srcDir(layout.buildDirectory.dir("generated/core-hashes").get().asFile)
     defaultConfig {
-        versionCode = 256
+        versionCode = 257
         versionName = "1.18.0" // Always remember to update Cores Tag!
         applicationId = "com.swordfish.lemuroid"
     }
