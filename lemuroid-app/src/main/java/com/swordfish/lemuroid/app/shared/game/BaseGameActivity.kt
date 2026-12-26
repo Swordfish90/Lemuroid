@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.game.GameActivity
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
@@ -22,6 +23,9 @@ import com.swordfish.lemuroid.app.shared.coreoptions.CoreOption
 import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSideEffects
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
+import com.swordfish.lemuroid.app.shared.netplay.NetplayGameSession
+import com.swordfish.lemuroid.app.shared.netplay.NetplayLaunchInfo
+import com.swordfish.lemuroid.app.shared.netplay.NetplayRuntime
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.tv.game.TVGameActivity
@@ -97,6 +101,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         systemCoreConfig = intent.getSerializableExtra(EXTRA_SYSTEM_CORE_CONFIG) as SystemCoreConfig
         system = GameSystem.findById(game.systemId)
 
+        (intent.getSerializableExtra(EXTRA_NETPLAY) as? NetplayLaunchInfo)?.let {
+            if (NetplayRuntime.session == null) {
+                NetplayRuntime.session = NetplayGameSession(applicationContext, it)
+            }
+        }
+
         val viewModel by viewModels<BaseGameScreenViewModel> {
             BaseGameScreenViewModel.Factory(
                 applicationContext,
@@ -147,6 +157,17 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         )
 
         initialiseFlows()
+
+        NetplayRuntime.session?.let { shared ->
+            lifecycleScope.launch {
+                shared.ended.collect { end ->
+                    if (end != null) {
+                        displayToast(R.string.netplay_game_ended)
+                        baseGameScreenViewModel.requestFinish()
+                    }
+                }
+            }
+        }
     }
 
     @Composable
@@ -423,6 +444,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         private const val EXTRA_LOAD_SAVE = "LOAD_SAVE"
         private const val EXTRA_LEANBACK = "LEANBACK"
         private const val EXTRA_SYSTEM_CORE_CONFIG = "EXTRA_SYSTEM_CORE_CONFIG"
+        private const val EXTRA_NETPLAY = "EXTRA_NETPLAY"
 
         const val REQUEST_PLAY_GAME = 1001
         const val PLAY_GAME_RESULT_SESSION_DURATION = "PLAY_GAME_RESULT_SESSION_DURATION"
@@ -439,6 +461,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             game: Game,
             loadSave: Boolean,
             useLeanback: Boolean,
+            netplay: NetplayLaunchInfo? = null,
         ) {
             val gameActivity =
                 if (useLeanback) {
@@ -452,6 +475,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     putExtra(EXTRA_LOAD_SAVE, loadSave)
                     putExtra(EXTRA_LEANBACK, useLeanback)
                     putExtra(EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
+                    if (netplay != null) putExtra(EXTRA_NETPLAY, netplay)
                 },
                 REQUEST_PLAY_GAME,
             )

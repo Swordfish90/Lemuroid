@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelRetroGameView
+import com.swordfish.lemuroid.app.shared.netplay.NetplayOverlay
 
 @Composable
 fun BaseGameScreen(
@@ -31,7 +32,10 @@ fun BaseGameScreen(
             gameState is GameViewModelRetroGameView.GameState.Ready
 
     if (isGameReady) {
-        gameScreen(viewModel)
+        Box(modifier = Modifier.fillMaxSize()) {
+            gameScreen(viewModel)
+            viewModel.netplay?.let { NetplayOverlay(it) }
+        }
     } else {
         Box(
             modifier = Modifier.fillMaxSize(),

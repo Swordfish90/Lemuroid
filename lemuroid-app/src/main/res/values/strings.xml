@@ -279,7 +279,6 @@
     <string name="netplay_state_handshaking">Connected to %1$s. Checking the game…</string>
     <string name="netplay_state_ready">Ready! Connected with %1$s</string>
     <string name="netplay_state_latency">Latency: %1$d ms</string>
-    <string name="netplay_state_ready_note">Both phones have the same game. Playing together will be enabled in a future update.</string>
     <string name="netplay_mismatch_system">You picked games from different consoles.</string>
     <string name="netplay_mismatch_rom">The game files are not identical. Both players need the exact same file.</string>
     <string name="netplay_mismatch_version">The other phone uses an incompatible version of the app.</string>
@@ -291,4 +290,17 @@
     <string name="netplay_leave">Leave</string>
     <string name="netplay_cancel">Cancel</string>
     <string name="netplay_try_again">Try again</string>
+    <string name="netplay_game_save">Save game</string>
+    <string name="netplay_game_load">Load game</string>
+    <string name="netplay_game_saved">Shared game saved</string>
+    <string name="netplay_game_save_failed">Could not save the game</string>
+    <string name="netplay_game_loaded">Saved game loaded for both players</string>
+    <string name="netplay_game_nothing_saved">There is no saved game yet</string>
+    <string name="netplay_game_syncing">Syncing both phones…</string>
+    <string name="netplay_game_waiting">Waiting for the other player…</string>
+    <string name="netplay_game_reconnecting">Connection lost. Reconnecting…</string>
+    <string name="netplay_game_ended">The shared game ended</string>
+    <string name="netplay_start_game">Start playing</string>
+    <string name="netplay_state_ready_note_host">Both phones have the same game. Press start when you are ready.</string>
+    <string name="netplay_state_ready_note_guest">Both phones have the same game. Waiting for the host to start…</string>
 </resources>

@@ -218,7 +218,6 @@
     <string name="netplay_state_handshaking">Conectado con %1$s. Revisando el juego…</string>
     <string name="netplay_state_ready">¡Listo! Conectado con %1$s</string>
     <string name="netplay_state_latency">Latencia: %1$d ms</string>
-    <string name="netplay_state_ready_note">Los dos celulares tienen el mismo juego. Jugar juntos se habilitará en una próxima actualización.</string>
     <string name="netplay_mismatch_system">Eligieron juegos de consolas distintas.</string>
     <string name="netplay_mismatch_rom">Los archivos del juego no son idénticos. Los dos necesitan exactamente el mismo archivo.</string>
     <string name="netplay_mismatch_version">El otro celular usa una versión de la app incompatible.</string>
@@ -230,4 +229,17 @@
     <string name="netplay_leave">Salir</string>
     <string name="netplay_cancel">Cancelar</string>
     <string name="netplay_try_again">Reintentar</string>
+    <string name="netplay_game_save">Guardar partida</string>
+    <string name="netplay_game_load">Cargar partida</string>
+    <string name="netplay_game_saved">Partida compartida guardada</string>
+    <string name="netplay_game_save_failed">No se pudo guardar la partida</string>
+    <string name="netplay_game_loaded">Partida guardada cargada para los dos</string>
+    <string name="netplay_game_nothing_saved">Todavía no hay una partida guardada</string>
+    <string name="netplay_game_syncing">Sincronizando los dos celulares…</string>
+    <string name="netplay_game_waiting">Esperando al otro jugador…</string>
+    <string name="netplay_game_reconnecting">Se perdió la conexión. Reconectando…</string>
+    <string name="netplay_game_ended">Terminó la partida compartida</string>
+    <string name="netplay_start_game">Empezar a jugar</string>
+    <string name="netplay_state_ready_note_host">Los dos celulares tienen el mismo juego. Toca empezar cuando estén listos.</string>
+    <string name="netplay_state_ready_note_guest">Los dos celulares tienen el mismo juego. Esperando que el anfitrión empiece…</string>
 </resources>

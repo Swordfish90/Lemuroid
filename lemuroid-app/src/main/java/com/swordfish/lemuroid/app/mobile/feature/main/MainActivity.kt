@@ -83,6 +83,9 @@ import javax.inject.Inject
 @OptIn(DelicateCoroutinesApi::class)
 class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @Inject
+    lateinit var gameLauncher: GameLauncher
+
+    @Inject
     lateinit var gameLaunchTaskHandler: GameLaunchTaskHandler
 
     @Inject
@@ -314,6 +317,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     composable(MainRoute.NETPLAY) {
                         NetplayScreen(
                             modifier = Modifier.padding(padding),
+                            onLaunchGame = { game, info ->
+                                gameLauncher.launchGameAsync(this@MainActivity, game, false, false, info)
+                            },
                             viewModel =
                                 viewModel(
                                     factory =

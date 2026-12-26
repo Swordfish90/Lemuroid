@@ -10,6 +10,7 @@ import com.swordfish.lemuroid.BuildConfig
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.shared.game.ShaderChooser
+import com.swordfish.lemuroid.app.shared.netplay.NetplayRuntime
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
 import com.swordfish.lemuroid.common.coroutines.MutableStateProperty
@@ -162,6 +163,9 @@ class GameViewModelRetroGameView(
     ): Pair<GameLoader.GameData, GLRetroView> {
         val currentState = gameState.value
         if (currentState !is GameState.Loaded) throw IllegalStateException("Game is not loaded.")
+
+        // Playing together: the cartridge's battery save of this phone must not leak into the shared game.
+        if (NetplayRuntime.session != null) currentState.retroViewData.saveRAMState = null
 
         val result =
             GLRetroView(context, currentState.retroViewData)

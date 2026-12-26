@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.netplay.NetplayViewModel.GameCheck
 import com.swordfish.lemuroid.app.mobile.feature.netplay.NetplayViewModel.Medium
+import com.swordfish.lemuroid.app.shared.netplay.NetplayLaunchInfo
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.netplay.protocol.MismatchReason
 import com.swordfish.lemuroid.netplay.protocol.PeerRole
@@ -54,9 +56,19 @@ import com.swordfish.lemuroid.netplay.transport.DEFAULT_TCP_PORT
 fun NetplayScreen(
     modifier: Modifier = Modifier,
     viewModel: NetplayViewModel,
+    onLaunchGame: (Game, NetplayLaunchInfo) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    val launch = state.launch
+    val launchGame = state.selectedGame
+    LaunchedEffect(launch) {
+        if (launch != null && launchGame != null) {
+            onLaunchGame(launchGame, launch)
+            viewModel.onGameLaunched()
+        }
+    }
 
     var joining by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf("") }
@@ -229,6 +241,7 @@ fun NetplayScreen(
                         joining = false
                         viewModel.leave()
                     },
+                    onStart = { viewModel.startGame() },
                 )
             }
         }
@@ -332,6 +345,7 @@ private fun JoinWifi(
 private fun SessionCard(
     state: NetplayViewModel.UiState,
     onLeave: () -> Unit,
+    onStart: () -> Unit,
 ) {
     val session = state.session ?: return
 
@@ -351,10 +365,21 @@ private fun SessionCard(
                     session.roundTripMillis?.let {
                         Text(stringResource(R.string.netplay_state_latency, it))
                     }
+                    val isHost = state.role == PeerRole.HOST
                     Text(
-                        text = stringResource(R.string.netplay_state_ready_note),
+                        text =
+                            stringResource(
+                                if (isHost) {
+                                    R.string.netplay_state_ready_note_host
+                                } else {
+                                    R.string.netplay_state_ready_note_guest
+                                },
+                            ),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    if (isHost) {
+                        Button(onClick = onStart) { Text(stringResource(R.string.netplay_start_game)) }
+                    }
                 }
                 is SessionState.Mismatch -> ErrorText(mismatchMessage(session.reason))
                 is SessionState.Failed -> ErrorText(errorMessage(session.error))

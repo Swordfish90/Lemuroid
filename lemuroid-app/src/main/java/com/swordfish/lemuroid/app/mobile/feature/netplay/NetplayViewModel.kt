@@ -7,10 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.shared.netplay.NetplayLaunchInfo
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.storage.RomFiles
+import com.swordfish.lemuroid.netplay.protocol.NetplayMessage
 import com.swordfish.lemuroid.netplay.protocol.PeerRole
 import com.swordfish.lemuroid.netplay.rom.GameFingerprint
 import com.swordfish.lemuroid.netplay.rom.RomFingerprint
@@ -20,6 +22,7 @@ import com.swordfish.lemuroid.netplay.transport.BluetoothClientProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothHostProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothSupport
 import com.swordfish.lemuroid.netplay.transport.ConnectionProvider
+import com.swordfish.lemuroid.netplay.transport.DEFAULT_TCP_PORT
 import com.swordfish.lemuroid.netplay.transport.LocalAddress
 import com.swordfish.lemuroid.netplay.transport.NetworkAddresses
 import com.swordfish.lemuroid.netplay.transport.PairedDevice
@@ -78,6 +81,8 @@ class NetplayViewModel(
         val hostPort: Int? = null,
         val pairedDevices: List<PairedDevice> = emptyList(),
         val suggestedAddress: String = "",
+        /** Set when it's time to open the game; the screen launches it and calls [onGameLaunched]. */
+        val launch: NetplayLaunchInfo? = null,
         @StringRes val message: Int? = null,
     )
 
@@ -87,6 +92,11 @@ class NetplayViewModel(
     private var checkJob: Job? = null
     private val sessionLock = Any()
     private var session: NetplaySession? = null
+
+    // How the current session connects, to repeat it from the game process.
+    private var connectAddress: String? = null
+    private var connectPort: Int = DEFAULT_TCP_PORT
+    private var connectBluetoothAddress: String? = null
 
     // Callbacks of a session we already left must not touch the screen anymore.
     @Volatile
@@ -200,6 +210,7 @@ class NetplayViewModel(
                             _uiState.update { it.copy(message = R.string.netplay_port_in_use) }
                             return@launch
                         }
+                    connectPort = port
                     begin(provider, PeerRole.HOST, fingerprint, port, NetworkAddresses.localAddresses())
                 }
             }
@@ -218,6 +229,9 @@ class NetplayViewModel(
             return
         }
 
+        connectAddress = address.host
+        connectPort = address.port
+        connectBluetoothAddress = null
         begin(TcpClientProvider(address.host, address.port), PeerRole.GUEST, fingerprint)
     }
 
@@ -233,7 +247,44 @@ class NetplayViewModel(
                 return
             }
 
+        connectBluetoothAddress = deviceAddress
+        connectAddress = null
         begin(BluetoothClientProvider(device), PeerRole.GUEST, fingerprint)
+    }
+
+    /** Host: tells the guest to open the game and opens it here too. */
+    fun startGame() {
+        val current = session ?: return
+        if (_uiState.value.role != PeerRole.HOST) return
+        if (current.sendGameMessage(NetplayMessage.StartGame)) {
+            prepareLaunch()
+        } else {
+            _uiState.update { it.copy(message = R.string.netplay_error_lost) }
+        }
+    }
+
+    private fun prepareLaunch() {
+        val state = _uiState.value
+        val fingerprint = readyFingerprint() ?: return
+        val role = state.role ?: return
+        val info =
+            NetplayLaunchInfo(
+                isHost = role == PeerRole.HOST,
+                bluetooth = state.medium == Medium.BLUETOOTH,
+                address = connectAddress,
+                port = connectPort,
+                bluetoothAddress = connectBluetoothAddress,
+                systemId = fingerprint.systemId,
+                sizeBytes = fingerprint.sizeBytes,
+                sha256 = fingerprint.sha256,
+                playerName = Build.MODEL ?: "Android",
+            )
+        _uiState.update { it.copy(launch = info) }
+    }
+
+    /** The game process takes over the connection: the lobby one must go away. */
+    fun onGameLaunched() {
+        leave()
     }
 
     fun leave() {
@@ -243,7 +294,14 @@ class NetplayViewModel(
             session = null
         }
         _uiState.update {
-            it.copy(role = null, session = null, hostPort = null, hostAddresses = emptyList(), message = null)
+            it.copy(
+                role = null,
+                session = null,
+                hostPort = null,
+                hostAddresses = emptyList(),
+                message = null,
+                launch = null,
+            )
         }
     }
 
@@ -297,6 +355,10 @@ class NetplayViewModel(
             session = created
         }
 
+        created.onGameMessage = { message ->
+            if (message == NetplayMessage.StartGame && currentGenerationIs(created)) prepareLaunch()
+        }
+
         _uiState.update {
             it.copy(
                 role = role,
@@ -308,6 +370,8 @@ class NetplayViewModel(
         }
         created.start()
     }
+
+    private fun currentGenerationIs(candidate: NetplaySession) = synchronized(sessionLock) { session === candidate }
 
     override fun onCleared() {
         checkJob?.cancel()

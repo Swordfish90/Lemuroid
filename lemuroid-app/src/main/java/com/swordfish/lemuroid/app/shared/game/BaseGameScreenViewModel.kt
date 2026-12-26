@@ -20,6 +20,7 @@ import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSideEffects
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTilt
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
+import com.swordfish.lemuroid.app.shared.netplay.NetplayRuntime
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
@@ -144,6 +145,9 @@ class BaseGameScreenViewModel(
 
     val loadingState = MutableStateFlow(false)
 
+    /** Not null while playing together with another phone. */
+    val netplay get() = NetplayRuntime.session
+
     private inline fun withLoading(block: () -> Unit) {
         loadingState.value = true
         block()
@@ -182,6 +186,12 @@ class BaseGameScreenViewModel(
         lifecycle: LifecycleOwner,
     ): GLRetroView {
         val (gameData, result) = retroGameView.createRetroView(context, lifecycle)
+        val shared = netplay
+        if (shared != null) {
+            // Both phones must start from the same point: the host sends its state once connected.
+            shared.attach(result)
+            return result
+        }
         viewModelScope.launch {
             gameData.quickSaveData?.let {
                 saves.restoreAutoSaveAsync(it)
@@ -238,37 +248,37 @@ class BaseGameScreenViewModel(
     }
 
     suspend fun saveSlot(index: Int) {
-        if (loadingState.value) return
+        if (loadingState.value || netplay != null) return
         withLoading {
             saves.saveSlot(index)
         }
     }
 
     suspend fun loadSlot(index: Int) {
-        if (loadingState.value) return
+        if (loadingState.value || netplay != null) return
         withLoading {
             saves.loadSlot(index)
         }
     }
 
     fun saveQuickSave() {
-        Timber.d("Saving quick save")
-        if (loadingState.value) return
+        Timber.d("quick save")
+        if (loadingState.value || netplay != null) return
         withLoading {
             saves.saveQuickSave()
         }
     }
 
     fun loadQuickSave() {
-        Timber.d("Loading quick save")
-        if (loadingState.value) return
+        Timber.d("quick save")
+        if (loadingState.value || netplay != null) return
         withLoading {
             saves.loadQuickSave()
         }
     }
 
     fun toggleFastForward() {
-        Timber.d("Loading quick save")
+        if (netplay != null) return
         retroGameView.retroGameView?.apply {
             frameSpeed = if (frameSpeed == 1) 2 else 1
         }
@@ -276,6 +286,7 @@ class BaseGameScreenViewModel(
 
     suspend fun reset() =
         withLoading {
+            if (netplay != null) return@withLoading
             try {
                 delay(appContext.longAnimationDuration().toLong())
                 retroGameView.retroGameViewFlow().reset()
@@ -286,6 +297,11 @@ class BaseGameScreenViewModel(
 
     fun requestFinish() {
         if (loadingState.value) return
+        netplay?.let {
+            it.leave()
+            sideEffects.requestSuccessfulFinish()
+            return
+        }
         viewModelScope.launch {
             withLoading {
                 val snapshot = saves.captureSaveSnapshot(true) ?: return@launch
@@ -296,7 +312,7 @@ class BaseGameScreenViewModel(
     }
 
     fun requestBackgroundSave() {
-        if (loadingState.value) return
+        if (loadingState.value || netplay != null) return
         GameService.schedule {
             val snapshot = saves.captureSaveSnapshot(false)
             saves.writeSaveSnapshot(snapshot)
