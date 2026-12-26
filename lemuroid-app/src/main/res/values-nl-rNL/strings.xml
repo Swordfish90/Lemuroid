@@ -21,6 +21,10 @@
     <string name="show_all">Alles tonen</string>
     <string name="back">Terug</string>
     <string name="close">Sluiten</string>
+    <string name="discard_unsaved_changes_title">Niet opgeslagen wijzigingen verwijderen?</string>
+    <string name="discard_unsaved_changes_message">Je hebt wijzigingen die niet worden opgeslagen als je afsluit.</string>
+    <string name="keep_editing">Doorgaan met bewerken</string>
+    <string name="discard">Verwijderen</string>
     <string name="game_page_search_suggestion">Spellen zoeken</string>
     <string name="settings_category_general">Algemeen</string>
     <string name="settings_category_input">Besturing</string>
@@ -34,6 +38,9 @@
     <string name="settings_title_hd_mode">HD-modus</string>
     <string name="settings_description_hd_mode">Pas achteraf een opschaalfilter toe</string>
     <string name="settings_description_hd_quality">De kwaliteit van HD-modus aanpassen</string>
+    <string name="reset_bottom_space">Gereserveerde onderruimte verwijderen</string>
+    <string name="settings_title_bottom_space">Gereserveerde onderruimte</string>
+    <string name="settings_description_bottom_space">Ruimte reserveren voor een controller</string>
     <string name="settings_title_immersive_mode">Meeslepende modus</string>
     <string name="settings_description_immersive_mode">Dynamisch kleuren van de achtergrond gebaseerd op de spelvisuals</string>
     <string name="settings_title_gamepad_settings">Externe apparaten</string>
@@ -41,11 +48,16 @@
     <string name="settings_retropad_button_name">RetroPad %1$s</string>
     <string name="settings_gamepad_category_enabled">Ingeschakelde apparaten</string>
     <string name="settings_gamepad_category_general">Algemeen</string>
+    <string name="settings_gamepad_analog_diagonal_boost">Analoge diagonalen versterken</string>
+    <string name="settings_gamepad_analog_diagonal_boost_summary">Helpt spellen volledige diagonale beweging te bereieken met circulaire analoge sticks</string>
     <string name="settings_gamepad_title_reset_bindings">Toetsencombinaties herstellen</string>
     <string name="settings_gamepad_title_game_menu">Menu</string>
     <string name="settings_title_open_cores_selection">Cores wisselen</string>
     <string name="settings_description_open_cores_selection">Selecteer welke core gekoppeld is aan een systeem</string>
     <string name="settings_core_selection_ds_info">DeSmuME is verouderd en zal binnenkort worden verwijderd. Sla binnen het spel op en schakel vervolgens over naar melonDS: in-game bespaart de lading daar automatisch, maar bespaart staten op de kern die ze gemaakt heeft.</string>
+    <string name="settings_core_selection_3ds_info">Citra is verouderd en zal verwijderd worden in een toekomstige update. Citra-saves worden niet overgedragen naar Azahar.</string>
+    <string name="settings_core_selection_desmume_warning">Deze core wordt verwijderd in een toekomstige update. Schakel over naar melonDS. In-game saves worden automatisch overgedragen, maar save-states niet.</string>
+    <string name="settings_core_selection_citra_warning">Deze core zal worden verwijderd in een toekomstige update. Schakel over naar Azahar. Je saves worden niet overgedragen.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Gedetecteerde en ondersteunde BIOS-bestanden</string>
     <string name="settings_bios_category_detected">Gedetecteerd</string>
@@ -85,8 +97,12 @@
     <string name="home_empty_message">Lemuroid moet een map met ROM-bestanden scannen.\nDit kan enkele minuten duren.</string>
     <string name="home_empty_action">Selecteer map</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME gaat binnenkort met pensioen</string>
+    <string name="home_notification_change_core_action">Core wisselen</string>
     <string name="home_notification_desmume_deprecated_message">Sla in-game op, schakel over naar melonDS, en jouw voortgang zal overgedragen worden. Bespaar staten blijven gekoppeld aan DeSmuME.</string>
     <string name="home_notification_desmume_deprecated_action">Overschakelen naar melonDS</string>
+    <string name="home_notification_citra_deprecated_title">Citra gaat binnenkort met pensioen</string>
+    <string name="home_notification_citra_deprecated_message">Citra is verouderd en zal verwijderd worden in een toekomstige update. Je Citra-saves worden niet overgedragen naar Azahar.</string>
+    <string name="home_notification_citra_deprecated_action">Overschakelen naar Azahar</string>
     <string name="game_menu_save">Opslaan</string>
     <string name="game_menu_load">Laden</string>
     <string name="game_menu_restart">Herstarten</string>
@@ -182,4 +198,15 @@
     <string name="tilt_configuration_buttons_l_r">L - R</string>
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
+    <string name="game_context_menu_edit">Spel bewerken</string>
+    <string name="game_edit_database">Uit databank kiezen</string>
+    <string name="game_edit_title">Titel</string>
+    <string name="game_edit_developer">Ontwikkelaar</string>
+    <string name="game_edit_pick_artwork">Afbeelding kiezen</string>
+    <string name="game_edit_restore">Standaardinstellingen herstellen</string>
+    <string name="game_edit_save">Opslaan</string>
+    <string name="background_scan_progress">%1$d bestanden verwerkt</string>
+    <string name="background_cores_progress">%1$d van %2$d cores klaar</string>
+    <string name="background_sync_progress">%1$d bestanden overgedragen</string>
+    <string name="background_open_play">Google Play openen</string>
 </resources>
