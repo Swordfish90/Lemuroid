@@ -162,7 +162,7 @@ class LockstepEngine(
 
     companion object {
         /** About 67 ms at 60 fps: enough for a good Wi-Fi link, small enough to feel immediate. */
-        const val DEFAULT_INPUT_DELAY = 4
+        const val DEFAULT_INPUT_DELAY = 3
         const val MAX_INPUT_DELAY = 30
     }
 }

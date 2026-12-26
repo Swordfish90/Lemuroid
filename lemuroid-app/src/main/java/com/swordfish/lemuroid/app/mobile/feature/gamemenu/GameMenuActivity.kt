@@ -209,7 +209,8 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                                         application,
                                         gameMenuRequest,
                                         statesManager,
-                                        true,
+                                        // Shared games keep their own saves: every slot can be tried.
+                                        extras?.getBoolean(GameMenuContract.EXTRA_NETPLAY_ACTIVE, false) != true,
                                         statesPreviewManager,
                                     ),
                             ),
