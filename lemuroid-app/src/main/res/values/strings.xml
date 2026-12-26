@@ -290,8 +290,6 @@
     <string name="netplay_leave">Leave</string>
     <string name="netplay_cancel">Cancel</string>
     <string name="netplay_try_again">Try again</string>
-    <string name="netplay_game_save">Save game</string>
-    <string name="netplay_game_load">Load game</string>
     <string name="netplay_game_saved">Shared game saved</string>
     <string name="netplay_game_save_failed">Could not save the game</string>
     <string name="netplay_game_loaded">Saved game loaded for both players</string>

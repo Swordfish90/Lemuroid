@@ -32,7 +32,11 @@ data class PlayerInput(
 
         const val AXIS_MAX = 127
 
-        fun quantize(value: Float): Int = (value * AXIS_MAX).roundToInt().coerceIn(-AXIS_MAX, AXIS_MAX)
+        fun quantize(value: Float): Int {
+            // Some controls report NaN when released: that is "centered".
+            if (value.isNaN()) return 0
+            return (value * AXIS_MAX).roundToInt().coerceIn(-AXIS_MAX, AXIS_MAX)
+        }
 
         fun dequantize(value: Int): Float = value / AXIS_MAX.toFloat()
     }

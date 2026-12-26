@@ -4,12 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -83,12 +81,6 @@ fun NetplayOverlay(session: NetplayGameSession) {
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                }
-            }
-            if (session.isHost && status is NetplayStatus.Playing || note != null && session.isHost) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { session.requestSave() }) { Text(stringResource(R.string.netplay_game_save)) }
-                    Button(onClick = { session.requestLoad() }) { Text(stringResource(R.string.netplay_game_load)) }
                 }
             }
         }

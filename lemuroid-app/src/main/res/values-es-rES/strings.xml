@@ -229,8 +229,6 @@
     <string name="netplay_leave">Salir</string>
     <string name="netplay_cancel">Cancelar</string>
     <string name="netplay_try_again">Reintentar</string>
-    <string name="netplay_game_save">Guardar partida</string>
-    <string name="netplay_game_load">Cargar partida</string>
     <string name="netplay_game_saved">Partida compartida guardada</string>
     <string name="netplay_game_save_failed">No se pudo guardar la partida</string>
     <string name="netplay_game_loaded">Partida guardada cargada para los dos</string>
