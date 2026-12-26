@@ -49,7 +49,7 @@ import com.swordfish.lemuroid.netplay.session.CloseReason
 import com.swordfish.lemuroid.netplay.session.SessionError
 import com.swordfish.lemuroid.netplay.session.SessionState
 import com.swordfish.lemuroid.netplay.transport.BluetoothSupport
-import com.swordfish.lemuroid.netplay.transport.DEFAULT_TCP_PORT
+import com.swordfish.lemuroid.netplay.transport.NetplayPorts
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -412,7 +412,7 @@ private fun WaitingContent(state: NetplayViewModel.UiState) {
                 Text(stringResource(R.string.netplay_host_addresses))
                 state.hostAddresses.forEach { local ->
                     val port = state.hostPort
-                    val text = if (port == null || port == DEFAULT_TCP_PORT) local.address else "${local.address}:$port"
+                    val text = if (port == null || port == NetplayPorts.TCP) local.address else "${local.address}:$port"
                     Text(text, style = MaterialTheme.typography.titleMedium)
                 }
             }

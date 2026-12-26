@@ -22,8 +22,8 @@ import com.swordfish.lemuroid.netplay.transport.BluetoothClientProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothHostProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothSupport
 import com.swordfish.lemuroid.netplay.transport.ConnectionProvider
-import com.swordfish.lemuroid.netplay.transport.DEFAULT_TCP_PORT
 import com.swordfish.lemuroid.netplay.transport.LocalAddress
+import com.swordfish.lemuroid.netplay.transport.NetplayPorts
 import com.swordfish.lemuroid.netplay.transport.NetworkAddresses
 import com.swordfish.lemuroid.netplay.transport.PairedDevice
 import com.swordfish.lemuroid.netplay.transport.TcpClientProvider
@@ -95,7 +95,7 @@ class NetplayViewModel(
 
     // How the current session connects, to repeat it from the game process.
     private var connectAddress: String? = null
-    private var connectPort: Int = DEFAULT_TCP_PORT
+    private var connectPort: Int = NetplayPorts.TCP
     private var connectBluetoothAddress: String? = null
 
     // Callbacks of a session we already left must not touch the screen anymore.
