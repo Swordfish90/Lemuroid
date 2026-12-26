@@ -11,6 +11,7 @@ include(
     ":retrograde-util",
     ":retrograde-app-shared",
     ":lemuroid-touchinput",
+    ":libretrodroid",
     ":lemuroid-netplay",
     ":lemuroid-app",
     ":lemuroid-metadata-libretro-db",
