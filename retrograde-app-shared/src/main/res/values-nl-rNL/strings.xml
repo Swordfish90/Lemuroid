@@ -16,6 +16,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">TV effect</string>
     <string name="setting_stella_crop_hoverscan">Horizontale overscan bijsnijden</string>
+    <string name="setting_snes9x_overscan">Overscan bijsnijden</string>
     <string name="setting_fceumm_overscan_h">Horizontale overscan bijsnijden</string>
     <string name="setting_fceumm_overscan_v">Verticale overscan bijsnijden</string>
     <string name="setting_fceumm_nospritelimit">Geen sprite-limiet</string>
@@ -43,6 +44,9 @@
     <string name="setting_ppsspp_frameskip">Frameskip</string>
     <string name="setting_ppsspp_cpu_core">Dynamische recompiler</string>
     <string name="setting_ppsspp_internal_resolution">Resolutie</string>
+    <string name="setting_armsx2_upscale">Resolutie</string>
+    <string name="setting_armsx2_blending_accuracy">Mengnauwkeurigheid</string>
+    <string name="setting_dolphin_efb_scale">Resolutie</string>
     <string name="setting_ppsspp_texture_scaling_level">Textuur schaal niveau</string>
     <string name="setting_ppsspp_texture_scaling_type">Textuur schaal type</string>
     <string name="setting_ppsspp_texture_filtering">Textuur filtering</string>
