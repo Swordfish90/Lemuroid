@@ -248,14 +248,22 @@ class BaseGameScreenViewModel(
     }
 
     suspend fun saveSlot(index: Int) {
-        if (loadingState.value || netplay != null) return
+        netplay?.let {
+            it.requestSave(index)
+            return
+        }
+        if (loadingState.value) return
         withLoading {
             saves.saveSlot(index)
         }
     }
 
     suspend fun loadSlot(index: Int) {
-        if (loadingState.value || netplay != null) return
+        netplay?.let {
+            it.requestLoad(index)
+            return
+        }
+        if (loadingState.value) return
         withLoading {
             saves.loadSlot(index)
         }

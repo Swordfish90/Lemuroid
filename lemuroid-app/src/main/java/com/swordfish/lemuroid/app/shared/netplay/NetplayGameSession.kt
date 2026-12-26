@@ -83,11 +83,21 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
             }
         }
 
+    @Volatile
+    private var slot = 0
+
+    private val slotStore =
+        object : SaveStore {
+            override fun write(state: ByteArray) = FileSaveStore(saveFile(slot)).write(state)
+
+            override fun read() = FileSaveStore(saveFile(slot)).read()
+        }
+
     private val controller =
         NetplayGameController(
             isHost = info.isHost,
             emulator = emulator,
-            saveStore = if (info.isHost) FileSaveStore(saveFile()) else null,
+            saveStore = if (info.isHost) slotStore else null,
             onStatus = { statusFlow.value = it },
         )
 
@@ -101,9 +111,9 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
             onEnded = { endedFlow.value = it },
         )
 
-    private fun saveFile(): File {
+    private fun saveFile(slot: Int): File {
         val dir = File(context.filesDir, "netplay").apply { mkdirs() }
-        return File(dir, "shared-${info.systemId}-${info.sha256.take(16)}.state")
+        return File(dir, "shared-${info.systemId}-${info.sha256.take(16)}-$slot.state")
     }
 
     private fun createProvider(): ConnectionProvider {
@@ -154,9 +164,17 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
         link.start()
     }
 
-    fun requestSave() = controller.requestSave()
+    /** Host only: saves the shared game in [slotIndex]. The guest can't save or load. */
+    fun requestSave(slotIndex: Int) {
+        slot = slotIndex
+        controller.requestSave()
+    }
 
-    fun requestLoad() = controller.requestLoad()
+    /** Host only: both phones go back to the game saved in [slotIndex]. */
+    fun requestLoad(slotIndex: Int) {
+        slot = slotIndex
+        controller.requestLoad()
+    }
 
     /** Leaves for good (tells the other phone). */
     fun leave() {
