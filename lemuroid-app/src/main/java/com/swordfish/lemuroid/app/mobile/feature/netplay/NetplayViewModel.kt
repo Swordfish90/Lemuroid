@@ -201,15 +201,25 @@ class NetplayViewModel(
         when (_uiState.value.medium) {
             Medium.WIFI -> {
                 viewModelScope.launch(Dispatchers.IO) {
-                    val provider = TcpHostProvider()
-                    val port =
-                        try {
-                            provider.bind()
-                        } catch (e: IOException) {
-                            provider.close()
-                            _uiState.update { it.copy(message = R.string.netplay_port_in_use) }
-                            return@launch
-                        }
+                    // A leftover from a game that crashed may still hold the usual port: use the next free one.
+                    var provider = TcpHostProvider(NetplayPorts.TCP)
+                    var bound: Int? = null
+                    for (offset in 0..PORT_ATTEMPTS) {
+                        provider = TcpHostProvider(NetplayPorts.TCP + offset)
+                        bound =
+                            try {
+                                provider.bind()
+                            } catch (e: IOException) {
+                                provider.close()
+                                null
+                            }
+                        if (bound != null) break
+                    }
+                    val port = bound
+                    if (port == null) {
+                        _uiState.update { it.copy(message = R.string.netplay_port_in_use) }
+                        return@launch
+                    }
                     connectPort = port
                     begin(provider, PeerRole.HOST, fingerprint, port, NetworkAddresses.localAddresses())
                 }
@@ -372,6 +382,10 @@ class NetplayViewModel(
     }
 
     private fun currentGenerationIs(candidate: NetplaySession) = synchronized(sessionLock) { session === candidate }
+
+    private companion object {
+        const val PORT_ATTEMPTS = 9
+    }
 
     override fun onCleared() {
         checkJob?.cancel()
