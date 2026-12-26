@@ -20,8 +20,11 @@ class ProtocolException(message: String, cause: Throwable? = null) : IOException
  * where `length` counts the type byte plus the payload. Strings are `[u16 length][UTF-8 bytes]`.
  */
 object MessageCodec {
-    /** Messages are tiny. Rejecting big frames early avoids huge allocations when talking to garbage. */
-    const val MAX_FRAME_BYTES = 1024
+    /** Most messages are tiny, the biggest ones carry a [STATE_CHUNK_BYTES] slice of a state. */
+    const val MAX_FRAME_BYTES = 16 * 1024
+
+    /** Emulator states are cut in slices of this size, so inputs are never stuck behind a huge write. */
+    const val STATE_CHUNK_BYTES = 8 * 1024
 
     const val MAX_NAME_CHARS = 32
     private const val MAX_STRING_BYTES = 256
@@ -33,6 +36,14 @@ object MessageCodec {
     private const val TYPE_PING = 5
     private const val TYPE_PONG = 6
     private const val TYPE_BYE = 7
+    private const val TYPE_START_GAME = 8
+    private const val TYPE_FRAME_INPUT = 9
+    private const val TYPE_STATE_BEGIN = 10
+    private const val TYPE_STATE_CHUNK = 11
+    private const val TYPE_STATE_ACK = 12
+    private const val TYPE_STATE_APPLY = 13
+    private const val TYPE_CHECKSUM = 14
+    private const val TYPE_SYNC_REQUEST = 15
 
     /** Writes the whole frame with a single write call, so concurrent writers can't interleave partial frames. */
     fun write(
@@ -88,6 +99,14 @@ object MessageCodec {
             is NetplayMessage.Ping -> TYPE_PING
             is NetplayMessage.Pong -> TYPE_PONG
             NetplayMessage.Bye -> TYPE_BYE
+            NetplayMessage.StartGame -> TYPE_START_GAME
+            is NetplayMessage.FrameInput -> TYPE_FRAME_INPUT
+            is NetplayMessage.StateBegin -> TYPE_STATE_BEGIN
+            is NetplayMessage.StateChunk -> TYPE_STATE_CHUNK
+            is NetplayMessage.StateAck -> TYPE_STATE_ACK
+            is NetplayMessage.StateApply -> TYPE_STATE_APPLY
+            is NetplayMessage.Checksum -> TYPE_CHECKSUM
+            is NetplayMessage.SyncRequest -> TYPE_SYNC_REQUEST
         }
     }
 
@@ -115,8 +134,68 @@ object MessageCodec {
                 out.writeInt(message.sequence)
                 out.writeLong(message.sentAtNanos)
             }
-            NetplayMessage.Ready, NetplayMessage.Bye -> Unit
+            NetplayMessage.Ready, NetplayMessage.Bye, NetplayMessage.StartGame -> Unit
+            is NetplayMessage.FrameInput -> {
+                out.writeInt(message.epoch)
+                out.writeInt(message.frame)
+                writeInput(out, message.input)
+            }
+            is NetplayMessage.StateBegin -> {
+                out.writeInt(message.transferId)
+                out.writeByte(message.reason.wireId)
+                out.writeInt(message.rawSize)
+                out.writeInt(message.compressedSize)
+                out.writeInt(message.rawCrc)
+            }
+            is NetplayMessage.StateChunk -> {
+                require(message.data.size <= STATE_CHUNK_BYTES) { "State chunk too big: ${message.data.size} bytes" }
+                out.writeInt(message.transferId)
+                out.writeInt(message.offset)
+                out.writeShort(message.data.size)
+                out.write(message.data)
+            }
+            is NetplayMessage.StateAck -> {
+                out.writeInt(message.transferId)
+                out.writeBoolean(message.ok)
+            }
+            is NetplayMessage.StateApply -> out.writeInt(message.transferId)
+            is NetplayMessage.Checksum -> {
+                out.writeInt(message.epoch)
+                out.writeInt(message.frame)
+                out.writeInt(message.crc)
+            }
+            is NetplayMessage.SyncRequest -> out.writeByte(message.reason.wireId)
         }
+    }
+
+    private fun writeInput(
+        out: DataOutputStream,
+        input: PlayerInput,
+    ) {
+        out.writeShort(input.keys)
+        out.writeByte(input.dpadX)
+        out.writeByte(input.dpadY)
+        out.writeByte(input.leftX)
+        out.writeByte(input.leftY)
+        out.writeByte(input.rightX)
+        out.writeByte(input.rightY)
+    }
+
+    private fun readInput(data: DataInputStream): PlayerInput {
+        return PlayerInput(
+            keys = data.readUnsignedShort(),
+            dpadX = data.readByte().toInt(),
+            dpadY = data.readByte().toInt(),
+            leftX = data.readByte().toInt(),
+            leftY = data.readByte().toInt(),
+            rightX = data.readByte().toInt(),
+            rightY = data.readByte().toInt(),
+        )
+    }
+
+    private fun readReason(data: DataInputStream): SyncReason {
+        val id = data.readUnsignedByte()
+        return SyncReason.fromWireId(id) ?: throw ProtocolException("Unknown sync reason: $id")
     }
 
     private fun decode(bodyBytes: ByteArray): NetplayMessage {
@@ -148,6 +227,29 @@ object MessageCodec {
                     TYPE_PING -> NetplayMessage.Ping(data.readInt(), data.readLong())
                     TYPE_PONG -> NetplayMessage.Pong(data.readInt(), data.readLong())
                     TYPE_BYE -> NetplayMessage.Bye
+                    TYPE_START_GAME -> NetplayMessage.StartGame
+                    TYPE_FRAME_INPUT -> NetplayMessage.FrameInput(data.readInt(), data.readInt(), readInput(data))
+                    TYPE_STATE_BEGIN ->
+                        NetplayMessage.StateBegin(
+                            transferId = data.readInt(),
+                            reason = readReason(data),
+                            rawSize = data.readInt(),
+                            compressedSize = data.readInt(),
+                            rawCrc = data.readInt(),
+                        )
+                    TYPE_STATE_CHUNK -> {
+                        val transferId = data.readInt()
+                        val offset = data.readInt()
+                        val size = data.readUnsignedShort()
+                        if (size > STATE_CHUNK_BYTES) throw ProtocolException("State chunk too big: $size bytes")
+                        val bytes = ByteArray(size)
+                        data.readFully(bytes)
+                        NetplayMessage.StateChunk(transferId, offset, bytes)
+                    }
+                    TYPE_STATE_ACK -> NetplayMessage.StateAck(data.readInt(), data.readBoolean())
+                    TYPE_STATE_APPLY -> NetplayMessage.StateApply(data.readInt())
+                    TYPE_CHECKSUM -> NetplayMessage.Checksum(data.readInt(), data.readInt(), data.readInt())
+                    TYPE_SYNC_REQUEST -> NetplayMessage.SyncRequest(readReason(data))
                     else -> throw ProtocolException("Unknown message type: $type")
                 }
 

@@ -5,7 +5,9 @@ import com.swordfish.lemuroid.netplay.protocol.MismatchReason
 import com.swordfish.lemuroid.netplay.protocol.NetplayMessage
 import com.swordfish.lemuroid.netplay.protocol.PROTOCOL_VERSION
 import com.swordfish.lemuroid.netplay.protocol.PeerRole
+import com.swordfish.lemuroid.netplay.protocol.PlayerInput
 import com.swordfish.lemuroid.netplay.protocol.ProtocolException
+import com.swordfish.lemuroid.netplay.protocol.SyncReason
 import com.swordfish.lemuroid.netplay.rom.GameFingerprint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -64,9 +66,80 @@ class MessageCodecTest {
                 NetplayMessage.Ping(42, Long.MAX_VALUE),
                 NetplayMessage.Pong(-1, Long.MIN_VALUE),
                 NetplayMessage.Bye,
+                NetplayMessage.StartGame,
+                NetplayMessage.FrameInput(3, 1200, PlayerInput(0xFFFF, 127, -127, 5, -5, 100, -100)),
+                NetplayMessage.FrameInput(Int.MAX_VALUE, Int.MAX_VALUE, PlayerInput.NEUTRAL),
+                NetplayMessage.StateBegin(9, SyncReason.START, 500_000, 120_000, -123456),
+                NetplayMessage.StateBegin(10, SyncReason.LOAD, 0, 0, 0),
+                NetplayMessage.StateChunk(9, 8192, ByteArray(8192) { it.toByte() }),
+                NetplayMessage.StateChunk(9, 0, ByteArray(0)),
+                NetplayMessage.StateAck(9, true),
+                NetplayMessage.StateAck(9, false),
+                NetplayMessage.StateApply(9),
+                NetplayMessage.Checksum(2, 600, Int.MIN_VALUE),
+                NetplayMessage.SyncRequest(SyncReason.DESYNC),
             )
 
         messages.forEach { assertEquals(it, roundTrip(it)) }
+    }
+
+    @Test
+    fun everySyncReasonSurvivesARoundTrip() {
+        SyncReason.values().forEach {
+            assertEquals(NetplayMessage.SyncRequest(it), roundTrip(NetplayMessage.SyncRequest(it)))
+        }
+    }
+
+    @Test
+    fun frameInputKeepsEveryField() {
+        val input =
+            PlayerInput(
+                keys = 0x8421,
+                dpadX = -1,
+                dpadY = 1,
+                leftX = -127,
+                leftY = 127,
+                rightX = 64,
+                rightY = -64,
+            )
+        val decoded = roundTrip(NetplayMessage.FrameInput(5, 77, input)) as NetplayMessage.FrameInput
+        assertEquals(5, decoded.epoch)
+        assertEquals(77, decoded.frame)
+        assertEquals(input, decoded.input)
+    }
+
+    @Test
+    fun frameInputsAreSmall() {
+        // One of these is sent every frame by each phone: they must stay tiny.
+        assertEquals(4 + 1 + 4 + 4 + 2 + 6, encode(NetplayMessage.FrameInput(0, 0, PlayerInput.NEUTRAL)).size)
+    }
+
+    @Test
+    fun stateChunksBiggerThanTheLimitCannotBeWritten() {
+        val tooBig = NetplayMessage.StateChunk(1, 0, ByteArray(MessageCodec.STATE_CHUNK_BYTES + 1))
+        try {
+            encode(tooBig)
+            fail("Expected an IllegalArgumentException")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message.orEmpty().contains("too big"))
+        }
+    }
+
+    @Test
+    fun aStateChunkAlwaysFitsInAFrame() {
+        val biggest = NetplayMessage.StateChunk(1, 0, ByteArray(MessageCodec.STATE_CHUNK_BYTES))
+        assertTrue(encode(biggest).size - 4 <= MessageCodec.MAX_FRAME_BYTES)
+    }
+
+    @Test
+    fun stateChunkWithAnInflatedLengthIsRejected() {
+        // type, transferId, offset, declared size 0xFFFF but nothing after it
+        expectProtocolError(frame(11, 0, 0, 0, 1, 0, 0, 0, 0, 0xFF, 0xFF), "State chunk too big")
+    }
+
+    @Test
+    fun unknownSyncReasonsAreRejected() {
+        expectProtocolError(frame(15, 99), "Unknown sync reason")
     }
 
     @Test
@@ -115,7 +188,7 @@ class MessageCodecTest {
     @Test
     fun oversizedFramesAreRejected() {
         expectProtocolError(byteArrayOf(0x7F, 0x7F, 0x7F, 0x7F), "Invalid frame length")
-        expectProtocolError(byteArrayOf(0, 0, 0x10, 0x00), "Invalid frame length") // 4096 > MAX_FRAME_BYTES
+        expectProtocolError(byteArrayOf(0, 0, 0x40, 0x01), "Invalid frame length") // 16385 > MAX_FRAME_BYTES
     }
 
     @Test

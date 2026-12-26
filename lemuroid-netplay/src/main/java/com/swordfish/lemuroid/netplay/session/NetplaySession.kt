@@ -58,6 +58,14 @@ class NetplaySession(
 
     private var started = false
 
+    /**
+     * Receives the messages that only exist once the lobby is over: starting the game, and the traffic while playing.
+     * Called on the thread that reads the network, in order, only while the session is [SessionState.Ready]. It must
+     * be quick (hand the work over instead of doing it). Set it before [start].
+     */
+    @Volatile
+    var onGameMessage: ((NetplayMessage) -> Unit)? = null
+
     val currentState: SessionState get() = state
 
     fun start() {
@@ -67,6 +75,21 @@ class NetplaySession(
             if (closeRequested) return
         }
         thread(name = "netplay-session", isDaemon = true) { run() }
+    }
+
+    /**
+     * Sends a message of the game phase. Returns false if it couldn't be delivered (the session is not ready, or the
+     * link just broke: in that case the session also moves to its failed state).
+     */
+    fun sendGameMessage(message: NetplayMessage): Boolean {
+        if (state !is SessionState.Ready) return false
+        return try {
+            send(message)
+            true
+        } catch (e: IOException) {
+            fail(SessionError.CONNECTION_LOST, e.message)
+            false
+        }
     }
 
     /** Leaves the session. Safe to call any time, from any thread, as many times as needed. */
@@ -187,6 +210,18 @@ class NetplaySession(
                     }
                 }
                 NetplayMessage.Bye -> transition { SessionState.Closed(CloseReason.PEER_LEFT) }
+                NetplayMessage.StartGame,
+                is NetplayMessage.FrameInput,
+                is NetplayMessage.StateBegin,
+                is NetplayMessage.StateChunk,
+                is NetplayMessage.StateAck,
+                is NetplayMessage.StateApply,
+                is NetplayMessage.Checksum,
+                is NetplayMessage.SyncRequest,
+                -> {
+                    if (!announcedReady) throw ProtocolException("Game message before the session was ready")
+                    onGameMessage?.invoke(message)
+                }
             }
         }
     }
