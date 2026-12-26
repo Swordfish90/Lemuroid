@@ -141,7 +141,8 @@ class NetplaySession(
             fail(SessionError.CONNECTION_LOST, e.message)
         } finally {
             watchdog.interrupt()
-            closeConnection()
+            // When we are leaving, the close thread says goodbye first and closes the socket right after.
+            if (!closeRequested) closeConnection()
         }
     }
 
