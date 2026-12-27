@@ -1,0 +1,8 @@
+{
+  "name": "cuchitogames-relay",
+  "version": "1.0.0",
+  "private": true,
+  "main": "relay.js",
+  "scripts": { "start": "node relay.js", "test": "node test.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

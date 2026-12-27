@@ -1,0 +1,13 @@
+[Unit]
+Description=CuchitoGames relay
+After=network.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/Lemuroid/server
+ExecStart=/usr/bin/node relay.js
+Restart=always
+User=ubuntu
+Environment=PORT=8080
+
+[Install]
+WantedBy=multi-user.target
