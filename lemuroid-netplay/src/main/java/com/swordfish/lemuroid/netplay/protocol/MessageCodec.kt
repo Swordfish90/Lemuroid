@@ -158,7 +158,10 @@ object MessageCodec {
                 out.writeInt(message.transferId)
                 out.writeBoolean(message.ok)
             }
-            is NetplayMessage.StateApply -> out.writeInt(message.transferId)
+            is NetplayMessage.StateApply -> {
+                out.writeInt(message.transferId)
+                out.writeByte(message.inputDelay)
+            }
             is NetplayMessage.Checksum -> {
                 out.writeInt(message.epoch)
                 out.writeInt(message.frame)
@@ -247,7 +250,12 @@ object MessageCodec {
                         NetplayMessage.StateChunk(transferId, offset, bytes)
                     }
                     TYPE_STATE_ACK -> NetplayMessage.StateAck(data.readInt(), data.readBoolean())
-                    TYPE_STATE_APPLY -> NetplayMessage.StateApply(data.readInt())
+                    TYPE_STATE_APPLY -> {
+                        val id = data.readInt()
+                        val delay = data.readUnsignedByte()
+                        if (delay > 30) throw ProtocolException("Input delay out of range")
+                        NetplayMessage.StateApply(id, delay)
+                    }
                     TYPE_CHECKSUM -> NetplayMessage.Checksum(data.readInt(), data.readInt(), data.readInt())
                     TYPE_SYNC_REQUEST -> NetplayMessage.SyncRequest(readReason(data))
                     else -> throw ProtocolException("Unknown message type: $type")

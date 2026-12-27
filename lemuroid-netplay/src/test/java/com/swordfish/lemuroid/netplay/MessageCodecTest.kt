@@ -75,7 +75,7 @@ class MessageCodecTest {
                 NetplayMessage.StateChunk(9, 0, ByteArray(0)),
                 NetplayMessage.StateAck(9, true),
                 NetplayMessage.StateAck(9, false),
-                NetplayMessage.StateApply(9),
+                NetplayMessage.StateApply(9, 3),
                 NetplayMessage.Checksum(2, 600, Int.MIN_VALUE),
                 NetplayMessage.SyncRequest(SyncReason.DESYNC),
             )

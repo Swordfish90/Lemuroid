@@ -64,6 +64,7 @@ class NetplayGameController(
     private val saveStore: SaveStore?,
     private val inputDelay: Int = LockstepEngine.DEFAULT_INPUT_DELAY,
     private val checkIntervalFrames: Int = DEFAULT_CHECK_INTERVAL,
+    private val adaptWindowFrames: Int = DEFAULT_ADAPT_WINDOW,
     private val onStatus: (NetplayStatus) -> Unit = {},
 ) {
     private val localPort = if (isHost) 0 else 1
@@ -100,6 +101,17 @@ class NetplayGameController(
     private var mismatches = 0
 
     private var lastStatus: NetplayStatus? = null
+
+    // Input delay that adapts to the quality of the link. The host decides; the guest follows [StateApply].
+    private var hostDelay = inputDelay
+    private var guestApplyDelay = inputDelay
+    private var stalled = false
+    private var stallEpisodes = 0
+    private var windowFrames = 0
+    private var calmWindows = 0
+
+    /** Frames of delay in use right now. */
+    val currentInputDelay: Int get() = engine.inputDelay
 
     private val engine =
         LockstepEngine(localPort, inputDelay) { epoch, frame, input ->
@@ -169,7 +181,11 @@ class NetplayGameController(
                 is NetplayMessage.FrameInput -> engine.onRemoteInput(message.epoch, message.frame, message.input)
                 is NetplayMessage.StateBegin -> if (!isHost) onStateBeginLocked(message)
                 is NetplayMessage.StateChunk -> if (!isHost) onStateChunkLocked(message)
-                is NetplayMessage.StateApply -> if (!isHost) guestApplyId = message.transferId
+                is NetplayMessage.StateApply ->
+                    if (!isHost) {
+                        guestApplyId = message.transferId
+                        guestApplyDelay = message.inputDelay
+                    }
                 is NetplayMessage.StateAck -> {
                     if (isHost && hostWaitingAck && message.transferId == hostTransferId) hostAck = message.ok
                 }
@@ -207,13 +223,56 @@ class NetplayGameController(
         val inputs = engine.nextFrame(FRAME_WAIT_MS)
         if (inputs == null) {
             // The other side is late (or gone). Skip: the emulator releases its locks and calls us again.
+            if (isHost && !stalled) {
+                stalled = true
+                stallEpisodes++
+            }
             return false
         }
+        stalled = false
+        if (isHost) adaptDelay()
 
         emulator.applyInput(0, inputs.port0)
         emulator.applyInput(1, inputs.port1)
         checkDrift(inputs.frame)
         return true
+    }
+
+    /** Host: too many hiccups mean the link needs more margin; a long calm spell means it can do with less. */
+    private fun adaptDelay() {
+        windowFrames++
+        if (windowFrames < adaptWindowFrames) return
+
+        val episodes = stallEpisodes
+        windowFrames = 0
+        stallEpisodes = 0
+
+        val newDelay =
+            when {
+                episodes >= STALLS_TO_RAISE -> {
+                    calmWindows = 0
+                    minOf(hostDelay + 1, MAX_ADAPTIVE_DELAY)
+                }
+                episodes == 0 -> {
+                    calmWindows++
+                    if (calmWindows >= CALM_WINDOWS_TO_LOWER) {
+                        calmWindows = 0
+                        maxOf(hostDelay - 1, MIN_ADAPTIVE_DELAY)
+                    } else {
+                        hostDelay
+                    }
+                }
+                else -> {
+                    calmWindows = 0
+                    hostDelay
+                }
+            }
+
+        if (newDelay != hostDelay) {
+            hostDelay = newDelay
+            // A new baseline is how both phones switch to the new delay at the very same frame.
+            synchronized(lock) { beginBaselineLocked(SyncReason.DESYNC) }
+        }
     }
 
     private fun handleHostRequests() {
@@ -363,7 +422,7 @@ class NetplayGameController(
 
         val id = synchronized(lock) { hostTransferId }
         if (ack == true) {
-            if (!target.send(NetplayMessage.StateApply(id))) {
+            if (!target.send(NetplayMessage.StateApply(id, hostDelay))) {
                 synchronized(lock) { hostWaitingAck = false }
                 return
             }
@@ -396,11 +455,18 @@ class NetplayGameController(
         emulator.clearInputs()
         synchronized(lock) {
             if (phase == Phase.STOPPED) return
-            engine.reset(epoch)
+            engine.reset(epoch, hostDelay)
+            resetAdaptation()
             phase = Phase.PLAYING
         }
         publish(NetplayStatus.Playing)
         if (wasLoad) publish(NetplayStatus.Loaded, remember = false)
+    }
+
+    private fun resetAdaptation() {
+        stalled = false
+        stallEpisodes = 0
+        windowFrames = 0
     }
 
     private fun onStateBeginLocked(message: NetplayMessage.StateBegin) {
@@ -456,7 +522,7 @@ class NetplayGameController(
         synchronized(lock) {
             if (phase == Phase.STOPPED) return
             reconnectNeeded = false
-            engine.reset(id)
+            engine.reset(id, guestApplyDelay.coerceIn(0, LockstepEngine.MAX_INPUT_DELAY))
             phase = Phase.PLAYING
         }
         publish(NetplayStatus.Playing)
@@ -476,6 +542,11 @@ class NetplayGameController(
 
     companion object {
         const val DEFAULT_CHECK_INTERVAL = 300
+        const val DEFAULT_ADAPT_WINDOW = 600
+        private const val STALLS_TO_RAISE = 3
+        private const val CALM_WINDOWS_TO_LOWER = 5
+        private const val MIN_ADAPTIVE_DELAY = 2
+        private const val MAX_ADAPTIVE_DELAY = 8
         private const val FRAME_WAIT_MS = 8L
         private const val IDLE_WAIT_MS = 10L
     }

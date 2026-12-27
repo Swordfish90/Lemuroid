@@ -113,7 +113,7 @@ sealed class NetplayMessage {
     data class StateAck(val transferId: Int, val ok: Boolean) : NetplayMessage()
 
     /** Host → guest: "load that state now and start counting frames from zero". */
-    data class StateApply(val transferId: Int) : NetplayMessage()
+    data class StateApply(val transferId: Int, val inputDelay: Int) : NetplayMessage()
 
     /** CRC32 of the emulator state at [frame] of [epoch]. Both sides must agree, or they drifted apart. */
     data class Checksum(val epoch: Int, val frame: Int, val crc: Int) : NetplayMessage()

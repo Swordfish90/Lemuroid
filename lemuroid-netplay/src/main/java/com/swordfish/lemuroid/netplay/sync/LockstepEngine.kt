@@ -30,13 +30,18 @@ data class FrameInputs(
  */
 class LockstepEngine(
     val localPort: Int,
-    val inputDelay: Int = DEFAULT_INPUT_DELAY,
+    inputDelay: Int = DEFAULT_INPUT_DELAY,
     private val sendInput: (epoch: Int, frame: Int, input: PlayerInput) -> Unit,
 ) {
     init {
         require(localPort == 0 || localPort == 1) { "Only two players are supported" }
         require(inputDelay in 0..MAX_INPUT_DELAY) { "Input delay out of range: $inputDelay" }
     }
+
+    /** Frames between pressing a button and seeing it. Changes only in [reset], on both phones at once. */
+    @Volatile
+    var inputDelay: Int = inputDelay
+        private set
 
     private val lock = Object()
 
@@ -70,8 +75,13 @@ class LockstepEngine(
      * Starts counting frames from zero in [newEpoch]. Both phones must call this with the same epoch, with their
      * emulators in the very same state. The first [inputDelay] frames are played with no buttons on both sides.
      */
-    fun reset(newEpoch: Int) {
+    fun reset(
+        newEpoch: Int,
+        newDelay: Int = inputDelay,
+    ) {
+        require(newDelay in 0..MAX_INPUT_DELAY) { "Input delay out of range: $newDelay" }
         synchronized(lock) {
+            inputDelay = newDelay
             active = true
             epoch = newEpoch
             nextFrame = 0

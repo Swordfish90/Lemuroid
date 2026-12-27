@@ -59,7 +59,9 @@ class NetplayGameControllerTest {
     }
 
     /** One direction of a network: delivers asynchronously and in order, and can be cut. */
-    private class Wire(private val deliver: (NetplayMessage) -> Unit) {
+    private class Wire(private val hiccups: Boolean = false, private val deliver: (NetplayMessage) -> Unit) {
+        private var count = 0
+
         private val queue = LinkedBlockingQueue<NetplayMessage>()
 
         @Volatile var cut = false
@@ -68,6 +70,8 @@ class NetplayGameControllerTest {
             thread(isDaemon = true) {
                 while (true) {
                     val message = queue.take()
+                    // A hiccup every so often, like a bad Wi-Fi: one message arrives late and holds the rest.
+                    if (hiccups && message is NetplayMessage.FrameInput && ++count % 25 == 0) Thread.sleep(90)
                     if (!cut) deliver(message)
                 }
             }
@@ -87,7 +91,10 @@ class NetplayGameControllerTest {
     private class Phone(val isHost: Boolean, seed: Int, store: SaveStore?) {
         val emulator = FakeEmulator(seed)
         val statuses = CopyOnWriteArrayList<NetplayStatus>()
-        val controller = NetplayGameController(isHost, emulator, store, checkIntervalFrames = 50) { statuses += it }
+        val controller =
+            NetplayGameController(isHost, emulator, store, checkIntervalFrames = 50, adaptWindowFrames = 100) {
+                statuses += it
+            }
 
         @Volatile var running = true
 
@@ -108,15 +115,20 @@ class NetplayGameControllerTest {
             }
     }
 
-    private class World(hostSeed: Int = 11, guestSeed: Int = 22, val store: MemoryStore = MemoryStore()) {
+    private class World(
+        hostSeed: Int = 11,
+        guestSeed: Int = 22,
+        val store: MemoryStore = MemoryStore(),
+        private val hiccups: Boolean = false,
+    ) {
         val host = Phone(true, hostSeed, store)
         val guest = Phone(false, guestSeed, null)
         lateinit var toGuest: Wire
         lateinit var toHost: Wire
 
         fun connect() {
-            toGuest = Wire { guest.controller.onMessage(it) }
-            toHost = Wire { host.controller.onMessage(it) }
+            toGuest = Wire(hiccups) { guest.controller.onMessage(it) }
+            toHost = Wire(hiccups) { host.controller.onMessage(it) }
             guest.controller.onLinkUp(toHost.link)
             host.controller.onLinkUp(toGuest.link)
         }
@@ -171,6 +183,28 @@ class NetplayGameControllerTest {
         world.connect()
         assertTrue(waitUntil { world.host.controller.isPlaying && world.guest.controller.isPlaying })
         assertTrue(waitUntil { framesOf(world.host) > 200 && framesOf(world.guest) > 200 })
+        assertInSync(world)
+        world.stop()
+    }
+
+    @Test
+    fun aJitteryLinkGetsMoreDelayAndStaysInSync() {
+        val world = World(hiccups = true)
+        world.connect()
+        assertTrue(waitUntil(20_000) { world.host.controller.currentInputDelay > 3 })
+        assertTrue(waitUntil { world.host.controller.currentInputDelay == world.guest.controller.currentInputDelay })
+        assertTrue(waitUntil { framesOf(world.host) > 600 })
+        assertInSync(world)
+        world.stop()
+    }
+
+    @Test
+    fun aCalmLinkLowersTheDelayOnBothPhones() {
+        val world = World()
+        world.connect()
+        assertTrue(waitUntil(20_000) { world.host.controller.currentInputDelay == 2 })
+        assertTrue(waitUntil { world.guest.controller.currentInputDelay == 2 })
+        assertTrue(waitUntil { framesOf(world.host) > 700 })
         assertInSync(world)
         world.stop()
     }
