@@ -16,6 +16,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">Ефект ТБ</string>
     <string name="setting_stella_crop_hoverscan">Обрізати горизонтальну розгортку</string>
+    <string name="setting_snes9x_overscan">Обрізання пере сканування</string>
     <string name="setting_fceumm_overscan_h">Обрізати горизонтальну розгортку</string>
     <string name="setting_fceumm_overscan_v">Обрізати вертикальну розгортку</string>
     <string name="setting_fceumm_nospritelimit">Без обмежень спрайтів</string>
@@ -43,6 +44,9 @@
     <string name="setting_ppsspp_frameskip">Frameskip</string>
     <string name="setting_ppsspp_cpu_core">Динамічний рекомпілятор</string>
     <string name="setting_ppsspp_internal_resolution">Роздільна здатність</string>
+    <string name="setting_armsx2_upscale">Роздільна здатність</string>
+    <string name="setting_armsx2_blending_accuracy">Точність змішування</string>
+    <string name="setting_dolphin_efb_scale">Роздільна здатність</string>
     <string name="setting_ppsspp_texture_scaling_level">Рівень масштабування текстур</string>
     <string name="setting_ppsspp_texture_scaling_type">Тип масштабування текстур</string>
     <string name="setting_ppsspp_texture_filtering">Фільтрування текстур</string>
