@@ -16,6 +16,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">ТВ-эффект</string>
     <string name="setting_stella_crop_hoverscan">Кадрировать горизонт. вылеты развёртки</string>
+    <string name="setting_snes9x_overscan">Обрезка пересканирования</string>
     <string name="setting_fceumm_overscan_h">Кадрировать горизонт. вылеты развёртки</string>
     <string name="setting_fceumm_overscan_v">Кадрировать вертик. вылеты развёртки</string>
     <string name="setting_fceumm_nospritelimit">Без ограничения спрайтов</string>
@@ -43,6 +44,9 @@
     <string name="setting_ppsspp_frameskip">Пропуск кадров</string>
     <string name="setting_ppsspp_cpu_core">Динамический рекомпилятор</string>
     <string name="setting_ppsspp_internal_resolution">Разрешение</string>
+    <string name="setting_armsx2_upscale">Разрешение</string>
+    <string name="setting_armsx2_blending_accuracy">Точность смешивания</string>
+    <string name="setting_dolphin_efb_scale">Разрешение</string>
     <string name="setting_ppsspp_texture_scaling_level">Уровень масштабирования текстур</string>
     <string name="setting_ppsspp_texture_scaling_type">Тип масштабирования текстур</string>
     <string name="setting_ppsspp_texture_filtering">Фильтрация текстур</string>
