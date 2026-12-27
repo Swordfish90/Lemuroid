@@ -35,6 +35,7 @@ import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -73,10 +74,14 @@ class LemuroidLibrary(
                     gamesFound += batch.gamesFound
                     emit(IndexProgress(filesProcessed, gamesFound))
                 }
+
+                // Entries that were not reached keep an older timestamp, so only a complete scan can tell what was removed.
+                cleanUp(startedAtMs)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 Timber.e(e, "Library indexing stopped due to exception")
-            } finally {
-                cleanUp(startedAtMs)
+                return@flow
             }
 
             val executionTime = System.currentTimeMillis() - startedAtMs
