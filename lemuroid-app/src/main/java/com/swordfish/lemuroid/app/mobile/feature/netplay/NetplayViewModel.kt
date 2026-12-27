@@ -96,6 +96,8 @@ class NetplayViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    private val prefs by lazy { appContext.getSharedPreferences("cuchito_online", Context.MODE_PRIVATE) }
+
     private var checkJob: Job? = null
     private val sessionLock = Any()
     private var session: NetplaySession? = null
@@ -117,8 +119,6 @@ class NetplayViewModel(
         refreshNetworkInfo()
         _uiState.update { it.copy(nickname = prefs.getString(KEY_NICK, null) ?: defaultNick()) }
     }
-
-    private val prefs by lazy { appContext.getSharedPreferences("cuchito_online", Context.MODE_PRIVATE) }
 
     private fun defaultNick() = Build.MODEL ?: "Jugador"
 
