@@ -21,6 +21,10 @@
     <string name="show_all">Visa alla</string>
     <string name="back">Bakåt</string>
     <string name="close">Stäng</string>
+    <string name="discard_unsaved_changes_title">Vill du kasta osparade ändringar?</string>
+    <string name="discard_unsaved_changes_message">Du har ändringar som inte sparas om du stänger.</string>
+    <string name="keep_editing">Fortsätt redigera</string>
+    <string name="discard">Kasta</string>
     <string name="game_page_search_suggestion">Sök efter spel</string>
     <string name="settings_category_general">Allmänt</string>
     <string name="settings_category_input">Inmatning</string>
@@ -34,6 +38,9 @@
     <string name="settings_title_hd_mode">HD-läge</string>
     <string name="settings_description_hd_mode">Använd efterbehandlande uppskalningsfilter</string>
     <string name="settings_description_hd_quality">Justera kvaliteten för HD-läget</string>
+    <string name="reset_bottom_space">Ta bort reserverat utrymme längst ned</string>
+    <string name="settings_title_bottom_space">Reserverat utrymme längst ned</string>
+    <string name="settings_description_bottom_space">Reservera utrymme för en handkontroll</string>
     <string name="settings_title_immersive_mode">Omslutande läge</string>
     <string name="settings_description_immersive_mode">Färgar bakgrunden dynamiskt baserat på spelets grafik</string>
     <string name="settings_title_gamepad_settings">Externa enheter</string>
@@ -41,11 +48,16 @@
     <string name="settings_retropad_button_name">RetroPad %1$s</string>
     <string name="settings_gamepad_category_enabled">Aktiverade enheter</string>
     <string name="settings_gamepad_category_general">Allmänt</string>
+    <string name="settings_gamepad_analog_diagonal_boost">Förstärk diagonala rörelser</string>
+    <string name="settings_gamepad_analog_diagonal_boost_summary">Hjälper spel att nå fullt utslag diagonalt med cirkulära analoga styrspakar</string>
     <string name="settings_gamepad_title_reset_bindings">Återställ bindningar</string>
     <string name="settings_gamepad_title_game_menu">Meny</string>
     <string name="settings_title_open_cores_selection">Ändra kärnor</string>
     <string name="settings_description_open_cores_selection">Välj vilken kärna som är associerad med ett system</string>
     <string name="settings_core_selection_ds_info">DeSmuME är föråldrat och kommer snart att tas bort. Spara i spelet och byt sedan till melonDS: sparade spel läses in automatiskt där, men sparningstillstånden förblir på den kärna som skapade dem.</string>
+    <string name="settings_core_selection_3ds_info">Citra har fasats ut och tas bort i en kommande uppdatering. Sparfiler från Citra överförs inte till Azahar.</string>
+    <string name="settings_core_selection_desmume_warning">Den här kärnan tas bort i en kommande uppdatering. Byt till melonDS. Sparfiler från spelen överförs automatiskt, men sparade tillstånd gör det inte.</string>
+    <string name="settings_core_selection_citra_warning">Den här kärnan tas bort i en kommande uppdatering. Byt till Azahar. Dina sparfiler överförs inte.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Visa upptäckta och supporterade BIOS-filer</string>
     <string name="settings_bios_category_detected">Upptäckta</string>
@@ -85,8 +97,12 @@
     <string name="home_empty_message">Lemuroid behöver söka igenom en katalog som innehåller ROM-filer.\nDetta kan ta några minuter.</string>
     <string name="home_empty_action">Välj katalog</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME tas snart bort</string>
+    <string name="home_notification_change_core_action">Byt kärna</string>
     <string name="home_notification_desmume_deprecated_message">Spara i spelet, byt till melonDS, så kommer dina framsteg att överföras. Sparade tillstånd förblir kopplade till DeSmuME.</string>
     <string name="home_notification_desmume_deprecated_action">Byt till melonDS</string>
+    <string name="home_notification_citra_deprecated_title">Citra fasas ut</string>
+    <string name="home_notification_citra_deprecated_message">Citra har fasats ut och tas bort i en kommande uppdatering. Sparfiler från Citra överförs inte till Azahar.</string>
+    <string name="home_notification_citra_deprecated_action">Byt till Azahar</string>
     <string name="game_menu_save">Spara</string>
     <string name="game_menu_load">Ladda</string>
     <string name="game_menu_restart">Starta om</string>
@@ -182,4 +198,15 @@
     <string name="tilt_configuration_buttons_l_r">L - R</string>
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
+    <string name="game_context_menu_edit">Redigera spel</string>
+    <string name="game_edit_database">Välj från databasen</string>
+    <string name="game_edit_title">Titel</string>
+    <string name="game_edit_developer">Utvecklare</string>
+    <string name="game_edit_pick_artwork">Välj bild</string>
+    <string name="game_edit_restore">Återställ standardvärden</string>
+    <string name="game_edit_save">Spara</string>
+    <string name="background_scan_progress">%1$d filer bearbetade</string>
+    <string name="background_cores_progress">%1$d av %2$d kärnor klara</string>
+    <string name="background_sync_progress">%1$d filer överförda</string>
+    <string name="background_open_play">Öppna Google Play</string>
 </resources>
