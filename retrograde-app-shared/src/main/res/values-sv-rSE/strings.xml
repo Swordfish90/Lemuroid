@@ -16,6 +16,7 @@
     <!-- Core settings titles -->
     <string name="setting_stella_filter">TV-effekt</string>
     <string name="setting_stella_crop_hoverscan">Beskär horisontell överskanning</string>
+    <string name="setting_snes9x_overscan">Beskär överskanningsområdet</string>
     <string name="setting_fceumm_overscan_h">Beskär horisontell överskanning</string>
     <string name="setting_fceumm_overscan_v">Beskär vertikal överskanning</string>
     <string name="setting_fceumm_nospritelimit">Ingen sprite-gräns</string>
@@ -43,6 +44,9 @@
     <string name="setting_ppsspp_frameskip">Hoppa över bildrutor</string>
     <string name="setting_ppsspp_cpu_core">Dynamisk omkompilator</string>
     <string name="setting_ppsspp_internal_resolution">Upplösning</string>
+    <string name="setting_armsx2_upscale">Upplösning</string>
+    <string name="setting_armsx2_blending_accuracy">Blandningsnoggrannhet</string>
+    <string name="setting_dolphin_efb_scale">Upplösning</string>
     <string name="setting_ppsspp_texture_scaling_level">Skalningsnivå för texturer</string>
     <string name="setting_ppsspp_texture_scaling_type">Skalningstyp för texturer</string>
     <string name="setting_ppsspp_texture_filtering">Texturfiltrering</string>
