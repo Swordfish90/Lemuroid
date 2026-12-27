@@ -100,7 +100,9 @@
     <string name="home_notification_change_core_action">Змінити ядро</string>
     <string name="home_notification_desmume_deprecated_message">Заощаджуйте в грі, перемикайтесь на melonDS, і ваш прогрес буде перенесений. Економна держава, яка залишиться прив\'язаною до DeSmuME.</string>
     <string name="home_notification_desmume_deprecated_action">Перемкнути на динарії</string>
-    <string name="home_notification_citra_deprecated_title">Citra виходить на пенсію</string>
+    <string name="home_notification_citra_deprecated_title">Citra знімається з виробництва</string>
+    <string name="home_notification_citra_deprecated_message">Citra застаріла та буде видалена в майбутньому оновленні. Ваші збереження Citra не будуть перенесені до Azahar.</string>
+    <string name="home_notification_citra_deprecated_action">Перейти на Azahar</string>
     <string name="game_menu_save">Зберегти</string>
     <string name="game_menu_load">Завантажити</string>
     <string name="game_menu_restart">Перезапуск</string>
@@ -195,4 +197,15 @@
     <string name="tilt_configuration_buttons_l_r">Л - R</string>
     <string name="tilt_configuration_buttons_l1_r1">L1 - Р1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - Р2</string>
+    <string name="game_context_menu_edit">Редагувати гру</string>
+    <string name="game_edit_database">Виберіть з бази даних</string>
+    <string name="game_edit_title">Назва</string>
+    <string name="game_edit_developer">Розробник</string>
+    <string name="game_edit_pick_artwork">Виберіть зображення</string>
+    <string name="game_edit_restore">Відновити за замовчуванням</string>
+    <string name="game_edit_save">Зберегти</string>
+    <string name="background_scan_progress">%1$d оброблені файли</string>
+    <string name="background_cores_progress">%1$d з %2$d готові ядра</string>
+    <string name="background_sync_progress">%1$d передані файли</string>
+    <string name="background_open_play">Відкрити Google Play</string>
 </resources>
