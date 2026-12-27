@@ -21,6 +21,10 @@
     <string name="show_all">Показать всё</string>
     <string name="back">Назад</string>
     <string name="close">Закрыть</string>
+    <string name="discard_unsaved_changes_title">Отклонить несохраненные изменения?</string>
+    <string name="discard_unsaved_changes_message">Внесенные вами изменения не будут сохранены при закрытии приложения.</string>
+    <string name="keep_editing">Продолжить редактирование</string>
+    <string name="discard">Отбросить</string>
     <string name="game_page_search_suggestion">Поиск игр</string>
     <string name="settings_category_general">Общее</string>
     <string name="settings_category_input">Ввод</string>
@@ -34,6 +38,9 @@
     <string name="settings_title_hd_mode">HD-режим</string>
     <string name="settings_description_hd_mode">Применять для постобработки фильтр масштабирования</string>
     <string name="settings_description_hd_quality">Настройка качества HD-режима</string>
+    <string name="reset_bottom_space">Удалите зарезервированное нижнее пространство</string>
+    <string name="settings_title_bottom_space">Зарезервированное нижнее пространство</string>
+    <string name="settings_description_bottom_space">Зарезервируйте место для контроллера</string>
     <string name="settings_title_immersive_mode">Режим погружения</string>
     <string name="settings_description_immersive_mode">Динамически меняет цвет фона в соответствие с изображением игры</string>
     <string name="settings_title_gamepad_settings">Внешние устройства</string>
@@ -41,11 +48,16 @@
     <string name="settings_retropad_button_name">RetroPad %1$s</string>
     <string name="settings_gamepad_category_enabled">Подключенные устройства</string>
     <string name="settings_gamepad_category_general">Общие</string>
+    <string name="settings_gamepad_analog_diagonal_boost">Усиление аналоговых диагоналей</string>
+    <string name="settings_gamepad_analog_diagonal_boost_summary">Помогает в играх осуществлять полное диагональное движение с помощью круглых аналоговых джойстиков</string>
     <string name="settings_gamepad_title_reset_bindings">Сбросить привязки</string>
     <string name="settings_gamepad_title_game_menu">Меню</string>
     <string name="settings_title_open_cores_selection">Сменить ядра</string>
     <string name="settings_description_open_cores_selection">Выберите связанное с системой ядро</string>
     <string name="settings_core_selection_ds_info">DeSmuME устарел и в ближайшее время будет удалён. Сохранитесь внутри игры и переключитесь на melonDS: внутриигровые сохранения для него будут загружены автоматически, но быстрые сохранения будут работать только с ядром, на котором они были созданы.</string>
+    <string name="settings_core_selection_3ds_info">Citra устарела и будет удалена в будущем обновлении. Сохраненные данные из Citra не будут перенесены в Azahar.</string>
+    <string name="settings_core_selection_desmume_warning">Этот компонент будет удалён в будущем обновлении. Переключитесь на melonDS. Сохранения в игре переносятся автоматически, но состояния сохранений нет.</string>
+    <string name="settings_core_selection_citra_warning">Этот компонент будет удалён в будущем обновлении. Переключитесь на Azahar. Ваши сохранения не будут перенесены.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Список найденных и поддерживаемых файлов BIOS</string>
     <string name="settings_bios_category_detected">Обнаружено</string>
@@ -85,8 +97,12 @@
     <string name="home_empty_message">Lemuroid необходимо отсканировать каталог, содержащий ROM-файлы.\nЭто может занять несколько минут.</string>
     <string name="home_empty_action">Выберите каталог</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME вскоре будет удалён</string>
+    <string name="home_notification_change_core_action">Изменить ядро</string>
     <string name="home_notification_desmume_deprecated_message">Сохранитесь в игре и переключитесь на melonDS, чтобы перенести прогресс. Быстрые сохранения останутся привязанными к DeSmuME.</string>
     <string name="home_notification_desmume_deprecated_action">Переключиться на melonDS</string>
+    <string name="home_notification_citra_deprecated_title">Citra снимается с производства</string>
+    <string name="home_notification_citra_deprecated_message">Citra устарела и будет удалена в будущем обновлении. Ваши сохранения из Citra не будут перенесены в Azahar.</string>
+    <string name="home_notification_citra_deprecated_action">Переключиться на Azahar</string>
     <string name="game_menu_save">Сохранить</string>
     <string name="game_menu_load">Загрузить</string>
     <string name="game_menu_restart">Перезагрузка</string>
@@ -182,4 +198,15 @@
     <string name="tilt_configuration_buttons_l_r">L - R</string>
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
+    <string name="game_context_menu_edit">Редактировать игру</string>
+    <string name="game_edit_database">Выберите из базы данных</string>
+    <string name="game_edit_title">Название</string>
+    <string name="game_edit_developer">Разработчик</string>
+    <string name="game_edit_pick_artwork">Выберите изображение</string>
+    <string name="game_edit_restore">Восстановить по умолчанию</string>
+    <string name="game_edit_save">Сохранить</string>
+    <string name="background_scan_progress">%1$d обработанные файлы</string>
+    <string name="background_cores_progress">%1$d из %2$d ядра готовы</string>
+    <string name="background_sync_progress">%1$d переданные файлы</string>
+    <string name="background_open_play">Открыть Google Play</string>
 </resources>
