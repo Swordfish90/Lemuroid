@@ -50,6 +50,7 @@ import com.swordfish.lemuroid.netplay.session.SessionError
 import com.swordfish.lemuroid.netplay.session.SessionState
 import com.swordfish.lemuroid.netplay.transport.BluetoothSupport
 import com.swordfish.lemuroid.netplay.transport.NetplayPorts
+import com.swordfish.lemuroid.netplay.transport.RelayRoom
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,10 +165,33 @@ fun NetplayScreen(
                             onClick = { viewModel.setMedium(Medium.BLUETOOTH) },
                             label = { Text(stringResource(R.string.netplay_medium_bluetooth)) },
                         )
+                        FilterChip(
+                            selected = state.medium == Medium.INTERNET,
+                            onClick = {
+                                viewModel.setMedium(Medium.INTERNET)
+                                joining = false
+                            },
+                            label = { Text(stringResource(R.string.netplay_medium_internet)) },
+                        )
                     }
                 }
 
-                if (!joining) {
+                if (state.medium == Medium.INTERNET) {
+                    item(key = "online") {
+                        OnlineSection(
+                            state = state,
+                            joining = joining,
+                            onJoining = {
+                                joining = it
+                                if (it) viewModel.refreshRooms()
+                            },
+                            onNickname = viewModel::setNickname,
+                            onCreate = viewModel::createOnlineRoom,
+                            onRefresh = viewModel::refreshRooms,
+                            onJoin = viewModel::joinOnlineRoom,
+                        )
+                    }
+                } else if (!joining) {
                     item(key = "role-buttons") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
@@ -243,6 +267,94 @@ fun NetplayScreen(
                     },
                     onStart = { viewModel.startGame() },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnlineSection(
+    state: NetplayViewModel.UiState,
+    joining: Boolean,
+    onJoining: (Boolean) -> Unit,
+    onNickname: (String) -> Unit,
+    onCreate: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onJoin: (RelayRoom, String) -> Unit,
+) {
+    var password by rememberSaveable { mutableStateOf("") }
+    val fingerprint = (state.gameCheck as? GameCheck.Ready)?.fingerprint
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = state.nickname,
+            onValueChange = onNickname,
+            label = { Text(stringResource(R.string.netplay_online_nickname)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it.take(20) },
+            label = { Text(stringResource(R.string.netplay_online_password)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        if (!joining) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { onCreate(password) }) { Text(stringResource(R.string.netplay_create_game)) }
+                OutlinedButton(onClick = { onJoining(true) }) { Text(stringResource(R.string.netplay_join_game)) }
+            }
+            Text(
+                text = stringResource(R.string.netplay_online_hint),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            Text(stringResource(R.string.netplay_online_rooms), style = MaterialTheme.typography.titleSmall)
+            if (state.roomsLoading) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.padding(4.dp))
+                    Text(stringResource(R.string.netplay_online_loading))
+                }
+            } else if (state.roomsFailed) {
+                Text(stringResource(R.string.netplay_online_failed), color = MaterialTheme.colorScheme.error)
+            } else if (state.rooms.isEmpty()) {
+                Text(stringResource(R.string.netplay_online_no_rooms))
+            }
+
+            state.rooms.forEach { room ->
+                val sameGame = fingerprint != null && room.sha == fingerprint.sha256
+                val usable = sameGame && !room.full
+                Card(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = usable) { onJoin(room, password) },
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            text = room.game.ifBlank { room.system.uppercase() },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        val note =
+                            when {
+                                room.full -> stringResource(R.string.netplay_online_full)
+                                !sameGame -> stringResource(R.string.netplay_online_wrong_game)
+                                room.locked -> stringResource(R.string.netplay_online_locked)
+                                else -> ""
+                            }
+                        Text(
+                            text = room.hostName + " · " + room.id + if (note.isNotEmpty()) " · $note" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.netplay_online_refresh)) }
+                TextButton(onClick = { onJoining(false) }) { Text(stringResource(R.string.netplay_cancel)) }
             }
         }
     }

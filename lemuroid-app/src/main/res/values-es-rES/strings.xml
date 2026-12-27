@@ -240,4 +240,17 @@
     <string name="netplay_start_game">Empezar a jugar</string>
     <string name="netplay_state_ready_note_host">Los dos celulares tienen el mismo juego. Toca empezar cuando estén listos.</string>
     <string name="netplay_state_ready_note_guest">Los dos celulares tienen el mismo juego. Esperando que el anfitrión empiece…</string>
+    <string name="netplay_medium_internet">Internet</string>
+    <string name="netplay_online_nickname">Apodo</string>
+    <string name="netplay_online_password">Contraseña de la sala (opcional)</string>
+    <string name="netplay_online_hint">Juega con amigos por internet. Los dos necesitan el mismo juego.</string>
+    <string name="netplay_online_rooms">Salas abiertas</string>
+    <string name="netplay_online_loading">Conectando con el servidor (la primera vez puede tardar un minuto)…</string>
+    <string name="netplay_online_failed">No se pudo conectar con el servidor.</string>
+    <string name="netplay_online_no_rooms">No hay salas ahora. ¡Crea una!</string>
+    <string name="netplay_online_full">llena</string>
+    <string name="netplay_online_locked">con contraseña</string>
+    <string name="netplay_online_wrong_game">te falta este juego</string>
+    <string name="netplay_online_refresh">Actualizar</string>
+    <string name="netplay_room_code">Sala %1$s</string>
 </resources>

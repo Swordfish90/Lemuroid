@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun NetplayOverlay(session: NetplayGameSession) {
     val status by session.status.collectAsState()
+    val roomCode by session.roomCode.collectAsState()
 
     // Brief messages ("saved") fade after a while; the connection states stay visible.
     var note by remember { mutableStateOf<Int?>(null) }
@@ -64,6 +65,14 @@ fun NetplayOverlay(session: NetplayGameSession) {
                         text = stringResource(if (blocking) blockingText(status) else R.string.netplay_game_syncing),
                         color = Color.White,
                     )
+                    val code = roomCode
+                    if (blocking && code != null && session.isHost) {
+                        Text(
+                            text = stringResource(R.string.netplay_room_code, code),
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                    }
                 }
             }
         }

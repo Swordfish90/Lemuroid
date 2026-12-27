@@ -301,4 +301,17 @@
     <string name="netplay_start_game">Start playing</string>
     <string name="netplay_state_ready_note_host">Both phones have the same game. Press start when you are ready.</string>
     <string name="netplay_state_ready_note_guest">Both phones have the same game. Waiting for the host to start…</string>
+    <string name="netplay_medium_internet">Internet</string>
+    <string name="netplay_online_nickname">Nickname</string>
+    <string name="netplay_online_password">Room password (optional)</string>
+    <string name="netplay_online_hint">Play with friends over the internet. Both need the same game.</string>
+    <string name="netplay_online_rooms">Open rooms</string>
+    <string name="netplay_online_loading">Contacting the server (the first time can take a minute)…</string>
+    <string name="netplay_online_failed">Could not reach the server.</string>
+    <string name="netplay_online_no_rooms">No rooms right now. Create one!</string>
+    <string name="netplay_online_full">full</string>
+    <string name="netplay_online_locked">password</string>
+    <string name="netplay_online_wrong_game">you need a different game</string>
+    <string name="netplay_online_refresh">Refresh</string>
+    <string name="netplay_room_code">Room %1$s</string>
 </resources>

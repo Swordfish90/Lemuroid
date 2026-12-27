@@ -26,6 +26,9 @@ import com.swordfish.lemuroid.netplay.transport.LocalAddress
 import com.swordfish.lemuroid.netplay.transport.NetplayPorts
 import com.swordfish.lemuroid.netplay.transport.NetworkAddresses
 import com.swordfish.lemuroid.netplay.transport.PairedDevice
+import com.swordfish.lemuroid.netplay.transport.RelayApi
+import com.swordfish.lemuroid.netplay.transport.RelayConfig
+import com.swordfish.lemuroid.netplay.transport.RelayRoom
 import com.swordfish.lemuroid.netplay.transport.TcpClientProvider
 import com.swordfish.lemuroid.netplay.transport.TcpHostProvider
 import com.swordfish.lemuroid.netplay.transport.WifiSupport
@@ -56,7 +59,7 @@ class NetplayViewModel(
         }
     }
 
-    enum class Medium { WIFI, BLUETOOTH }
+    enum class Medium { WIFI, BLUETOOTH, INTERNET }
 
     sealed class GameCheck {
         data object None : GameCheck()
@@ -83,6 +86,10 @@ class NetplayViewModel(
         val suggestedAddress: String = "",
         /** Set when it's time to open the game; the screen launches it and calls [onGameLaunched]. */
         val launch: NetplayLaunchInfo? = null,
+        val nickname: String = "",
+        val rooms: List<RelayRoom> = emptyList(),
+        val roomsLoading: Boolean = false,
+        val roomsFailed: Boolean = false,
         @StringRes val message: Int? = null,
     )
 
@@ -108,6 +115,74 @@ class NetplayViewModel(
             _uiState.update { it.copy(games = games, gamesLoaded = true) }
         }
         refreshNetworkInfo()
+        _uiState.update { it.copy(nickname = prefs.getString(KEY_NICK, null) ?: defaultNick()) }
+    }
+
+    private val prefs by lazy { appContext.getSharedPreferences("cuchito_online", Context.MODE_PRIVATE) }
+
+    private fun defaultNick() = Build.MODEL ?: "Jugador"
+
+    private fun playerName() = _uiState.value.nickname.trim().ifBlank { defaultNick() }
+
+    fun setNickname(nick: String) {
+        val clean = nick.take(20)
+        prefs.edit().putString(KEY_NICK, clean).apply()
+        _uiState.update { it.copy(nickname = clean) }
+    }
+
+    fun refreshRooms() {
+        _uiState.update { it.copy(roomsLoading = true, roomsFailed = false) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = runCatching { RelayApi.listRooms(RelayConfig.DEFAULT_URL) }
+            _uiState.update {
+                it.copy(
+                    rooms = result.getOrDefault(it.rooms),
+                    roomsLoading = false,
+                    roomsFailed = result.isFailure,
+                )
+            }
+        }
+    }
+
+    private fun onlineInfo(
+        isHost: Boolean,
+        fingerprint: GameFingerprint,
+        roomCode: String,
+        password: String,
+    ): NetplayLaunchInfo =
+        NetplayLaunchInfo(
+            isHost = isHost,
+            bluetooth = false,
+            address = null,
+            port = NetplayPorts.TCP,
+            bluetoothAddress = null,
+            systemId = fingerprint.systemId,
+            sizeBytes = fingerprint.sizeBytes,
+            sha256 = fingerprint.sha256,
+            playerName = playerName(),
+            internet = true,
+            relayUrl = RelayConfig.DEFAULT_URL,
+            roomCode = roomCode,
+            roomPassword = password,
+            gameTitle = _uiState.value.selectedGame?.title.orEmpty(),
+        )
+
+    /** Online host: the game opens right away and creates the room itself, then waits for a friend. */
+    fun createOnlineRoom(password: String) {
+        val fingerprint = readyFingerprint() ?: return
+        _uiState.update { it.copy(launch = onlineInfo(true, fingerprint, "", password)) }
+    }
+
+    fun joinOnlineRoom(
+        room: RelayRoom,
+        password: String,
+    ) {
+        val fingerprint = readyFingerprint() ?: return
+        if (room.sha != fingerprint.sha256) {
+            _uiState.update { it.copy(message = R.string.netplay_online_wrong_game) }
+            return
+        }
+        _uiState.update { it.copy(launch = onlineInfo(false, fingerprint, room.id, password)) }
     }
 
     fun refreshNetworkInfo() {
@@ -228,6 +303,7 @@ class NetplayViewModel(
                 val adapter = usableBluetoothAdapter() ?: return
                 begin(BluetoothHostProvider(adapter), PeerRole.HOST, fingerprint)
             }
+            Medium.INTERNET -> createOnlineRoom("")
         }
     }
 
@@ -384,6 +460,7 @@ class NetplayViewModel(
     private fun currentGenerationIs(candidate: NetplaySession) = synchronized(sessionLock) { session === candidate }
 
     private companion object {
+        const val KEY_NICK = "nickname"
         const val PORT_ATTEMPTS = 9
     }
 

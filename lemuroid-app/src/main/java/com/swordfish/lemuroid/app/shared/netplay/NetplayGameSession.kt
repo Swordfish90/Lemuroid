@@ -16,6 +16,9 @@ import com.swordfish.lemuroid.netplay.transport.BluetoothClientProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothHostProvider
 import com.swordfish.lemuroid.netplay.transport.BluetoothSupport
 import com.swordfish.lemuroid.netplay.transport.ConnectionProvider
+import com.swordfish.lemuroid.netplay.transport.RelayGuestProvider
+import com.swordfish.lemuroid.netplay.transport.RelayHostProvider
+import com.swordfish.lemuroid.netplay.transport.RelayHostRoom
 import com.swordfish.lemuroid.netplay.transport.TcpClientProvider
 import com.swordfish.lemuroid.netplay.transport.TcpHostProvider
 import com.swordfish.libretrodroid.GLRetroView
@@ -36,6 +39,13 @@ data class NetplayLaunchInfo(
     val sizeBytes: Long,
     val sha256: String,
     val playerName: String,
+    /** Online play through the relay server instead of a direct link. */
+    val internet: Boolean = false,
+    val relayUrl: String = "",
+    /** Guest: the room to join. Host: unused (the server hands out the code). */
+    val roomCode: String = "",
+    val roomPassword: String = "",
+    val gameTitle: String = "",
 ) : Serializable {
     val fingerprint: GameFingerprint get() = GameFingerprint(systemId, sizeBytes, sha256)
 }
@@ -116,7 +126,36 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
         return File(dir, "shared-${info.systemId}-${info.sha256.take(16)}-$slot.state")
     }
 
+    private val roomCodeFlow = MutableStateFlow<String?>(null)
+
+    /** Online host only: the code friends type/pick to join, once the server created the room. */
+    val roomCode: StateFlow<String?> = roomCodeFlow
+
+    private val hostRoom: RelayHostRoom? by lazy {
+        if (info.internet && info.isHost) {
+            RelayHostRoom(
+                baseUrl = info.relayUrl,
+                hostName = info.playerName,
+                game = info.gameTitle,
+                system = info.systemId,
+                sha = info.sha256,
+                sizeBytes = info.sizeBytes,
+                password = info.roomPassword,
+            )
+        } else {
+            null
+        }
+    }
+
     private fun createProvider(): ConnectionProvider {
+        if (info.internet) {
+            val room = hostRoom
+            if (room != null) {
+                roomCodeFlow.value = room.create()
+                return RelayHostProvider(room)
+            }
+            return RelayGuestProvider(info.relayUrl, info.roomCode, info.roomPassword, info.playerName)
+        }
         val adapter = if (info.bluetooth) BluetoothSupport.adapter(context) else null
         return when {
             info.bluetooth && adapter == null -> throw java.io.IOException("Bluetooth not available")
@@ -179,6 +218,7 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
     /** Leaves for good (tells the other phone). */
     fun leave() {
         link.close()
+        runCatching { hostRoom?.close() }
         view?.setFrameHook(null)
     }
 
