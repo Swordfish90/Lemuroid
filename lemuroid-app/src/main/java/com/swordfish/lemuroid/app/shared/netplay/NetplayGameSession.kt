@@ -9,6 +9,7 @@ import com.swordfish.lemuroid.netplay.rom.GameFingerprint
 import com.swordfish.lemuroid.netplay.session.LinkEnd
 import com.swordfish.lemuroid.netplay.session.ResilientLink
 import com.swordfish.lemuroid.netplay.sync.EmulatorAccess
+import com.swordfish.lemuroid.netplay.sync.LockstepEngine
 import com.swordfish.lemuroid.netplay.sync.NetplayGameController
 import com.swordfish.lemuroid.netplay.sync.NetplayStatus
 import com.swordfish.lemuroid.netplay.sync.SaveStore
@@ -108,6 +109,9 @@ class NetplayGameSession(private val context: Context, private val info: Netplay
             isHost = info.isHost,
             emulator = emulator,
             saveStore = if (info.isHost) slotStore else null,
+            inputDelay = if (info.internet) 8 else LockstepEngine.DEFAULT_INPUT_DELAY,
+            minDelay = if (info.internet) 6 else 2,
+            maxDelay = if (info.internet) 24 else 8,
             onStatus = { statusFlow.value = it },
         )
 

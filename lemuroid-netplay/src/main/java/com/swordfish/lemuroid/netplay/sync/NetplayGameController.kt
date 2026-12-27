@@ -63,6 +63,8 @@ class NetplayGameController(
     private val emulator: EmulatorAccess,
     private val saveStore: SaveStore?,
     private val inputDelay: Int = LockstepEngine.DEFAULT_INPUT_DELAY,
+    private val minDelay: Int = MIN_ADAPTIVE_DELAY,
+    private val maxDelay: Int = MAX_ADAPTIVE_DELAY,
     private val checkIntervalFrames: Int = DEFAULT_CHECK_INTERVAL,
     private val adaptWindowFrames: Int = DEFAULT_ADAPT_WINDOW,
     private val onStatus: (NetplayStatus) -> Unit = {},
@@ -251,13 +253,13 @@ class NetplayGameController(
             when {
                 episodes >= STALLS_TO_RAISE -> {
                     calmWindows = 0
-                    minOf(hostDelay + 1, MAX_ADAPTIVE_DELAY)
+                    minOf(hostDelay + 1, maxDelay)
                 }
                 episodes == 0 -> {
                     calmWindows++
                     if (calmWindows >= CALM_WINDOWS_TO_LOWER) {
                         calmWindows = 0
-                        maxOf(hostDelay - 1, MIN_ADAPTIVE_DELAY)
+                        maxOf(hostDelay - 1, minDelay)
                     } else {
                         hostDelay
                     }
