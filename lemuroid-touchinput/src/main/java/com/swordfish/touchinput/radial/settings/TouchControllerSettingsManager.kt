@@ -31,6 +31,8 @@ class TouchControllerSettingsManager(
         val rotation: Float = DEFAULT_ROTATION,
         val marginX: Float = DEFAULT_MARGIN_X,
         val marginY: Float = DEFAULT_MARGIN_Y,
+        val leftScale: Float = 1f,
+        val rightScale: Float = 1f,
     )
 
     private fun computeInsetsPaddings(
