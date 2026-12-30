@@ -243,6 +243,14 @@ for t,m in extra.items():
     for tt in split(m): bg+=tile4(tt)
 FILL=len(bg)//32
 bg+=tile4([[1]*8 for _ in range(8)])
+HP=['.##.##..','########','########','########','.######.','..####..','...##...','........']
+GM=['...##...','..####..','.######.','.######.','..####..','...##...','........','........']
+def icon(pat,fn):
+    return [[fn(x,ch=='#') for x,ch in enumerate(row)] for row in pat]
+ICON={}
+for nm,pat,f in (('HEART_F',HP,lambda x,on:12 if on else 1),('HEART_H',HP,lambda x,on:(12 if x<4 else 13) if on else 1),('HEART_E',HP,lambda x,on:13 if on else 1),('GEM_F',GM,lambda x,on:14 if on else 1),('GEM_E',GM,lambda x,on:15 if on else 1)):
+    ICON[nm]=len(bg)//32
+    bg+=tile4(icon(pat,f))
 fidx={}
 for ch in FONT:
     fidx[ch]=len(bg)//32
@@ -258,7 +266,7 @@ open('chartab.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab))
 mt=[[0,0,0,0] for _ in range(12)]
 for t,f in ((0,first[0]),(1,first[1]),(2,mt_first[2]),(3,mt_first[3]),(6,mt_first[6]),(8,mt_first[8]),(10,mt_first[10])): mt[t]=[f,f+1,f+2,f+3]
 open('meta_tab.bin','wb').write(b''.join(struct.pack('<4H',*m) for m in mt))
-open('consts.inc','w').write(f"STAR = {fidx['*']}\nFILL = {FILL}\nTILE_WALL = {first[1]}\nDIGIT0 = {fidx['0']}\n")
+open('consts.inc','w').write(f"STAR = {fidx['*']}\nFILL = {FILL}\nTILE_WALL = {first[1]}\nDIGIT0 = {fidx['0']}\n"+''.join(f"{k} = {v}\n" for k,v in ICON.items()))
 room="""
 HHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHH
@@ -288,7 +296,7 @@ open('room.bin','wb').write(rb)
 open('tilemap.bin','wb').write(b''.join(struct.pack('<H',v) for row in tm for v in row))
 def col(r,g,b): return struct.pack('<H',(r>>3)|((g>>3)<<5)|((b>>3)<<10))
 bgp=[(0,0,0),(24,24,40),(48,48,72),(64,64,92),(40,28,24),(110,70,50),(150,100,70),(200,170,60),(250,250,250),(130,130,145),(60,60,75),(90,55,30)]
-bgp+= [(0,0,0)]*(16-len(bgp))
+bgp+=[(0,0,0)]*(12-len(bgp))+[(225,45,55),(90,25,40),(70,170,255),(35,60,110)]
 def objp(main,hi): 
     p=[(0,0,0),(16,12,24),(240,200,160),main,hi,(110,70,40),(250,250,250),(170,180,200),(230,240,255),(255,140,30),(255,230,80),(80,200,90),(40,120,60),(50,50,70),(230,60,60),(150,60,180)]
     return p+[(0,0,0)]*(16-len(p))

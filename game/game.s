@@ -127,6 +127,11 @@ rmap:     .res 256
 sndtog: .res 1
 tmp0: .res 1
 bmax: .res 2
+hb: .res 2
+hy: .res 2
+hpx: .res 2
+hcnt: .res 2
+hrem: .res 2
 tmpa: .res 2
 shk: .res 1
 .segment "MAPBUF"
@@ -3254,6 +3259,142 @@ BossBar:
 @r:
   rts
 
+HudPlayer:
+  .a16
+  .i16
+  stx hpx
+  lda hb
+  tay
+  ldx #15
+@cl:
+  lda #FILL
+  sta map,y
+  sta map+64,y
+  iny
+  iny
+  dex
+  bne @cl
+  ldx hpx
+  lda mhp,x
+  inc
+  lsr
+  cmp #9
+  bcc :+
+  lda #8
+: sta hcnt
+  lda hb
+  sta hy
+  lda hp,x
+  sta hrem
+@hl:
+  lda hcnt
+  beq @gems
+  lda hrem
+  bmi @he
+  cmp #2
+  bcs @hf
+  cmp #1
+  beq @hh
+@he:
+  lda #HEART_E
+  bra @hput
+@hh:
+  lda #HEART_H
+  bra @hput
+@hf:
+  lda #HEART_F
+@hput:
+  ldy hy
+  sta map,y
+  iny
+  iny
+  sty hy
+  lda hrem
+  sec
+  sbc #2
+  sta hrem
+  dec hcnt
+  bra @hl
+@gems:
+  ldx hpx
+  lda mmp,x
+  cmp #9
+  bcc :+
+  lda #8
+: sta hcnt
+  lda hb
+  clc
+  adc #64
+  sta hy
+  lda mp,x
+  sta hrem
+@gl:
+  lda hcnt
+  beq @txt
+  lda hrem
+  beq @ge
+  bmi @ge
+  lda #GEM_F
+  bra @gput
+@ge:
+  lda #GEM_E
+@gput:
+  ldy hy
+  sta map,y
+  iny
+  iny
+  sty hy
+  lda hrem
+  dec
+  sta hrem
+  dec hcnt
+  bra @gl
+@txt:
+  ldx #.LOWORD(s_lv)
+  lda hb
+  clc
+  adc #18
+  tay
+  jsr PutText
+  ldx hpx
+  lda lvl,x
+  pha
+  lda hb
+  clc
+  adc #24
+  tay
+  pla
+  jsr PutDec2
+  ldx hpx
+  lda xp,x
+  pha
+  lda hb
+  clc
+  adc #(64 + 18)
+  tay
+  pla
+  jsr PutDec2
+  ldx #.LOWORD(s_slash)
+  lda hb
+  clc
+  adc #(64 + 22)
+  tay
+  jsr PutText
+  ldx hpx
+  lda lvl,x
+  sta tcol
+  asl
+  clc
+  adc tcol
+  pha
+  lda hb
+  clc
+  adc #(64 + 24)
+  tay
+  pla
+  jsr PutDec2
+  rts
+
 DrawHud:
   .a16
   .i16
@@ -3346,6 +3487,17 @@ DrawHud:
   ldy #((2 * 32 + 29) * 2)
   jsr PutDec2
 @row3:
+  lda #((1 * 32 + 1) * 2)
+  sta hb
+  ldx #0
+  jsr HudPlayer
+  lda active+2
+  beq @nop2
+  lda #((1 * 32 + 17) * 2)
+  sta hb
+  ldx #2
+  jsr HudPlayer
+@nop2:
   lda msgt
   beq @nomsg
   ldx msgptr
