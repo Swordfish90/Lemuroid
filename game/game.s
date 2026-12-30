@@ -68,6 +68,9 @@ rvis:     .res 50
 rclr:     .res 50
 rlist:    .res 50
 ridx:     .res 2
+bright:   .res 2
+transt:   .res 2
+transk:   .res 2
 floor:    .res 2
 rn:       .res 2
 target:   .res 2
@@ -196,6 +199,7 @@ s_clear:  .asciiz "SALA LIMPIA"
 s_over:   .asciiz "FIN DEL JUEGO"
 s_reach:  .asciiz "PISO ALCANZADO:"
 s_dead:   .asciiz "VUELVE A INTENTARLO"
+s_load:   .asciiz "CARGANDO PISO"
 s_mapt:   .asciiz "MAPA DEL PISO"
 s_legend: .asciiz "S INICIO  C COFRE  B JEFE"
 s_back:   .asciiz "SELECT: VOLVER"
@@ -330,6 +334,8 @@ Reset:
   bcc :-
   lda #$ACE1
   sta rng
+  lda #15
+  sta bright
   jsr InitTitle
   A8
   lda #$0F
@@ -357,6 +363,12 @@ MainLoop:
   lda $421A
   sta joy+2
   inc blink
+  lda state
+  cmp #4
+  bne @notrans
+  jsr TransFrame
+  jmp MainLoop
+@notrans:
   jsr ClearOam
   lda state
   beq @title
@@ -774,6 +786,8 @@ Nmi:
   sep #$20
   .a8
   lda $4210
+  lda bright
+  sta $2100
   stz $2102
   stz $2103
   lda #$00
@@ -1530,15 +1544,21 @@ PlayFrame:
   beq @tdone
   cmp #1
   bne @t2
-  jsr DoDoor
-  bra @tdone
+  lda #1
+  sta transk
+  bra @starttrans
 @t2:
   cmp #2
   bne @t3
   jsr DoChest
   bra @tdone
 @t3:
-  jsr DoStairs
+  lda #3
+  sta transk
+@starttrans:
+  stz transt
+  lda #4
+  sta state
 @tdone:
   lda msgt
   beq @gameover
@@ -1569,7 +1589,6 @@ DoDoor:
   beq @r
   sta ridx
   lda dirv
-  asl
   asl
   asl
   tax                   ; dir*2 -> *8 bytes per arrive entry
@@ -3331,4 +3350,91 @@ MapBuild:
   bcs @fin
   jmp @row
 @fin:
+  rts
+
+; ----------------------------------------------------------------------
+; fade between rooms / loading card between floors
+TransFrame:
+  .a16
+  .i16
+  inc transt
+  lda transt
+  ldx transk
+  cpx #3
+  beq @stairs
+  cmp #13
+  bcc @out
+  beq @dchg
+  sec
+  sbc #13
+  cmp #15
+  bcc @setb
+@done:
+  lda #15
+  sta bright
+  lda #1
+  sta state
+  rts
+@out:
+  sta tmpn
+  lda #15
+  sec
+  sbc tmpn
+  sta bright
+  rts
+@dchg:
+  stz bright
+  jmp DoDoor
+@setb:
+  sta bright
+  rts
+@stairs:
+  cmp #13
+  bcc @out
+  beq @card
+  cmp #29
+  bcc @sin
+  cmp #81
+  bcc @hold
+  cmp #96
+  bcc @sout
+  beq @schg
+  sec
+  sbc #96
+  cmp #15
+  bcc @setb
+  bra @done
+@sin:
+  sec
+  sbc #13
+  sta bright
+  rts
+@hold:
+  lda #15
+  sta bright
+  rts
+@sout:
+  sta tmpn
+  lda #95
+  sec
+  sbc tmpn
+  sta bright
+  rts
+@schg:
+  stz bright
+  jmp DoStairs
+@card:
+  stz bright
+  jsr ClearOam
+  jsr FillMap
+  jsr BrickFrame
+  ldx #.LOWORD(s_load)
+  ldy #((12 * 32 + 9) * 2)
+  jsr PutText
+  lda floor
+  inc
+  ldy #((12 * 32 + 23) * 2)
+  jsr PutDec2
+  lda #1
+  sta bigdma
   rts
