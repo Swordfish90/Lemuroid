@@ -121,6 +121,10 @@ mr:       .res 2
 mc:       .res 2
 rmap:     .res 256
 
+.segment "BSS"
+sndtog: .res 1
+tmp0: .res 1
+shk: .res 1
 .segment "MAPBUF"
 map:      .res 2048
 
@@ -141,6 +145,9 @@ oam:      .res 544
   .word Reset, Dummy
 
 .segment "RODATA"
+shk_tab: .byte 0,2,0,254,0
+spc_img: .incbin "spc.bin"
+spc_img_end:
 chartab:  .incbin "chartab.bin"
 zeros:    .word 0
 bg_chr:   .incbin "bg_chr.bin"
@@ -238,6 +245,77 @@ Dummy:
 .endmacro
 
 
+UploadSpc:
+  A8
+  rep #$10
+  .i16
+: lda $2140
+  cmp #$AA
+  bne :-
+: lda $2141
+  cmp #$BB
+  bne :-
+  ldx #$0200
+  stx $2142
+  lda #$01
+  sta $2141
+  lda #$CC
+  sta $2140
+: lda $2140
+  cmp #$CC
+  bne :-
+  ldx #0
+  ldy #0
+@lp:
+  lda spc_img,x
+  sta $2141
+  tya
+  sta $2140
+: lda $2140
+  sta tmp0
+  tya
+  cmp tmp0
+  bne :-
+  iny
+  inx
+  cpx #(spc_img_end - spc_img)
+  bne @lp
+  ldx #$0600
+  stx $2142
+  stz $2141
+  tya
+  clc
+  adc #2
+  sta $2140
+  rts
+
+PlaySfx:
+  pha
+  lda sndtog
+  eor #$80
+  sta sndtog
+  pla
+  ora sndtog
+  sta $2140
+  rts
+
+
+.macro SFX n
+  pha
+  lda #n
+  jsr PlaySfx16
+  pla
+.endmacro
+
+PlaySfx16:
+  .a16
+  sep #$20
+  .a8
+  jsr PlaySfx
+  rep #$20
+  .a16
+  rts
+
 Reset:
   sei
   clc
@@ -271,6 +349,7 @@ Reset:
   dex
   bpl :-
   A8
+  jsr UploadSpc
   lda #$01
   sta $2105
   lda #$10
@@ -788,6 +867,27 @@ Nmi:
   lda $4210
   lda bright
   sta $2100
+  lda shk
+  beq @noshk
+  dec shk
+  lda #0
+  xba
+  lda shk
+  and #3
+  tax
+  lda shk_tab,x
+  sta $210D
+  stz $210D
+  lda shk_tab+1,x
+  sta $210E
+  stz $210E
+  bra @shkd
+@noshk:
+  stz $210D
+  stz $210D
+  stz $210E
+  stz $210E
+@shkd:
   stz $2102
   stz $2103
   lda #$00
@@ -867,6 +967,7 @@ Solid:
 InitOver:
   .a16
   .i16
+  SFX 13
   lda #2
   sta state
   jsr FillMap
@@ -1485,8 +1586,9 @@ PlayFrame:
   jsr UpdateProj
   ; room cleared?
   lda cnt
-  bne @trig
-  lda ridx
+  beq :+
+  jmp @trig
+: lda ridx
   asl
   tax
   lda rclr,x
@@ -1521,6 +1623,7 @@ PlayFrame:
   bcc @bh
   bra @trig
 @norm:
+  SFX 14
   ldx #.LOWORD(s_clear)
   stx msgptr
   lda #90
@@ -1579,6 +1682,7 @@ PlayFrame:
 DoDoor:
   .a16
   .i16
+  SFX 9
   lda trigdir
   asl
   tay
@@ -1611,6 +1715,7 @@ DoDoor:
 DoChest:
   .a16
   .i16
+  SFX 7
   lda ridx
   asl
   tax
@@ -1705,6 +1810,7 @@ Fx7:
 DoStairs:
   .a16
   .i16
+  SFX 10
   inc floor
   jmp NewFloor
 
@@ -1827,6 +1933,7 @@ UpdatePlayer:
   bne @bomb
   lda #12
   sta swing,x
+  SFX 1
 @bomb:
   lda expt,x
   beq @nex
@@ -1839,6 +1946,7 @@ UpdatePlayer:
   bne @bdone
   lda #20
   sta expt,x
+  SFX 3
   bra @bdone
 @place:
   lda expt,x
@@ -1861,6 +1969,7 @@ UpdatePlayer:
   sta bomby,x
   lda #90
   sta bombt,x
+  SFX 2
 @bdone:
   ; mana regeneration
   lda mreg,x
@@ -1964,6 +2073,7 @@ UpdatePlayer:
 CastSpell:
   .a16
   .i16
+  SFX 4
   lda face,x
   tay
   lda sp_vx,y
@@ -2167,6 +2277,13 @@ UpdateProj:
 DamageEnemy:
   .a16
   .i16
+  SFX 5
+  sep #$20
+  .a8
+  lda #5
+  sta shk
+  rep #$20
+  .a16
   lda #20
   sta eflash,x
   lda ehp,x
@@ -2216,6 +2333,7 @@ GiveXp:
   inc
   sta mhp,y
   sta hp,y
+  SFX 8
   lda mmp,y
   inc
   sta mmp,y
@@ -2605,6 +2723,14 @@ UpdateEnemy:
   sec
   sbc #1
   sta hp,y
+  SFX 6
+  sep #$20
+  .a8
+  lda #12
+  sta shk
+  rep #$20
+  .a16
+  lda hp,y
   beq @dead
   bmi @dead
   lda invdur,y
