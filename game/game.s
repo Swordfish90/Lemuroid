@@ -50,6 +50,8 @@ mreg:     .res 4
 acool:    .res 4
 ex:       .res 12
 ey:       .res 12
+ekx:      .res 12
+eky:      .res 12
 ehp:      .res 12
 edir:     .res 12
 etim:     .res 12
@@ -124,6 +126,7 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+tmpa: .res 2
 shk: .res 1
 .segment "MAPBUF"
 map:      .res 2048
@@ -2286,6 +2289,47 @@ DamageEnemy:
   .a16
   lda #20
   sta eflash,x
+  stz ekx,x
+  stz eky,x
+  ldy owner
+  lda ex,x
+  sec
+  sbc px,y
+  sta tmpx
+  lda ey,x
+  sec
+  sbc py,y
+  sta tmpy
+  lda tmpx
+  bpl :+
+  eor #$FFFF
+  inc
+: sta tmpa
+  lda tmpy
+  bpl :+
+  eor #$FFFF
+  inc
+: cmp tmpa
+  bcs @kvert
+  lda tmpx
+  bmi @kl
+  lda #$0180
+  sta ekx,x
+  bra @kdone
+@kl:
+  lda #$FE80
+  sta ekx,x
+  bra @kdone
+@kvert:
+  lda tmpy
+  bmi @ku
+  lda #$0180
+  sta eky,x
+  bra @kdone
+@ku:
+  lda #$FE80
+  sta eky,x
+@kdone:
   lda ehp,x
   sec
   sbc tmpn
@@ -2502,6 +2546,26 @@ UpdateEnemy:
   beq @act
   dec
   sta eflash,x
+  cmp #12
+  bcc @kbd
+  lda ex,x
+  clc
+  adc ekx,x
+  sta tmpx
+  lda ey,x
+  clc
+  adc eky,x
+  sta tmpy
+  lda etype,x
+  cmp #2
+  beq @kbd
+  jsr BoxFree
+  bcs @kbd
+  lda tmpx
+  sta ex,x
+  lda tmpy
+  sta ey,x
+@kbd:
   jmp @contact
 @act:
   lda etim,x
