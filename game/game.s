@@ -126,6 +126,7 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+bmax: .res 2
 tmpa: .res 2
 shk: .res 1
 .segment "MAPBUF"
@@ -3041,6 +3042,7 @@ SpawnBoss:
   clc
   adc #20
   sta ehp,x
+  sta bmax
 .ifdef BOSSHP1
   lda #1
   sta ehp,x
@@ -3205,6 +3207,53 @@ SpawnNormal:
   rts
 
 ; ----------------------------------------------------------------------
+s_jefe:   .asciiz "JEFE"
+BossBar:
+  .a16
+  .i16
+  lda ealive+0
+  beq @r
+  lda etype+0
+  cmp #2
+  bne @r
+  ldx #.LOWORD(s_jefe)
+  ldy #(3 * 32 + 1) * 2
+  jsr PutText
+  lda ehp+0
+  sta tmpa
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc tmpa
+  sta tmpa
+  stz tmpn
+  lda chartab
+  sta map+(3 * 32 + 5) * 2
+  ldy #(3 * 32 + 6) * 2
+  ldx #17
+@c:
+  lda tmpn
+  cmp tmpa
+  bcs @e
+  lda chartab+('=' - 32) * 2
+  bra @w
+@e:
+  lda chartab+('-' - 32) * 2
+@w:
+  sta map,y
+  iny
+  iny
+  lda tmpn
+  clc
+  adc bmax
+  sta tmpn
+  dex
+  bne @c
+@r:
+  rts
+
 DrawHud:
   .a16
   .i16
@@ -3314,7 +3363,7 @@ DrawHud:
   lda floor
   ldy #((3 * 32 + 29) * 2)
   jsr PutDec2
-  rts
+  jmp BossBar
 
 ; ----------------------------------------------------------------------
 ; full-screen map of the floor (Select toggles)
