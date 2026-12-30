@@ -39,7 +39,7 @@ class PPSSPPAssetsManager : CoreID.AssetsManager {
         response: Response<ZipInputStream>,
         sharedPreferences: SharedPreferences,
     ) {
-        val coreAssetsDirectory = getAssetsDirectory(directoriesManager)
+        val coreAssetsDirectory = getAssetsDirectory(directoriesManager).canonicalFile
         coreAssetsDirectory.deleteRecursively()
         coreAssetsDirectory.mkdirs()
 
@@ -51,11 +51,12 @@ class PPSSPPAssetsManager : CoreID.AssetsManager {
                     File(
                         coreAssetsDirectory,
                         entry.name,
-                    )
+                    ).canonicalFile
+                check(destFile.startsWith(coreAssetsDirectory)) { "Invalid PPSSPP asset path" }
                 if (entry.isDirectory) {
                     destFile.mkdirs()
                 } else {
-                    zipInputStream.copyTo(destFile.outputStream())
+                    destFile.outputStream().use(zipInputStream::copyTo)
                 }
             }
         }
