@@ -90,10 +90,43 @@ def blast():
     rect(c,2,2,13,13,9);rect(c,4,1,11,14,9);rect(c,1,4,14,11,9)
     rect(c,4,4,11,11,10);rect(c,6,6,9,9,6)
     return c
-sprites=[char('down',0),char('down',1),char('up',0),char('up',1),char('side',0),char('side',1),sword_v(),sword_h(),slime(0),slime(1),bomb(),blast()]
+def fireball():
+    c=canvas()
+    rect(c,5,5,10,10,9);rect(c,6,4,9,11,9);rect(c,4,6,11,9,9)
+    rect(c,6,6,9,9,10);rect(c,7,7,8,8,6)
+    return c
+def bat(f):
+    c=canvas()
+    rect(c,6,6,9,10,13);rect(c,6,5,6,5,13);rect(c,9,5,9,5,13)
+    c[7][7]=14;c[7][8]=14
+    if f==0:
+        rect(c,1,4,5,7,15);rect(c,10,4,14,7,15);rect(c,2,8,4,8,15);rect(c,11,8,13,8,15)
+    else:
+        rect(c,1,8,5,11,15);rect(c,10,8,14,11,15);rect(c,2,7,4,7,15);rect(c,11,7,13,7,15)
+    return outline(c)
+def boss_big():
+    c=[[0]*32 for _ in range(32)]
+    def R(x0,y0,x1,y1,v):
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1): c[y][x]=v
+    R(4,12,27,29,15);R(7,8,24,11,15);R(10,6,21,7,15);R(8,26,23,29,12)
+    R(8,15,12,20,6);R(19,15,23,20,6);R(10,17,11,20,1);R(21,17,22,20,1)
+    R(11,24,20,25,14)
+    R(9,2,22,5,10);R(9,0,10,2,10);R(15,0,16,2,10);R(21,0,22,2,10)
+    out=[r[:] for r in c]
+    for y in range(32):
+        for x in range(32):
+            if c[y][x]==0:
+                for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+                    xx,yy=x+dx,y+dy
+                    if 0<=xx<32 and 0<=yy<32 and c[yy][xx]!=0: out[y][x]=1;break
+    return out
+def quad(b):
+    return [[ [b[oy+y][ox+x] for x in range(16)] for y in range(16)] for (ox,oy) in((0,0),(16,0),(0,16),(16,16))]
+sprites=[char('down',0),char('down',1),char('up',0),char('up',1),char('side',0),char('side',1),sword_v(),sword_h(),slime(0),slime(1),bomb(),blast(),fireball(),bat(0),bat(1),canvas()]+quad(boss_big())
 parts=[split(s) for s in sprites]
 obj=bytearray()
-for g in range(2):
+for g in range(3):
     for k in range(8):
         i=g*8+k
         if i<len(parts): obj+=tile4(parts[i][0])+tile4(parts[i][1])
@@ -162,6 +195,9 @@ FONT={
 '!':['..#..','..#..','..#..','..#..','..#..','.....','..#..'],
 '/':['....#','....#','...#.','..#..','.#...','#....','#....'],
 '.':['.....','.....','.....','.....','.....','.##..','.##..'],
+'+':['.....','..#..','..#..','#####','..#..','..#..','.....'],
+'?':['.###.','#...#','....#','...#.','..#..','.....','..#..'],
+'*':['.....','#.#.#','.###.','#####','.###.','#.#.#','.....'],
 }
 def font_tile(g):
     px=[[1]*8 for _ in range(8)]
@@ -169,12 +205,42 @@ def font_tile(g):
         for x,ch in enumerate(row):
             if ch=='#': px[y][x+1]=8
     return px
+def door_open():
+    c=wall_tile()
+    rect(c,2,0,13,15,0);rect(c,2,0,13,1,4);rect(c,2,0,2,15,4);rect(c,13,0,13,15,4)
+    rect(c,4,4,11,15,1);rect(c,5,5,10,15,0)
+    return c
+def door_closed():
+    c=wall_tile()
+    rect(c,2,0,13,15,10);rect(c,2,0,13,0,9);rect(c,2,15,13,15,4)
+    for x in (4,7,10): rect(c,x,2,x+1,13,9)
+    rect(c,6,6,9,9,7)
+    return c
+def chest(open_):
+    c=floor_tile()
+    rect(c,2,5,13,13,11);rect(c,2,5,13,5,5);rect(c,2,9,13,9,1)
+    rect(c,2,5,2,13,1);rect(c,13,5,13,13,1);rect(c,2,13,13,13,1)
+    if open_:
+        rect(c,3,6,12,8,0);rect(c,5,6,10,6,10)
+    else:
+        rect(c,7,8,8,11,7)
+    return c
+def stairs():
+    c=floor_tile()
+    rect(c,2,2,13,13,0)
+    for i in range(4): rect(c,3+i,3+i*2,12-i,4+i*2,[9,9,10,10][i])
+    return c
 metas=[floor_tile(),wall_tile(),hud_tile()]
+extra={2:door_open(),3:door_closed(),6:chest(False),8:chest(True),10:stairs()}
 bg=bytearray(tile4([[0]*8 for _ in range(8)]))
 first=[]
 for m in metas:
     first.append(len(bg)//32)
     for t in split(m): bg+=tile4(t)
+mt_first={}
+for t,m in extra.items():
+    mt_first[t]=len(bg)//32
+    for tt in split(m): bg+=tile4(tt)
 FILL=len(bg)//32
 bg+=tile4([[1]*8 for _ in range(8)])
 fidx={}
@@ -189,7 +255,10 @@ for a in range(32,128):
     elif c.upper() in fidx: chartab.append(fidx[c.upper()])
     else: chartab.append(FILL)
 open('chartab.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab))
-open('consts.inc','w').write(f"FILL = {FILL}\nTILE_WALL = {first[1]}\nDIGIT0 = {fidx['0']}\n")
+mt=[[0,0,0,0] for _ in range(12)]
+for t,f in ((0,first[0]),(1,first[1]),(2,mt_first[2]),(3,mt_first[3]),(6,mt_first[6]),(8,mt_first[8]),(10,mt_first[10])): mt[t]=[f,f+1,f+2,f+3]
+open('meta_tab.bin','wb').write(b''.join(struct.pack('<4H',*m) for m in mt))
+open('consts.inc','w').write(f"STAR = {fidx['*']}\nFILL = {FILL}\nTILE_WALL = {first[1]}\nDIGIT0 = {fidx['0']}\n")
 room="""
 HHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHH
@@ -218,10 +287,10 @@ for r,row in enumerate(room):
 open('room.bin','wb').write(rb)
 open('tilemap.bin','wb').write(b''.join(struct.pack('<H',v) for row in tm for v in row))
 def col(r,g,b): return struct.pack('<H',(r>>3)|((g>>3)<<5)|((b>>3)<<10))
-bgp=[(0,0,0),(24,24,40),(48,48,72),(64,64,92),(40,28,24),(110,70,50),(150,100,70),(200,170,60),(250,250,250)]
+bgp=[(0,0,0),(24,24,40),(48,48,72),(64,64,92),(40,28,24),(110,70,50),(150,100,70),(200,170,60),(250,250,250),(130,130,145),(60,60,75),(90,55,30)]
 bgp+= [(0,0,0)]*(16-len(bgp))
 def objp(main,hi): 
-    p=[(0,0,0),(16,12,24),(240,200,160),main,hi,(110,70,40),(250,250,250),(170,180,200),(230,240,255),(255,140,30),(255,230,80),(80,200,90),(40,120,60),(50,50,70),(230,60,60)]
+    p=[(0,0,0),(16,12,24),(240,200,160),main,hi,(110,70,40),(250,250,250),(170,180,200),(230,240,255),(255,140,30),(255,230,80),(80,200,90),(40,120,60),(50,50,70),(230,60,60),(150,60,180)]
     return p+[(0,0,0)]*(16-len(p))
 pal_bg=b''.join(col(*c) for c in bgp)
 pal_obj=b''.join(col(*c) for c in objp((60,100,220),(120,160,255))+objp((200,50,90),(255,120,150)))

@@ -8,7 +8,6 @@
   rep #$20
   .a16
 .endmacro
-
 .include "consts.inc"
 
 .segment "BSS"
@@ -22,6 +21,7 @@ rng:      .res 2
 rtmp:     .res 2
 joy:      .res 4
 joyold:   .res 4
+clr_start:
 active:   .res 4
 px:       .res 4
 py:       .res 4
@@ -39,6 +39,15 @@ bombt:    .res 4
 bombx:    .res 4
 bomby:    .res 4
 expt:     .res 4
+pspd:     .res 4
+swb:      .res 4
+tri:      .res 4
+mp:       .res 4
+mmp:      .res 4
+bdmg:     .res 4
+invdur:   .res 4
+mreg:     .res 4
+acool:    .res 4
 ex:       .res 12
 ey:       .res 12
 ehp:      .res 12
@@ -46,9 +55,36 @@ edir:     .res 12
 etim:     .res 12
 eflash:   .res 12
 ealive:   .res 12
-wave:     .res 2
-wdelay:   .res 2
-spd:      .res 2
+etype:    .res 12
+prx:      .res 12
+pry:      .res 12
+pdx:      .res 12
+pdy:      .res 12
+plife:    .res 12
+pown:     .res 12
+clr_end:
+rtype:    .res 50
+rvis:     .res 50
+rclr:     .res 50
+rlist:    .res 50
+ridx:     .res 2
+floor:    .res 2
+rn:       .res 2
+target:   .res 2
+msgptr:   .res 2
+msgt:     .res 2
+trig:     .res 2
+trigdir:  .res 2
+who:      .res 2
+dval:     .res 2
+dirv:     .res 2
+nbi:      .res 2
+nbn:      .res 2
+nbr:      .res 2
+nbc:      .res 2
+nbk:      .res 2
+bestd:    .res 2
+bestr:    .res 2
 tmpx:     .res 2
 tmpy:     .res 2
 bx:       .res 2
@@ -59,6 +95,8 @@ tile:     .res 2
 attr:     .res 2
 cur:      .res 2
 ecur:     .res 2
+eidx:     .res 2
+pcur:     .res 2
 sptr:     .res 2
 tmpn:     .res 2
 tens:     .res 2
@@ -75,50 +113,32 @@ oo:       .res 2
 scnt:     .res 2
 sidx:     .res 2
 stry:     .res 2
+xpn:      .res 2
+mr:       .res 2
+mc:       .res 2
+rmap:     .res 256
 
 .segment "MAPBUF"
 map:      .res 2048
 
 .segment "OAMBUF"
-oam:     .res 544
+oam:      .res 544
 
 .segment "HEADER"
-  .byte "MAZMORRA ARCANA      "   ; 21 bytes
+  .byte "MAZMORRA ARCANA      "
   .byte $20, $00, $05, $00, $01, $33, $00
   .word $0000, $0000
 
 .segment "VECTORS"
-  .word 0, 0                       ; $FFE0 unused
-  .word Dummy, Dummy, Dummy, Nmi   ; $FFE4 COP, BRK, ABORT, NMI
-  .word 0, Dummy                   ; $FFEC unused, $FFEE IRQ
-  .word 0, 0                       ; $FFF0 unused
-  .word Dummy, 0, Dummy, Dummy     ; $FFF4 COP, -, ABORT, NMI (emulation)
-  .word Reset, Dummy               ; $FFFC RESET, $FFFE IRQ/BRK
+  .word 0, 0
+  .word Dummy, Dummy, Dummy, Nmi
+  .word 0, Dummy
+  .word 0, 0
+  .word Dummy, 0, Dummy, Dummy
+  .word Reset, Dummy
 
 .segment "RODATA"
 chartab:  .incbin "chartab.bin"
-e_dx:     .word 0, 0, $FF80, $0080
-e_dy:     .word $0080, $FF80, 0, 0
-cell_dx:  .word 0, 16, $FFF0, 0, 0
-cell_dy:  .word 0, 0, 0, 16, $FFF0
-s_title:  .asciiz "MAZMORRA ARCANA"
-s_by:     .asciiz "UN JUEGO DE CUCHITOGAMES"
-s_push:   .asciiz "PULSA START"
-s_blank:  .asciiz "                          "
-s_one:    .asciiz "1 JUGADOR"
-s_two:    .asciiz "2 JUGADORES"
-s_copy:   .asciiz "2026 CUCHITOGAMES"
-s_p1:     .asciiz "P1"
-s_p2:     .asciiz "P2"
-s_hp:     .asciiz "HP:"
-s_lv:     .asciiz "LV:"
-s_xp:     .asciiz "XP:"
-s_slash:  .asciiz "/"
-s_join:   .asciiz "P2 PULSA START"
-s_wave:   .asciiz "OLA:"
-s_over:   .asciiz "FIN DEL JUEGO"
-s_reach:  .asciiz "OLA ALCANZADA:"
-s_dead:   .asciiz "VUELVE A INTENTARLO"
 zeros:    .word 0
 bg_chr:   .incbin "bg_chr.bin"
 bg_chr_end:
@@ -127,15 +147,66 @@ obj_chr_end:
 tilemap:  .incbin "tilemap.bin"
 tilemap_end:
 room:     .incbin "room.bin"
+meta_tab: .incbin "meta_tab.bin"
 pal_bg:   .incbin "pal_bg.bin"
 pal_obj:  .incbin "pal_obj.bin"
-; indexed by face (0 down, 2 up, 4 left, 6 right)
 face_id:    .word 0, 2, 4, 4
 face_flip:  .word $00, $00, $40, $00
 sword_dx:   .word 0, 0, $FFF2, 14
 sword_dy:   .word 14, $FFF2, 0, 0
 sword_id:   .word 6, 6, 7, 7
 sword_flip: .word $00, $80, $40, $00
+; enemy velocities per type (slime, bat, boss) x dir (down, up, left, right)
+evel_dx:  .word 0, 0, $FF80, $0080,  0, 0, $FF40, $00C0,  0, 0, $FFA0, $0060
+evel_dy:  .word $0080, $FF80, 0, 0,  $00C0, $FF40, 0, 0,  $0060, $FFA0, 0, 0
+cell_dx:  .word 0, 16, $FFF0, 0, 0
+cell_dy:  .word 0, 0, 0, 16, $FFF0
+; spell velocity by face (down, up, left, right)
+sp_vx:    .word 0, 0, $FD00, $0300
+sp_vy:    .word $0300, $FD00, 0, 0
+rowt:     .word 0,0,0,0,0, 1,1,1,1,1, 2,2,2,2,2, 3,3,3,3,3, 4,4,4,4,4
+colt:     .word 0,1,2,3,4, 0,1,2,3,4, 0,1,2,3,4, 0,1,2,3,4, 0,1,2,3,4
+door_cells: .word 39, 40, 215, 216, 112, 128, 127, 143
+; arrival spots after leaving through up/down/left/right: P1 x,y, P2 x,y
+arrive:   .word 104, 176, 128, 176
+          .word 104, 44, 128, 44
+          .word 224, 104, 224, 120
+          .word 16, 104, 16, 120
+item_names: .word s_i0, s_i1, s_i2, s_i3, s_i4, s_i5, s_i6, s_i7
+item_fx:    .word Fx0, Fx1, Fx2, Fx3, Fx4, Fx5, Fx6, Fx7
+s_title:  .asciiz "MAZMORRA ARCANA"
+s_by:     .asciiz "UN JUEGO DE CUCHITOGAMES"
+s_push:   .asciiz "PULSA START"
+s_one:    .asciiz "1 JUGADOR"
+s_two:    .asciiz "2 JUGADORES"
+s_copy:   .asciiz "2026 CUCHITOGAMES"
+s_p1:     .asciiz "P1"
+s_p2:     .asciiz "P2"
+s_hp:     .asciiz "HP:"
+s_lv:     .asciiz "LV:"
+s_xp:     .asciiz "XP:"
+s_mp:     .asciiz "MP:"
+s_slash:  .asciiz "/"
+s_join:   .asciiz "P2 PULSA START"
+s_piso:   .asciiz "PISO:"
+s_selmap: .asciiz "SELECT: MAPA"
+s_found:  .asciiz "COFRE:"
+s_boss:   .asciiz "JEFE DERROTADO! BAJA"
+s_clear:  .asciiz "SALA LIMPIA"
+s_over:   .asciiz "FIN DEL JUEGO"
+s_reach:  .asciiz "PISO ALCANZADO:"
+s_dead:   .asciiz "VUELVE A INTENTARLO"
+s_mapt:   .asciiz "MAPA DEL PISO"
+s_legend: .asciiz "S INICIO  C COFRE  B JEFE"
+s_back:   .asciiz "SELECT: VOLVER"
+s_i0:     .asciiz "CORAZON DE ORO +2"
+s_i1:     .asciiz "ESPADA ARDIENTE"
+s_i2:     .asciiz "BOTAS ALADAS"
+s_i3:     .asciiz "LIBRO DE FUEGO X3"
+s_i4:     .asciiz "ANILLO DE MANA +4"
+s_i5:     .asciiz "BOMBA GRANDE"
+s_i6:     .asciiz "ESCUDO DE ROBLE"
+s_i7:     .asciiz "POCION MAGICA"
 
 .segment "CODE"
 Dummy:
@@ -161,6 +232,7 @@ Dummy:
   ldy #((row * 32 + col) * 2)
   jsr PutText
 .endmacro
+
 
 Reset:
   sei
@@ -258,8 +330,6 @@ Reset:
   bcc :-
   lda #$ACE1
   sta rng
-  lda #$0140
-  sta spd
   jsr InitTitle
   A8
   lda #$0F
@@ -267,6 +337,7 @@ Reset:
   lda #$81
   sta $4200
   A16
+
 
 MainLoop:
   A8
@@ -291,7 +362,12 @@ MainLoop:
   beq @title
   cmp #1
   beq @play
+  cmp #3
+  beq @map
   jsr OverFrame
+  jmp MainLoop
+@map:
+  jsr MapFrame
   jmp MainLoop
 @title:
   jsr TitleFrame
@@ -301,6 +377,7 @@ MainLoop:
   jmp MainLoop
 
 ; ------------------------------------------------------------------
+
 ClearOam:
   .a16
   .i16
@@ -316,6 +393,7 @@ ClearOam:
   rts
 
 ; A = 1 if player X (index*2) was just pressed Start (new press)
+
 NewStart:
   .a16
   lda joy,x
@@ -329,6 +407,7 @@ NewStart:
 @no:
   lda #0
   rts
+
 
 Rand:
   .a16
@@ -361,6 +440,7 @@ Rand:
   rts
 
 ; X = string address, Y = map byte offset
+
 PutText:
   .a16
   .i16
@@ -384,6 +464,7 @@ PutText:
   rts
 
 ; A = value 0..99, Y = map byte offset
+
 PutDec2:
   .a16
   .i16
@@ -408,6 +489,7 @@ PutDec2:
   sta map+2,y
   rts
 
+
 FillMap:
   .a16
   .i16
@@ -421,6 +503,7 @@ FillMap:
   rts
 
 ; brick frame around the title/game over screens
+
 BrickFrame:
   .a16
   .i16
@@ -475,6 +558,7 @@ BrickFrame:
   bcc @row
   rts
 
+
 InitTitle:
   .a16
   .i16
@@ -487,6 +571,7 @@ InitTitle:
   TXT s_by, 4, 9
   TXT s_copy, 7, 24
   rts
+
 
 TitleFrame:
   .a16
@@ -576,6 +661,7 @@ TitleFrame:
 @done:
   rts
 
+
 OverFrame:
   .a16
   .i16
@@ -586,329 +672,6 @@ OverFrame:
 @r:
   rts
 
-InitOver:
-  .a16
-  .i16
-  lda #2
-  sta state
-  jsr FillMap
-  jsr BrickFrame
-  TXT s_over, 9, 8
-  TXT s_reach, 8, 12
-  lda wave
-  ldy #((12 * 32 + 23) * 2)
-  jsr PutDec2
-  TXT s_dead, 6, 16
-  TXT s_push, 10, 20
-  lda #1
-  sta bigdma
-  rts
-
-; ------------------------------------------------------------------
-InitGame:
-  .a16
-  .i16
-  ; copy the room tilemap from ROM into the map buffer
-  ldx #0
-: lda tilemap,x
-  sta map,x
-  inx
-  inx
-  cpx #(tilemap_end - tilemap)
-  bcc :-
-  ; clear all game state words from px.. up to ealive (they are contiguous)
-  ldx #0
-  lda #0
-: sta active,x
-  inx
-  inx
-  cpx #(wave - active)
-  bcc :-
-  lda #1
-  sta active+0
-  lda menu_sel
-  beq @one
-  lda #1
-  sta active+2
-@one:
-  lda #(112 << 8)
-  sta px+0
-  sta py+0
-  sta py+2
-  lda #(136 << 8)
-  sta px+2
-  lda #3
-  sta hp+0
-  sta hp+2
-  sta mhp+0
-  sta mhp+2
-  lda #1
-  sta lvl+0
-  sta lvl+2
-  stz wave
-  lda #60
-  sta wdelay
-  lda #1
-  sta state
-  sta bigdma
-  rts
-
-PlayFrame:
-  .a16
-  .i16
-  ; player 2 can join with Start
-  lda active+2
-  bne @p2
-  ldx #2
-  jsr NewStart
-  beq @p2
-  lda #1
-  sta active+2
-  lda #3
-  sta hp+2
-  sta mhp+2
-  lda #1
-  sta lvl+2
-  stz xp+2
-@p2:
-  ldx #0
-@ploop:
-  stx cur
-  lda active,x
-  cmp #1
-  bne @next
-  jsr UpdatePlayer
-  ldx cur
-  jsr DrawPlayer
-@next:
-  ldx cur
-  inx
-  inx
-  cpx #4
-  bcc @ploop
-  ; enemies
-  stz cnt
-  ldx #0
-@eloop:
-  stx ecur
-  lda ealive,x
-  beq @enext
-  jsr UpdateEnemy
-  ldx ecur
-  jsr HitEnemy
-  ldx ecur
-  lda ealive,x
-  beq @enext
-  jsr DrawEnemy
-@enext:
-  ldx ecur
-  lda ealive,x
-  beq @eskip
-  inc cnt
-@eskip:
-  inx
-  inx
-  cpx #12
-  bcc @eloop
-  ; waves
-  lda cnt
-  bne @alive
-  lda wdelay
-  bne @wait
-  lda #90
-  sta wdelay
-  bra @alive
-@wait:
-  dec wdelay
-  bne @alive
-  inc wave
-  jsr SpawnWave
-  ; heal one heart between waves
-  ldx #0
-@heal:
-  lda active,x
-  cmp #1
-  bne @hn
-  lda hp,x
-  cmp mhp,x
-  bcs @hn
-  inc hp,x
-@hn:
-  inx
-  inx
-  cpx #4
-  bcc @heal
-@alive:
-  ; game over when nobody is left standing
-  lda active+0
-  cmp #1
-  beq @hud
-  lda active+2
-  cmp #1
-  beq @hud
-  jsr InitOver
-  rts
-@hud:
-  jsr DrawHud
-  rts
-
-; ------------------------------------------------------------------
-; X = player index * 2
-UpdatePlayer:
-  .a16
-  .i16
-  stz moved
-  lda inv,x
-  beq @i0
-  dec inv,x
-@i0:
-  lda joy,x
-  and #$0800
-  beq @noup
-  lda #2
-  sta face,x
-  lda py,x
-  sec
-  sbc spd
-  sta tmpy
-  lda px,x
-  sta tmpx
-  jsr BoxFree
-  bcs @noup
-  lda tmpy
-  sta py,x
-  inc moved
-@noup:
-  lda joy,x
-  and #$0400
-  beq @nodown
-  lda #0
-  sta face,x
-  lda py,x
-  clc
-  adc spd
-  sta tmpy
-  lda px,x
-  sta tmpx
-  jsr BoxFree
-  bcs @nodown
-  lda tmpy
-  sta py,x
-  inc moved
-@nodown:
-  lda joy,x
-  and #$0200
-  beq @noleft
-  lda #4
-  sta face,x
-  lda px,x
-  sec
-  sbc spd
-  sta tmpx
-  lda py,x
-  sta tmpy
-  jsr BoxFree
-  bcs @noleft
-  lda tmpx
-  sta px,x
-  inc moved
-@noleft:
-  lda joy,x
-  and #$0100
-  beq @noright
-  lda #6
-  sta face,x
-  lda px,x
-  clc
-  adc spd
-  sta tmpx
-  lda py,x
-  sta tmpy
-  jsr BoxFree
-  bcs @noright
-  lda tmpx
-  sta px,x
-  inc moved
-@noright:
-  lda moved
-  beq @still
-  lda anim,x
-  inc
-  sta anim,x
-  bra @sword
-@still:
-  stz anim,x
-@sword:
-  ; sword rectangle (top-left pixel) for this frame
-  lda px,x
-  xba
-  and #$00FF
-  sta bx
-  lda py,x
-  xba
-  and #$00FF
-  sta by
-  lda face,x
-  tay
-  lda bx
-  clc
-  adc sword_dx,y
-  sta swx,x
-  lda by
-  clc
-  adc sword_dy,y
-  sta swy,x
-  lda swing,x
-  beq @newswing
-  dec
-  sta swing,x
-  bra @bomb
-@newswing:
-  lda joy,x
-  and #$8000
-  beq @bomb
-  lda joyold,x
-  and #$8000
-  bne @bomb
-  lda #12
-  sta swing,x
-@bomb:
-  ; bomb timers
-  lda expt,x
-  beq @nex
-  dec expt,x
-@nex:
-  lda bombt,x
-  beq @place
-  dec
-  sta bombt,x
-  bne @bdone
-  lda #20
-  sta expt,x
-  bra @bdone
-@place:
-  lda expt,x
-  bne @bdone
-  lda joy,x
-  and #$4000
-  beq @bdone
-  lda joyold,x
-  and #$4000
-  bne @bdone
-  lda bx
-  clc
-  adc #8
-  and #$FFF0
-  sta bombx,x
-  lda by
-  clc
-  adc #10
-  and #$FFF0
-  sta bomby,x
-  lda #90
-  sta bombt,x
-@bdone:
-  rts
 
 BoxFree:
   .a16
@@ -971,33 +734,7 @@ BoxFree:
   sec
   rts
 
-Solid:
-  .a16
-  .i16
-  cmp #256
-  bcs @solid
-  lsr
-  lsr
-  lsr
-  lsr
-  sta tcol
-  tya
-  cmp #256
-  bcs @solid
-  and #$00F0
-  clc
-  adc tcol
-  tay
-  lda room,y
-  and #$00FF
-  bne @solid
-  clc
-  rts
-@solid:
-  sec
-  rts
 
-; carry set if |nx1-nx2| < nw and |ny1-ny2| < nh
 Near:
   .a16
   lda nx1
@@ -1025,6 +762,1449 @@ Near:
   rts
 
 
+; X = player index * 2
+
+Nmi:
+  rep #$30
+  .a16
+  .i16
+  pha
+  phx
+  phy
+  sep #$20
+  .a8
+  lda $4210
+  stz $2102
+  stz $2103
+  lda #$00
+  sta $4300
+  lda #$04
+  sta $4301
+  ldx #$1000
+  stx $4302
+  lda #$00
+  sta $4304
+  ldx #$0220
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$80
+  sta $2115
+  ldx #$1000
+  stx $2116
+  lda #$01
+  sta $4300
+  lda #$18
+  sta $4301
+  ldx #$0800
+  stx $4302
+  lda #$00
+  sta $4304
+  ldx #$0800
+  lda state
+  cmp #1
+  bne @big
+  lda bigdma
+  bne @big
+  ldx #$0100
+@big:
+  stx $4305
+  lda #$01
+  sta $420B
+  stz bigdma
+  lda #1
+  sta nmiflag
+  rep #$30
+  .a16
+  .i16
+  ply
+  plx
+  pla
+  rti
+
+; ======================================================================
+; Solid: A = x pixel, Y = y pixel. Carry set = blocked. Cell values: odd = solid.
+Solid:
+  .a16
+  .i16
+  cmp #256
+  bcs @solid
+  lsr
+  lsr
+  lsr
+  lsr
+  sta tcol
+  tya
+  cmp #256
+  bcs @solid
+  and #$00F0
+  clc
+  adc tcol
+  tay
+  lda rmap,y
+  and #$0001
+  bne @solid
+  clc
+  rts
+@solid:
+  sec
+  rts
+
+InitOver:
+  .a16
+  .i16
+  lda #2
+  sta state
+  jsr FillMap
+  jsr BrickFrame
+  ldx #.LOWORD(s_over)
+  ldy #((8 * 32 + 9) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_reach)
+  ldy #((12 * 32 + 7) * 2)
+  jsr PutText
+  lda floor
+  ldy #((12 * 32 + 23) * 2)
+  jsr PutDec2
+  ldx #.LOWORD(s_dead)
+  ldy #((16 * 32 + 6) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_push)
+  ldy #((20 * 32 + 10) * 2)
+  jsr PutText
+  lda #1
+  sta bigdma
+  rts
+
+; ----------------------------------------------------------------------
+InitPlayerStats:                ; X = player index * 2
+  .a16
+  .i16
+  lda #3
+  sta hp,x
+  sta mhp,x
+  lda #1
+  sta lvl,x
+  stz xp,x
+  lda #$0140
+  sta pspd,x
+  lda #6
+  sta mp,x
+  sta mmp,x
+  lda #4
+  sta bdmg,x
+  lda #60
+  sta invdur,x
+  rts
+
+InitGame:
+  .a16
+  .i16
+  ldx #clr_start
+: stz 0,x
+  inx
+  inx
+  cpx #clr_end
+  bcc :-
+  lda #1
+  sta active+0
+  lda menu_sel
+  beq @one
+  lda #1
+  sta active+2
+@one:
+  ldx #0
+  jsr InitPlayerStats
+  ldx #2
+  jsr InitPlayerStats
+  lda #1
+  sta floor
+  stz msgt
+  jsr NewFloor
+  lda #1
+  sta state
+  sta bigdma
+  rts
+
+NewFloor:
+  .a16
+  .i16
+  jsr GenDungeon
+  lda #12
+  sta ridx
+.ifdef TESTROOM
+  ldx #0
+@tf:
+  lda rtype,x
+  cmp #TESTROOM
+  beq @tfound
+  inx
+  inx
+  cpx #50
+  bcc @tf
+  bra @tdone
+@tfound:
+  txa
+  lsr
+  sta ridx
+@tdone:
+.endif
+  lda #(104 << 8)
+  sta px+0
+  lda #(128 << 8)
+  sta px+2
+  lda #(112 << 8)
+  sta py+0
+  sta py+2
+  jmp EnterRoom
+
+; ----------------------------------------------------------------------
+; neighbour position: A = room, Y = dir*2 (0 up,2 down,4 left,6 right) -> A (or $FFFF)
+NbPos:
+  .a16
+  .i16
+  sta nbi
+  asl
+  tax
+  lda rowt,x
+  sta nbr
+  lda colt,x
+  sta nbc
+  cpy #2
+  bcc @up
+  beq @down
+  cpy #4
+  beq @left
+  lda nbc
+  cmp #4
+  bcs @none
+  lda nbi
+  inc
+  rts
+@up:
+  lda nbr
+  beq @none
+  lda nbi
+  sec
+  sbc #5
+  rts
+@down:
+  lda nbr
+  cmp #4
+  bcs @none
+  lda nbi
+  clc
+  adc #5
+  rts
+@left:
+  lda nbc
+  beq @none
+  lda nbi
+  dec
+  rts
+@none:
+  lda #$FFFF
+  rts
+
+; like NbPos but $FFFF also when no room exists there
+Nb:
+  .a16
+  .i16
+  jsr NbPos
+  cmp #$FFFF
+  beq @r
+  sta nbn
+  asl
+  tax
+  lda rtype,x
+  beq @none
+  lda nbn
+@r:
+  rts
+@none:
+  lda #$FFFF
+  rts
+
+; A = room -> A = number of neighbours that exist
+CountNb:
+  .a16
+  .i16
+  sta nbk
+  stz cnt
+  ldy #0
+@l:
+  lda nbk
+  jsr Nb
+  cmp #$FFFF
+  beq @n
+  inc cnt
+@n:
+  iny
+  iny
+  cpy #8
+  bcc @l
+  lda cnt
+  rts
+
+GenDungeon:
+  .a16
+  .i16
+  ldx #0
+: stz rtype,x
+  stz rvis,x
+  stz rclr,x
+  inx
+  inx
+  cpx #50
+  bcc :-
+  lda #2
+  sta rtype+24
+  lda #12
+  sta rlist
+  lda #1
+  sta rn
+  lda floor
+  cmp #3
+  bcc @f
+  lda #3
+@f:
+  clc
+  adc #6
+  sta target
+  lda #200
+  sta stry
+@try:
+  lda rn
+  cmp target
+  bcs @done
+  dec stry
+  beq @done
+  jsr Rand
+  and #$000F
+@mod:
+  cmp rn
+  bcc @pick
+  sec
+  sbc rn
+  bra @mod
+@pick:
+  asl
+  tax
+  lda rlist,x
+  sta ecur
+  jsr Rand
+  and #$0003
+  asl
+  tay
+  lda ecur
+  jsr NbPos
+  cmp #$FFFF
+  beq @try
+  sta sidx
+  asl
+  tax
+  lda rtype,x
+  bne @try
+  lda sidx
+  jsr CountNb
+  cmp #2
+  bcs @try
+  lda sidx
+  asl
+  tax
+  lda #1
+  sta rtype,x
+  lda rn
+  asl
+  tax
+  lda sidx
+  sta rlist,x
+  inc rn
+  jmp @try
+@done:
+  ; boss = farthest room from the start
+  lda #1
+  sta bestr
+  stz bestd
+  ldy #2
+@bl:
+  lda rlist,y
+  sta nbi
+  asl
+  tax
+  lda rowt,x
+  sec
+  sbc #2
+  bpl @r1
+  eor #$FFFF
+  inc
+@r1:
+  sta tmpn
+  lda colt,x
+  sec
+  sbc #2
+  bpl @c1
+  eor #$FFFF
+  inc
+@c1:
+  clc
+  adc tmpn
+  cmp bestd
+  bcc @bn
+  beq @bn
+  sta bestd
+  lda nbi
+  sta bestr
+@bn:
+  iny
+  iny
+  tya
+  lsr
+  cmp rn
+  bcc @bl
+  lda bestr
+  asl
+  tax
+  lda #4
+  sta rtype,x
+  ; chest = a dead end that is not the boss
+  stz bestr
+  ldy #2
+@cl:
+  lda rlist,y
+  sta nbi
+  asl
+  tax
+  lda rtype,x
+  cmp #1
+  bne @cn
+  lda nbi
+  phy
+  jsr CountNb
+  ply
+  cmp #1
+  bne @cn
+  lda nbi
+  sta bestr
+  bra @gotc
+@cn:
+  iny
+  iny
+  tya
+  lsr
+  cmp rn
+  bcc @cl
+  ; fallback: first normal room
+  ldy #2
+@fl:
+  lda rlist,y
+  sta nbi
+  asl
+  tax
+  lda rtype,x
+  cmp #1
+  beq @ff
+  iny
+  iny
+  bra @fl
+@ff:
+  lda nbi
+  sta bestr
+@gotc:
+  lda bestr
+  asl
+  tax
+  lda #3
+  sta rtype,x
+  ; start and chest rooms count as cleared
+  lda #1
+  sta rclr+24
+  sta rclr,x
+  sta rvis+24
+  rts
+
+; ----------------------------------------------------------------------
+BuildRmap:
+  .a16
+  .i16
+  ldx #0
+: lda room,x
+  sta rmap,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+  lda ridx
+  asl
+  tax
+  lda rclr,x
+  beq @closed
+  lda #2
+  bra @dv
+@closed:
+  lda #3
+@dv:
+  sta dval
+  stz dirv
+@dl:
+  ldy dirv
+  lda ridx
+  jsr Nb
+  cmp #$FFFF
+  beq @nd
+  lda dirv
+  asl
+  tax
+  lda door_cells,x
+  sta tmpx
+  lda door_cells+2,x
+  sta tmpy
+  A8
+  lda dval
+  ldx tmpx
+  sta rmap,x
+  ldx tmpy
+  sta rmap,x
+  A16
+@nd:
+  inc dirv
+  inc dirv
+  lda dirv
+  cmp #8
+  bcc @dl
+  lda ridx
+  asl
+  tax
+  lda rtype,x
+  cmp #3
+  bne @nochest
+  lda rclr,x
+  cmp #2
+  bcs @opened
+  A8
+  lda #6
+  sta rmap+119
+  A16
+  rts
+@opened:
+  A8
+  lda #8
+  sta rmap+119
+  A16
+  rts
+@nochest:
+  cmp #4
+  bne @r
+  lda rclr,x
+  beq @r
+  A8
+  lda #10
+  sta rmap+119
+  A16
+@r:
+  rts
+
+BuildTilemap:
+  .a16
+  .i16
+  ldx #0
+: lda tilemap,x
+  sta map,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+  lda #2
+  sta by
+@r:
+  stz bx
+@c:
+  lda by
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc bx
+  tax
+  lda rmap,x
+  and #$00FF
+  asl
+  asl
+  asl
+  sta tmpn
+  lda by
+  xba
+  lsr
+  sta tcol              ; r * 128
+  lda bx
+  asl
+  asl
+  clc
+  adc tcol
+  sta tcol
+  ldy tmpn
+  ldx tcol
+  lda meta_tab,y
+  sta map,x
+  lda meta_tab+2,y
+  sta map+2,x
+  lda meta_tab+4,y
+  sta map+64,x
+  lda meta_tab+6,y
+  sta map+66,x
+  inc bx
+  lda bx
+  cmp #16
+  bcc @c
+  inc by
+  lda by
+  cmp #14
+  bcc @r
+  rts
+
+EnterRoom:
+  .a16
+  .i16
+  ldx #0
+: stz ealive,x
+  stz plife,x
+  inx
+  inx
+  cpx #12
+  bcc :-
+  stz bombt+0
+  stz bombt+2
+  stz expt+0
+  stz expt+2
+  lda ridx
+  asl
+  tax
+  lda #1
+  sta rvis,x
+  jsr BuildRmap
+  lda ridx
+  asl
+  tax
+  lda rclr,x
+  bne @built
+  lda rtype,x
+  cmp #4
+  bne @norm
+  jsr SpawnBoss
+  bra @built
+@norm:
+  jsr SpawnNormal
+@built:
+  jsr BuildTilemap
+  lda #1
+  sta bigdma
+  rts
+
+; ----------------------------------------------------------------------
+PlayFrame:
+  .a16
+  .i16
+  lda joy+0
+  and #$2000
+  beq @nosel
+  lda joyold+0
+  and #$2000
+  bne @nosel
+  lda #3
+  sta state
+  jmp MapBuild
+@nosel:
+  lda active+2
+  bne @p2
+  ldx #2
+  jsr NewStart
+  beq @p2
+  lda #1
+  sta active+2
+  ldx #2
+  jsr InitPlayerStats
+  lda active+0
+  cmp #1
+  bne @p2
+  lda px+0
+  sta px+2
+  lda py+0
+  sta py+2
+@p2:
+  stz trig
+  ldx #0
+@ploop:
+  stx cur
+  lda active,x
+  cmp #1
+  bne @next
+  jsr UpdatePlayer
+  ldx cur
+  jsr DrawPlayer
+@next:
+  ldx cur
+  inx
+  inx
+  cpx #4
+  bcc @ploop
+  stz cnt
+  ldx #0
+@eloop:
+  stx ecur
+  lda ealive,x
+  beq @enext
+  jsr UpdateEnemy
+  ldx ecur
+  jsr HitEnemy
+  ldx ecur
+  lda ealive,x
+  beq @enext
+  inc cnt
+  jsr DrawEnemy
+@enext:
+  ldx ecur
+  inx
+  inx
+  cpx #12
+  bcc @eloop
+  jsr UpdateProj
+  ; room cleared?
+  lda cnt
+  bne @trig
+  lda ridx
+  asl
+  tax
+  lda rclr,x
+  bne @trig
+  lda #1
+  sta rclr,x
+  jsr BuildRmap
+  jsr BuildTilemap
+  lda #1
+  sta bigdma
+  lda ridx
+  asl
+  tax
+  lda rtype,x
+  cmp #4
+  bne @norm
+  ldx #.LOWORD(s_boss)
+  stx msgptr
+  lda #200
+  sta msgt
+  ldx #0
+@bh:
+  lda active,x
+  cmp #1
+  bne @bn
+  lda mhp,x
+  sta hp,x
+@bn:
+  inx
+  inx
+  cpx #4
+  bcc @bh
+  bra @trig
+@norm:
+  ldx #.LOWORD(s_clear)
+  stx msgptr
+  lda #90
+  sta msgt
+  ldx #0
+@nh:
+  lda active,x
+  cmp #1
+  bne @nn
+  lda hp,x
+  cmp mhp,x
+  bcs @nn
+  inc hp,x
+@nn:
+  inx
+  inx
+  cpx #4
+  bcc @nh
+@trig:
+  lda trig
+  beq @tdone
+  cmp #1
+  bne @t2
+  jsr DoDoor
+  bra @tdone
+@t2:
+  cmp #2
+  bne @t3
+  jsr DoChest
+  bra @tdone
+@t3:
+  jsr DoStairs
+@tdone:
+  lda msgt
+  beq @gameover
+  dec msgt
+@gameover:
+  lda active+0
+  cmp #1
+  beq @hud
+  lda active+2
+  cmp #1
+  beq @hud
+  jsr InitOver
+  rts
+@hud:
+  jsr DrawHud
+  rts
+
+DoDoor:
+  .a16
+  .i16
+  lda trigdir
+  asl
+  tay
+  sty dirv
+  lda ridx
+  jsr Nb
+  cmp #$FFFF
+  beq @r
+  sta ridx
+  lda dirv
+  asl
+  asl
+  asl
+  tax                   ; dir*2 -> *8 bytes per arrive entry
+  lda arrive,x
+  xba
+  sta px+0
+  lda arrive+2,x
+  xba
+  sta py+0
+  lda arrive+4,x
+  xba
+  sta px+2
+  lda arrive+6,x
+  xba
+  sta py+2
+  jsr EnterRoom
+@r:
+  rts
+
+DoChest:
+  .a16
+  .i16
+  lda ridx
+  asl
+  tax
+  lda rclr,x
+  cmp #2
+  bcs @r
+  lda #2
+  sta rclr,x
+  jsr Rand
+  and #$0007
+  sta tmpn
+  asl
+  tay
+  lda item_names,y
+  sta msgptr
+  lda #240
+  sta msgt
+  lda tmpn
+  asl
+  tay
+  lda item_fx,y
+  sta tcol
+  ldx who
+  jsr DoFx
+  jsr BuildRmap
+  jsr BuildTilemap
+  lda #1
+  sta bigdma
+@r:
+  rts
+
+DoFx:
+  .a16
+  jmp (tcol)
+
+; item effects: X = player index * 2
+Fx0:
+  lda mhp,x
+  clc
+  adc #2
+  sta mhp,x
+  sta hp,x
+  rts
+Fx1:
+  lda swb,x
+  clc
+  adc #2
+  sta swb,x
+  rts
+Fx2:
+  lda pspd,x
+  clc
+  adc #$0040
+  cmp #$0300
+  bcc :+
+  lda #$0300
+: sta pspd,x
+  rts
+Fx3:
+  lda #1
+  sta tri,x
+  rts
+Fx4:
+  lda mmp,x
+  clc
+  adc #4
+  sta mmp,x
+  sta mp,x
+  rts
+Fx5:
+  lda bdmg,x
+  clc
+  adc #3
+  sta bdmg,x
+  rts
+Fx6:
+  lda invdur,x
+  clc
+  adc #60
+  sta invdur,x
+  rts
+Fx7:
+  lda mhp,x
+  sta hp,x
+  lda mmp,x
+  clc
+  adc #2
+  sta mmp,x
+  sta mp,x
+  rts
+
+DoStairs:
+  .a16
+  .i16
+  inc floor
+  jmp NewFloor
+
+; ----------------------------------------------------------------------
+; X = player index * 2
+UpdatePlayer:
+  .a16
+  .i16
+  stz moved
+  lda inv,x
+  beq @i0
+  dec inv,x
+@i0:
+  lda joy,x
+  and #$0800
+  beq @noup
+  lda #2
+  sta face,x
+  lda py,x
+  sec
+  sbc pspd,x
+  sta tmpy
+  lda px,x
+  sta tmpx
+  jsr BoxFree
+  bcs @noup
+  lda tmpy
+  sta py,x
+  inc moved
+@noup:
+  lda joy,x
+  and #$0400
+  beq @nodown
+  lda #0
+  sta face,x
+  lda py,x
+  clc
+  adc pspd,x
+  sta tmpy
+  lda px,x
+  sta tmpx
+  jsr BoxFree
+  bcs @nodown
+  lda tmpy
+  sta py,x
+  inc moved
+@nodown:
+  lda joy,x
+  and #$0200
+  beq @noleft
+  lda #4
+  sta face,x
+  lda px,x
+  sec
+  sbc pspd,x
+  sta tmpx
+  lda py,x
+  sta tmpy
+  jsr BoxFree
+  bcs @noleft
+  lda tmpx
+  sta px,x
+  inc moved
+@noleft:
+  lda joy,x
+  and #$0100
+  beq @noright
+  lda #6
+  sta face,x
+  lda px,x
+  clc
+  adc pspd,x
+  sta tmpx
+  lda py,x
+  sta tmpy
+  jsr BoxFree
+  bcs @noright
+  lda tmpx
+  sta px,x
+  inc moved
+@noright:
+  lda moved
+  beq @still
+  lda anim,x
+  inc
+  sta anim,x
+  bra @sword
+@still:
+  stz anim,x
+@sword:
+  lda px,x
+  xba
+  and #$00FF
+  sta bx
+  lda py,x
+  xba
+  and #$00FF
+  sta by
+  lda face,x
+  tay
+  lda bx
+  clc
+  adc sword_dx,y
+  sta swx,x
+  lda by
+  clc
+  adc sword_dy,y
+  sta swy,x
+  lda swing,x
+  beq @newswing
+  dec
+  sta swing,x
+  bra @bomb
+@newswing:
+  lda joy,x
+  and #$8000
+  beq @bomb
+  lda joyold,x
+  and #$8000
+  bne @bomb
+  lda #12
+  sta swing,x
+@bomb:
+  lda expt,x
+  beq @nex
+  dec expt,x
+@nex:
+  lda bombt,x
+  beq @place
+  dec
+  sta bombt,x
+  bne @bdone
+  lda #20
+  sta expt,x
+  bra @bdone
+@place:
+  lda expt,x
+  bne @bdone
+  lda joy,x
+  and #$4000
+  beq @bdone
+  lda joyold,x
+  and #$4000
+  bne @bdone
+  lda bx
+  clc
+  adc #8
+  and #$FFF0
+  sta bombx,x
+  lda by
+  clc
+  adc #10
+  and #$FFF0
+  sta bomby,x
+  lda #90
+  sta bombt,x
+@bdone:
+  ; mana regeneration
+  lda mreg,x
+  inc
+  sta mreg,x
+  cmp #90
+  bcc @mok
+  stz mreg,x
+  lda mp,x
+  cmp mmp,x
+  bcs @mok
+  inc mp,x
+@mok:
+  lda acool,x
+  beq @cast
+  dec acool,x
+  bra @cell
+@cast:
+  lda joy,x
+  and #$0080
+  beq @cell
+  lda joyold,x
+  and #$0080
+  bne @cell
+  lda mp,x
+  cmp #2
+  bcc @cell
+  sec
+  sbc #2
+  sta mp,x
+  lda #14
+  sta acool,x
+  jsr CastSpell
+@cell:
+  ; what is under the feet?
+  lda px,x
+  xba
+  and #$00FF
+  clc
+  adc #8
+  lsr
+  lsr
+  lsr
+  lsr
+  sta tcol
+  lda py,x
+  xba
+  and #$00FF
+  clc
+  adc #12
+  and #$00F0
+  clc
+  adc tcol
+  tay
+  lda rmap,y
+  and #$00FF
+  cmp #2
+  beq @door
+  cmp #6
+  beq @chest
+  cmp #10
+  beq @stairs
+  rts
+@door:
+  tya
+  and #$00F0
+  cmp #$0040
+  bcc @up
+  cmp #$00C0
+  bcs @down
+  tya
+  and #$000F
+  cmp #2
+  bcc @left
+  lda #3
+  bra @setd
+@up:
+  lda #0
+  bra @setd
+@down:
+  lda #1
+  bra @setd
+@left:
+  lda #2
+@setd:
+  sta trigdir
+  lda #1
+  sta trig
+  rts
+@chest:
+  lda #2
+  sta trig
+  stx who
+  rts
+@stairs:
+  lda #3
+  sta trig
+  rts
+
+; X = player index * 2
+CastSpell:
+  .a16
+  .i16
+  lda face,x
+  tay
+  lda sp_vx,y
+  sta tmpx
+  lda sp_vy,y
+  sta tmpy
+  jsr SpawnProj
+  lda tri,x
+  beq @r
+  lda face,x
+  cmp #4
+  bcs @horiz
+  lda tmpx
+  pha
+  lda tmpy
+  pha
+  lda #$FF00
+  sta tmpx
+  jsr SpawnProj
+  lda #$0100
+  sta tmpx
+  jsr SpawnProj
+  pla
+  pla
+  rts
+@horiz:
+  lda tmpy
+  pha
+  lda #$FF00
+  sta tmpy
+  jsr SpawnProj
+  lda #$0100
+  sta tmpy
+  jsr SpawnProj
+  pla
+@r:
+  rts
+
+; X = player, tmpx/tmpy = velocity
+SpawnProj:
+  .a16
+  .i16
+  ldy #0
+@f:
+  lda plife,y
+  beq @free
+  iny
+  iny
+  cpy #12
+  bcc @f
+  rts
+@free:
+  lda px,x
+  sta prx,y
+  lda py,x
+  sta pry,y
+  lda tmpx
+  sta pdx,y
+  lda tmpy
+  sta pdy,y
+  lda #50
+  sta plife,y
+  txa
+  sta pown,y
+  rts
+
+UpdateProj:
+  .a16
+  .i16
+  ldx #0
+@pl:
+  stx pcur
+  lda plife,x
+  bne @live
+  jmp @pn
+@live:
+  dec plife,x
+  lda prx,x
+  clc
+  adc pdx,x
+  sta prx,x
+  lda pry,x
+  clc
+  adc pdy,x
+  sta pry,x
+  lda prx,x
+  xba
+  and #$00FF
+  clc
+  adc #8
+  sta nx1
+  lda pry,x
+  xba
+  and #$00FF
+  clc
+  adc #8
+  sta ny1
+  lda nx1
+  ldy ny1
+  jsr Solid
+  bcc @fly
+  ldx pcur
+  stz plife,x
+  jmp @pn
+@fly:
+  ldy #0
+@el:
+  lda ealive,y
+  beq @en
+  lda eflash,y
+  bne @en
+  sty eidx
+  lda ex,y
+  xba
+  and #$00FF
+  clc
+  adc #8
+  sta nx2
+  lda ey,y
+  xba
+  and #$00FF
+  clc
+  adc #9
+  sta ny2
+  lda #12
+  sta nw
+  sta nh
+  lda etype,y
+  cmp #2
+  bcc @nb
+  lda nx2
+  clc
+  adc #8
+  sta nx2
+  lda ny2
+  clc
+  adc #7
+  sta ny2
+  lda #24
+  sta nw
+  sta nh
+@nb:
+  jsr Near
+  bcc @en2
+  ldx pcur
+  lda pown,x
+  sta owner
+  stz plife,x
+  ldx owner
+  lda lvl,x
+  lsr
+  clc
+  adc #2
+  sta tmpn
+  ldx eidx
+  jsr DamageEnemy
+  bra @pn2
+@en2:
+  ldy eidx
+@en:
+  iny
+  iny
+  cpy #12
+  bcs :+
+  jmp @el
+:
+@pn2:
+  ldx pcur
+@pn:
+  ; draw
+  lda plife,x
+  beq @skip
+  txa
+  asl
+  clc
+  adc #104
+  tay
+  lda pry,x
+  xba
+  and #$00FF
+  dec
+  xba
+  sta tmpn
+  lda prx,x
+  xba
+  and #$00FF
+  ora tmpn
+  sta oam+0,y
+  lda #(40 | ($20 << 8))
+  sta oam+2,y
+@skip:
+  inx
+  inx
+  cpx #12
+  bcs @done
+  jmp @pl
+@done:
+  rts
+
+; X = enemy index*2, tmpn = damage, owner = player
+DamageEnemy:
+  .a16
+  .i16
+  lda #20
+  sta eflash,x
+  lda ehp,x
+  sec
+  sbc tmpn
+  sta ehp,x
+  beq @die
+  bmi @die
+  rts
+@die:
+  stz ealive,x
+  lda etype,x
+  cmp #2
+  bne @one
+  lda #8
+  bra @give
+@one:
+  lda #1
+@give:
+  ldy owner
+  jmp GiveXp
+
+; Y = player index*2, A = amount
+GiveXp:
+  .a16
+  .i16
+  clc
+  adc xp,y
+  sta xp,y
+@chk:
+  lda lvl,y
+  sta tmpn
+  asl
+  clc
+  adc tmpn
+  sta tmpn
+  lda xp,y
+  cmp tmpn
+  bcc @r
+  sec
+  sbc tmpn
+  sta xp,y
+  lda lvl,y
+  inc
+  sta lvl,y
+  lda mhp,y
+  inc
+  sta mhp,y
+  sta hp,y
+  lda mmp,y
+  inc
+  sta mmp,y
+  bra @chk
+@r:
+  rts
+
+; ----------------------------------------------------------------------
 ; X = player index * 2
 DrawPlayer:
   .a16
@@ -1176,6 +2356,7 @@ DrawPlayer:
 @out:
   rts
 
+; ----------------------------------------------------------------------
 ; X = enemy index * 2
 UpdateEnemy:
   .a16
@@ -1190,16 +2371,46 @@ UpdateEnemy:
   beq @newdir
   dec
   sta etim,x
+  lda etype,x
+  asl
+  asl
+  asl
+  sta tmpn
   lda edir,x
+  clc
+  adc tmpn
   tay
   lda ex,x
   clc
-  adc e_dx,y
+  adc evel_dx,y
   sta tmpx
   lda ey,x
   clc
-  adc e_dy,y
+  adc evel_dy,y
   sta tmpy
+  lda etype,x
+  cmp #2
+  bne @plain
+  lda tmpx
+  clc
+  adc #$0800
+  sta tmpx
+  lda tmpy
+  clc
+  adc #$0800
+  sta tmpy
+  jsr BoxFree
+  bcs @bounce
+  lda tmpx
+  sec
+  sbc #$0800
+  sta ex,x
+  lda tmpy
+  sec
+  sbc #$0800
+  sta ey,x
+  jmp @contact
+@plain:
   jsr BoxFree
   bcs @bounce
   lda tmpx
@@ -1213,10 +2424,22 @@ UpdateEnemy:
 @newdir:
   jsr Rand
   sta tmpn
+  lda etype,x
+  cmp #1
+  bne @sl
+  lda tmpn
+  and #$0001
+  bne :+
+  jmp @rnd
+:
+  bra @chase
+@sl:
+  lda tmpn
   and #$0003
   bne :+
   jmp @rnd
 :
+@chase:
   stz owner
   lda active+2
   cmp #1
@@ -1301,6 +2524,12 @@ UpdateEnemy:
   clc
   adc #24
   sta etim,x
+  lda etype,x
+  cmp #1
+  bne @contact
+  lda etim,x
+  lsr
+  sta etim,x
 @contact:
   lda ex,x
   xba
@@ -1317,6 +2546,21 @@ UpdateEnemy:
   lda #10
   sta nw
   sta nh
+  lda etype,x
+  cmp #2
+  bcc @cn
+  lda nx1
+  clc
+  adc #8
+  sta nx1
+  lda ny1
+  clc
+  adc #7
+  sta ny1
+  lda #20
+  sta nw
+  sta nh
+@cn:
   ldy #0
 @pl:
   lda active,y
@@ -1339,15 +2583,19 @@ UpdateEnemy:
   jsr Near
   bcc @pn
   lda hp,y
-  dec
+  sec
+  sbc #1
   sta hp,y
-  bne @hurt
+  beq @dead
+  bmi @dead
+  lda invdur,y
+  sta inv,y
+  bra @pn
+@dead:
+  lda #0
+  sta hp,y
   lda #2
   sta active,y
-  bra @pn
-@hurt:
-  lda #60
-  sta inv,y
 @pn:
   iny
   iny
@@ -1378,6 +2626,21 @@ HitEnemy:
   lda #13
   sta nw
   sta nh
+  lda etype,x
+  cmp #2
+  bcc @sm
+  lda nx2
+  clc
+  adc #8
+  sta nx2
+  lda ny2
+  clc
+  adc #7
+  sta ny2
+  lda #26
+  sta nw
+  sta nh
+@sm:
   ldy #0
 @p:
   lda active,y
@@ -1401,9 +2664,11 @@ HitEnemy:
   lda lvl,y
   lsr
   inc
+  clc
+  adc swb,y
   sta tmpn
   sty owner
-  bra @hit
+  jmp DamageEnemy
 @bomb:
   lda expt,y
   beq @nextp
@@ -1438,60 +2703,17 @@ HitEnemy:
   ldy owner
   bra @nextp
 @bhit:
-  lda #4
+  ldy owner
+  lda bdmg,y
   sta tmpn
-  bra @hit
+  jmp DamageEnemy
 @nextp:
   iny
   iny
   cpy #4
-  bcs :+
+  bcs @end
   jmp @p
-:
-  rts
-@hit:
-  lda #20
-  sta eflash,x
-  lda ehp,x
-  sec
-  sbc tmpn
-  sta ehp,x
-  beq @die
-  bmi @die
-  rts
-@die:
-  stz ealive,x
-  ldy owner
-  jsr GiveXp
-  rts
-
-; Y = player index * 2
-GiveXp:
-  .a16
-  .i16
-  lda xp,y
-  inc
-  sta xp,y
-  lda lvl,y
-  sta tmpn
-  asl
-  clc
-  adc tmpn
-  sta tmpn
-  lda xp,y
-  cmp tmpn
-  bcc @r
-  sec
-  sbc tmpn
-  sta xp,y
-  lda lvl,y
-  inc
-  sta lvl,y
-  lda mhp,y
-  inc
-  sta mhp,y
-  sta hp,y
-@r:
+@end:
   rts
 
 ; X = enemy index * 2
@@ -1504,11 +2726,6 @@ DrawEnemy:
   beq @s
   rts
 @s:
-  txa
-  asl
-  clc
-  adc #16
-  tay
   lda ex,x
   xba
   and #$00FF
@@ -1517,6 +2734,16 @@ DrawEnemy:
   xba
   and #$00FF
   dec
+  sta by
+  lda etype,x
+  cmp #2
+  beq @boss
+  txa
+  asl
+  clc
+  adc #16
+  tay
+  lda by
   xba
   ora bx
   sta oam+0,y
@@ -1529,16 +2756,100 @@ DrawEnemy:
   asl
   clc
   adc #32
+  ldy etype,x
+  beq @sl
+  clc
+  adc #10
+@sl:
   ora #$2000
+  ldy #0
+  sta tmpn
+  txa
+  asl
+  clc
+  adc #16
+  tay
+  lda tmpn
   sta oam+2,y
   rts
+@boss:
+  ldy #88
+  lda by
+  xba
+  ora bx
+  sta oam+0,y
+  lda #(64 | ($20 << 8))
+  sta oam+2,y
+  lda bx
+  clc
+  adc #16
+  sta tmpx
+  lda by
+  xba
+  ora tmpx
+  sta oam+4,y
+  lda #(66 | ($20 << 8))
+  sta oam+6,y
+  lda by
+  clc
+  adc #16
+  sta tmpy
+  xba
+  ora bx
+  sta oam+8,y
+  lda #(68 | ($20 << 8))
+  sta oam+10,y
+  lda tmpy
+  xba
+  ora tmpx
+  sta oam+12,y
+  lda #(70 | ($20 << 8))
+  sta oam+14,y
+  rts
 
-SpawnWave:
+SpawnBoss:
   .a16
   .i16
-  lda wave
+  ldx #0
+  lda #(104 << 8)
+  sta ex,x
+  lda #(88 << 8)
+  sta ey,x
+  lda #1
+  sta ealive,x
+  lda #2
+  sta etype,x
+  stz eflash,x
+  stz etim,x
+  stz edir,x
+  lda floor
+  asl
+  asl
+  asl
+  clc
+  adc floor
+  adc floor
+  clc
+  adc #20
+  sta ehp,x
+.ifdef BOSSHP1
+  lda #1
+  sta ehp,x
+.endif
+  rts
+
+SpawnNormal:
+  .a16
+  .i16
+  jsr Rand
+  and #$0001
   clc
   adc #2
+  sta scnt
+  lda floor
+  lsr
+  clc
+  adc scnt
   cmp #7
   bcc @n
   lda #6
@@ -1553,11 +2864,11 @@ SpawnWave:
   sta tmpn
   and #$000F
   sta bx
-  cmp #1
+  cmp #2
   bcs :+
   jmp @bad
 :
-  cmp #15
+  cmp #14
   bcs @bad
   lda tmpn
   lsr
@@ -1566,9 +2877,9 @@ SpawnWave:
   lsr
   and #$000F
   sta by
-  cmp #3
+  cmp #4
   bcc @bad
-  cmp #13
+  cmp #12
   bcs @bad
   lda bx
   asl
@@ -1589,7 +2900,6 @@ SpawnWave:
   pla
   jsr Solid
   bcs @bad
-  ; keep away from the players
   lda bx
   asl
   asl
@@ -1631,9 +2941,9 @@ SpawnWave:
   beq :+
   jmp @try
 :
-  lda #2
+  lda #7
   sta bx
-  lda #3
+  lda #7
   sta by
 @place:
   ldx sidx
@@ -1656,21 +2966,36 @@ SpawnWave:
   stz eflash,x
   stz etim,x
   stz edir,x
-  lda wave
+  jsr Rand
+  and #$0003
+  bne @slime
+  lda #1
+  sta etype,x
+  lda floor
+  lsr
+  lsr
+  inc
+  sta ehp,x
+  bra @next
+@slime:
+  stz etype,x
+  lda floor
   lsr
   clc
   adc #2
   sta ehp,x
+@next:
   inc sidx
   inc sidx
   lda sidx
   lsr
   cmp scnt
-  bcs :+
+  bcs @end
   jmp @loop
-:
+@end:
   rts
 
+; ----------------------------------------------------------------------
 DrawHud:
   .a16
   .i16
@@ -1679,22 +3004,32 @@ DrawHud:
   sta map,x
   inx
   inx
-  cpx #192
+  cpx #256
   bcc :-
-  TXT s_p1, 1, 1
-  TXT s_hp, 4, 1
+  ldx #.LOWORD(s_p1)
+  ldy #((1 * 32 + 1) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_hp)
+  ldy #((1 * 32 + 4) * 2)
+  jsr PutText
   lda hp+0
   ldy #((1 * 32 + 7) * 2)
   jsr PutDec2
-  TXT s_lv, 10, 1
+  ldx #.LOWORD(s_lv)
+  ldy #((1 * 32 + 10) * 2)
+  jsr PutText
   lda lvl+0
   ldy #((1 * 32 + 13) * 2)
   jsr PutDec2
-  TXT s_xp, 1, 2
+  ldx #.LOWORD(s_xp)
+  ldy #((2 * 32 + 1) * 2)
+  jsr PutText
   lda xp+0
   ldy #((2 * 32 + 4) * 2)
   jsr PutDec2
-  TXT s_slash, 6, 2
+  ldx #.LOWORD(s_slash)
+  ldy #((2 * 32 + 6) * 2)
+  jsr PutText
   lda lvl+0
   sta tcol
   asl
@@ -1702,25 +3037,43 @@ DrawHud:
   adc tcol
   ldy #((2 * 32 + 7) * 2)
   jsr PutDec2
+  ldx #.LOWORD(s_mp)
+  ldy #((2 * 32 + 10) * 2)
+  jsr PutText
+  lda mp+0
+  ldy #((2 * 32 + 13) * 2)
+  jsr PutDec2
   lda active+2
   bne @p2
-  TXT s_join, 17, 1
-  bra @wave
+  ldx #.LOWORD(s_join)
+  ldy #((1 * 32 + 17) * 2)
+  jsr PutText
+  bra @row3
 @p2:
-  TXT s_p2, 17, 1
-  TXT s_hp, 20, 1
+  ldx #.LOWORD(s_p2)
+  ldy #((1 * 32 + 17) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_hp)
+  ldy #((1 * 32 + 20) * 2)
+  jsr PutText
   lda hp+2
   ldy #((1 * 32 + 23) * 2)
   jsr PutDec2
-  TXT s_lv, 26, 1
+  ldx #.LOWORD(s_lv)
+  ldy #((1 * 32 + 26) * 2)
+  jsr PutText
   lda lvl+2
   ldy #((1 * 32 + 29) * 2)
   jsr PutDec2
-  TXT s_xp, 17, 2
+  ldx #.LOWORD(s_xp)
+  ldy #((2 * 32 + 17) * 2)
+  jsr PutText
   lda xp+2
   ldy #((2 * 32 + 20) * 2)
   jsr PutDec2
-  TXT s_slash, 22, 2
+  ldx #.LOWORD(s_slash)
+  ldy #((2 * 32 + 22) * 2)
+  jsr PutText
   lda lvl+2
   sta tcol
   asl
@@ -1728,67 +3081,254 @@ DrawHud:
   adc tcol
   ldy #((2 * 32 + 23) * 2)
   jsr PutDec2
-@wave:
-  TXT s_wave, 10, 2
-  lda wave
-  ldy #((2 * 32 + 14) * 2)
+  ldx #.LOWORD(s_mp)
+  ldy #((2 * 32 + 26) * 2)
+  jsr PutText
+  lda mp+2
+  ldy #((2 * 32 + 29) * 2)
+  jsr PutDec2
+@row3:
+  lda msgt
+  beq @nomsg
+  ldx msgptr
+  ldy #((3 * 32 + 1) * 2)
+  jsr PutText
+  bra @floor
+@nomsg:
+  ldx #.LOWORD(s_selmap)
+  ldy #((3 * 32 + 1) * 2)
+  jsr PutText
+@floor:
+  ldx #.LOWORD(s_piso)
+  ldy #((3 * 32 + 24) * 2)
+  jsr PutText
+  lda floor
+  ldy #((3 * 32 + 29) * 2)
   jsr PutDec2
   rts
 
-Nmi:
-  rep #$30
+; ----------------------------------------------------------------------
+; full-screen map of the floor (Select toggles)
+MapFrame:
   .a16
   .i16
-  pha
-  phx
-  phy
-  sep #$20
-  .a8
-  lda $4210
-  stz $2102
-  stz $2103
-  lda #$00
-  sta $4300
-  lda #$04
-  sta $4301
-  ldx #$1000
-  stx $4302
-  lda #$00
-  sta $4304
-  ldx #$0220
-  stx $4305
-  lda #$01
-  sta $420B
-  lda #$80
-  sta $2115
-  ldx #$1000
-  stx $2116
-  lda #$01
-  sta $4300
-  lda #$18
-  sta $4301
-  ldx #$0800
-  stx $4302
-  lda #$00
-  sta $4304
-  ldx #$0800
-  lda state
-  cmp #1
-  bne @big
-  lda bigdma
-  bne @big
-  ldx #$0100
-@big:
-  stx $4305
-  lda #$01
-  sta $420B
-  stz bigdma
+  lda joy+0
+  and #$2000
+  beq @blinkit
+  lda joyold+0
+  and #$2000
+  bne @blinkit
   lda #1
-  sta nmiflag
-  rep #$30
+  sta state
+  jsr BuildTilemap
+  lda #1
+  sta bigdma
+  rts
+@blinkit:
+  lda ridx
+  asl
+  tax
+  lda rowt,x
+  sta tmpn
+  asl
+  clc
+  adc tmpn
+  clc
+  adc #7
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  sta tmpn
+  lda colt,x
+  sta tcol
+  asl
+  clc
+  adc tcol
+  clc
+  adc #9
+  asl
+  clc
+  adc tmpn
+  tax
+  lda blink
+  and #$0010
+  beq @floor
+  lda #STAR
+  sta map,x
+  rts
+@floor:
+  lda #1
+  sta map,x
+  rts
+
+MapBuild:
   .a16
   .i16
-  ply
-  plx
-  pla
-  rti
+  jsr FillMap
+  jsr BrickFrame
+  ldx #.LOWORD(s_mapt)
+  ldy #((3 * 32 + 9) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_piso)
+  ldy #((4 * 32 + 11) * 2)
+  jsr PutText
+  lda floor
+  ldy #((4 * 32 + 16) * 2)
+  jsr PutDec2
+  ldx #.LOWORD(s_legend)
+  ldy #((24 * 32 + 3) * 2)
+  jsr PutText
+  ldx #.LOWORD(s_back)
+  ldy #((22 * 32 + 8) * 2)
+  jsr PutText
+  stz mr
+@row:
+  stz mc
+@col:
+  lda mr
+  asl
+  sta tmpn
+  asl
+  asl
+  clc
+  adc tmpn
+  clc
+  adc mc
+  sta nbi                ; room = r*5 + c  (r*10 via shifts: r*2 + r*8 ... fixed below)
+  lda mr
+  sta tmpn
+  asl
+  asl
+  clc
+  adc tmpn
+  clc
+  adc mc
+  sta nbi
+  asl
+  tax
+  lda rtype,x
+  bne :+
+  jmp @next
+:
+  lda rvis,x
+  bne @known
+  ; seen? any visited neighbour
+  stz cnt
+  ldy #0
+@nb:
+  lda nbi
+  jsr Nb
+  cmp #$FFFF
+  beq @nn
+  asl
+  tax
+  lda rvis,x
+  beq @nn
+  lda #1
+  sta cnt
+@nn:
+  iny
+  iny
+  cpy #8
+  bcc @nb
+  lda cnt
+  bne :+
+  jmp @next
+:
+  lda #0
+  bra @draw1
+@known:
+  lda #1
+@draw1:
+  sta nbk                ; 1 = visited
+  ; tile position: col = 9 + mc*3, row = 7 + mr*3
+  lda mc
+  sta tmpn
+  asl
+  clc
+  adc tmpn
+  clc
+  adc #9
+  sta tcol
+  lda mr
+  sta tmpn
+  asl
+  clc
+  adc tmpn
+  clc
+  adc #7
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl                    ; row * 64
+  sta tmpn
+  lda tcol
+  asl
+  clc
+  adc tmpn
+  tax                    ; x = byte offset of top-left tile
+  lda nbk
+  beq @unseen
+  lda #1
+  sta map,x
+  lda #2
+  sta map+2,x
+  lda #3
+  sta map+64,x
+  lda #4
+  sta map+66,x
+  ; letter for special rooms
+  stx tmpx
+  lda nbi
+  asl
+  tax
+  lda rtype,x
+  ldx tmpx
+  cmp #2
+  bne @n2
+  lda chartab + (('S' - 32) * 2)
+  sta map+2,x
+  bra @cur
+@n2:
+  cmp #3
+  bne @n3
+  lda chartab + (('C' - 32) * 2)
+  sta map+2,x
+  bra @cur
+@n3:
+  cmp #4
+  bne @cur
+  lda chartab + (('B' - 32) * 2)
+  sta map+2,x
+@cur:
+  lda nbi
+  cmp ridx
+  bne @next
+  lda blink
+  and #$0010
+  beq @next
+  lda #STAR
+  sta map,x
+  bra @next
+@unseen:
+  lda chartab + (('?' - 32) * 2)
+  sta map,x
+@next:
+  inc mc
+  lda mc
+  cmp #5
+  bcs @rdone
+  jmp @col
+@rdone:
+  inc mr
+  lda mr
+  cmp #5
+  bcs @fin
+  jmp @row
+@fin:
+  rts
