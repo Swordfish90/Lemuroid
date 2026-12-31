@@ -56,7 +56,7 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
 
         setContentView(R.layout.activity_loading)
         if (savedInstanceState == null) {
-            val gameId = intent.data?.pathSegments?.let { it[it.size - 1].toInt() }!!
+            val gameId = intent.data?.lastPathSegment?.toIntOrNull() ?: return displayErrorMessage()
 
             lifecycleScope.launch {
                 loadingState.value = true
