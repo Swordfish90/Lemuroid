@@ -26,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,6 +63,7 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.GlassSurface
 import com.swordfish.touchinput.radial.ui.LemuroidButtonPressFeedback
+import com.swordfish.touchinput.radial.layouts.LocalCuchitoKeySender
 import gg.padkit.PadKit
 import gg.padkit.config.HapticFeedbackType
 import gg.padkit.inputstate.InputState
@@ -172,7 +174,10 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                         touchControlsVisibleState.value
 
                 if (isVisible) {
-                    CompositionLocalProvider(LocalLemuroidPadTheme provides LemuroidPadTheme()) {
+                    CompositionLocalProvider(
+                        LocalLemuroidPadTheme provides LemuroidPadTheme(),
+                        LocalCuchitoKeySender provides { code: Int, down: Boolean -> viewModel.sendVirtualKey(code, down) },
+                    ) {
                         if (!isLandscape) {
                             PadContainer(
                                 modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
@@ -325,6 +330,19 @@ private fun MenuEditTouchControls(
                 }
                 DirectionalControlTypeRow(touchControllerSettings) {
                     viewModel.updateTouchControllerSettings(touchControllerSettings.copy(directionalControl = it))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                ) {
+                    Text(text = stringResource(R.string.touch_customize_cuchito_mode))
+                    Switch(
+                        checked = touchControllerSettings.cuchitoMode,
+                        onCheckedChange = {
+                            viewModel.updateTouchControllerSettings(touchControllerSettings.copy(cuchitoMode = it))
+                        },
+                    )
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),

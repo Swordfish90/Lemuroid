@@ -25,6 +25,10 @@ fun PadKitScope.SNESLeft(
     modifier: Modifier = Modifier,
     settings: TouchControllerSettingsManager.Settings,
 ) {
+    if (settings.cuchitoMode) {
+        CuchitoLeft(modifier, settings)
+        return
+    }
     BaseLayoutLeft(
         settings = settings,
         modifier = modifier,
@@ -42,6 +46,10 @@ fun PadKitScope.SNESRight(
     modifier: Modifier = Modifier,
     settings: TouchControllerSettingsManager.Settings,
 ) {
+    if (settings.cuchitoMode) {
+        CuchitoRight(modifier, settings)
+        return
+    }
     BaseLayoutRight(
         settings = settings,
         modifier = modifier,

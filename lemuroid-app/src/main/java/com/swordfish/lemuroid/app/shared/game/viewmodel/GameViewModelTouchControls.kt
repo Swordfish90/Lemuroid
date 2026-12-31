@@ -169,6 +169,15 @@ class GameViewModelTouchControls(
         showEditControls.value = show
     }
 
+    /** Presses or releases a key of the game on behalf of a custom touch control (the CuchitoGames magic wheel). */
+    fun sendVirtualKey(
+        keyCode: Int,
+        pressed: Boolean,
+    ) {
+        val action = if (pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
+        retroGameView.retroGameView?.sendKeyEvent(action, keyCode)
+    }
+
     private fun handleVirtualInputButton(event: InputEvent.Button) {
         val action = if (event.pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
         retroGameView.retroGameView?.sendKeyEvent(action, event.id)

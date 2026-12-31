@@ -327,6 +327,13 @@ class BaseGameScreenViewModel(
         }
     }
 
+    fun sendVirtualKey(
+        keyCode: Int,
+        pressed: Boolean,
+    ) {
+        touchControls.sendVirtualKey(keyCode, pressed)
+    }
+
     fun handleVirtualInputEvent(events: List<InputEvent>) {
         touchControls.handleVirtualInputEvent(events)
     }

@@ -5,4 +5,5 @@
     <string name="touch_customize_info">Arrastra y pellizca los controles para cambiar la posición y el tamaño</string>
     <string name="touch_customize_direction_cross">Cruceta</string>
     <string name="touch_customize_direction_joystick">Joystick</string>
+    <string name="touch_customize_cuchito_mode">Activar controles para el juego exclusivo de CuchitoGames</string>
 </resources>

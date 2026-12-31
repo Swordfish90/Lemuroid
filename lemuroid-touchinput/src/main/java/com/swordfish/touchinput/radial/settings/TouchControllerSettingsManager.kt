@@ -37,6 +37,8 @@ class TouchControllerSettingsManager(private val sharedPreferences: SharedPrefer
         val marginX: Float = DEFAULT_MARGIN_X,
         val marginY: Float = DEFAULT_MARGIN_Y,
         val directionalControl: DirectionalControlType = DirectionalControlType.CROSS,
+        /** Uses the controls made for the exclusive CuchitoGames game (joystick, A and a magic wheel). */
+        val cuchitoMode: Boolean = false,
     )
 
     private fun computeInsetsPaddings(
