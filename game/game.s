@@ -126,6 +126,16 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+pc0: .res 2
+pc1: .res 2
+pl: .res 2
+pm: .res 2
+pr: .res 2
+ro: .res 2
+mcnt: .res 2
+mb: .res 2
+mbrk: .res 2
+hshow: .res 2
 bmax: .res 2
 hb: .res 2
 hy: .res 2
@@ -208,9 +218,10 @@ s_mp:     .asciiz "MP:"
 s_slash:  .asciiz "/"
 s_join:   .asciiz "P2 PULSA START"
 s_piso:   .asciiz "PISO:"
-s_selmap: .asciiz "SELECT: MAPA"
+s_selmap: .asciiz "SELECT:MAPA"
+s_pisoc: .asciiz "PISO"
 s_found:  .asciiz "COFRE:"
-s_boss:   .asciiz "JEFE DERROTADO! BAJA"
+s_boss:   .asciiz "JEFE VENCIDO!"
 s_clear:  .asciiz "SALA LIMPIA"
 s_over:   .asciiz "FIN DEL JUEGO"
 s_reach:  .asciiz "PISO ALCANZADO:"
@@ -488,7 +499,7 @@ ClearOam:
   inx
   inx
   inx
-  cpx #128
+  cpx #136
   bcc :-
   rts
 
@@ -3213,31 +3224,26 @@ SpawnNormal:
 
 ; ----------------------------------------------------------------------
 s_jefe:   .asciiz "JEFE"
+s_hjoin:  .asciiz "START: P2"
+
+; draw bar for the boss, row 2 of right panel
 BossBar:
   .a16
   .i16
-  lda ealive+0
-  beq @r
-  lda etype+0
-  cmp #2
-  bne @r
   ldx #.LOWORD(s_jefe)
-  ldy #(3 * 32 + 1) * 2
+  ldy #((2 * 32 + 20) * 2)
   jsr PutText
   lda ehp+0
   sta tmpa
   asl
   asl
   asl
-  asl
-  clc
-  adc tmpa
+  sec
+  sbc tmpa
   sta tmpa
   stz tmpn
-  lda chartab
-  sta map+(3 * 32 + 5) * 2
-  ldy #(3 * 32 + 6) * 2
-  ldx #17
+  ldy #((2 * 32 + 24) * 2)
+  ldx #7
 @c:
   lda tmpn
   cmp tmpa
@@ -3256,6 +3262,148 @@ BossBar:
   sta tmpn
   dex
   bne @c
+  rts
+
+; panel border: pc0..pc1 columns, rows 0..3
+Panel:
+  .a16
+  .i16
+  lda #PAN_TL
+  sta pl
+  lda #PAN_T
+  sta pm
+  lda #PAN_TR
+  sta pr
+  lda #0
+  sta ro
+  jsr PanRow
+  lda #PAN_L
+  sta pl
+  lda #FILL
+  sta pm
+  lda #PAN_R
+  sta pr
+  lda #64
+  sta ro
+  jsr PanRow
+  lda #128
+  sta ro
+  jsr PanRow
+  lda #PAN_BL
+  sta pl
+  lda #PAN_B
+  sta pm
+  lda #PAN_BR
+  sta pr
+  lda #192
+  sta ro
+PanRow:
+  .a16
+  .i16
+  lda pc0
+  asl
+  clc
+  adc ro
+  tay
+  lda pl
+  sta map,y
+  iny
+  iny
+  lda pc1
+  sec
+  sbc pc0
+  dec
+  tax
+: lda pm
+  sta map,y
+  iny
+  iny
+  dex
+  bne :-
+  lda pr
+  sta map,y
+  rts
+
+; print up to X count chars: X=string ptr, Y=map offset, A=count
+PutN:
+  .a16
+  .i16
+  sta mcnt
+@l:
+  lda a:0,x
+  and #$00FF
+  sec
+  sbc #32
+  asl
+  phx
+  tax
+  lda chartab,x
+  plx
+  sta map,y
+  inx
+  iny
+  iny
+  dec mcnt
+  bne @l
+  rts
+
+; message in right panel, split in two rows of 11 chars
+PutMsg:
+  .a16
+  .i16
+  stx mb
+  stz mbrk
+  ldy #0
+@s:
+  tya
+  clc
+  adc mb
+  tax
+  lda a:0,x
+  and #$00FF
+  beq @end
+  cmp #32
+  bne :+
+  sty mbrk
+: iny
+  cpy #11
+  bcc @s
+  tya
+  clc
+  adc mb
+  tax
+  lda a:0,x
+  and #$00FF
+  beq @end
+  cmp #32
+  beq :+
+  lda mbrk
+  bne @brk
+  ldy #11
+  sty mbrk
+  bra @brk
+: sty mbrk
+@brk:
+  lda mbrk
+  ldx mb
+  ldy #((1 * 32 + 20) * 2)
+  jsr PutN
+  lda mb
+  clc
+  adc mbrk
+  inc
+  tax
+  ldy #((2 * 32 + 20) * 2)
+  lda a:0,x
+  and #$00FF
+  beq @r
+  jmp PutText
+@end:
+  tya
+  ldx mb
+  ldy #((1 * 32 + 20) * 2)
+  cpy #0
+  jsr PutN
 @r:
   rts
 
@@ -3265,7 +3413,7 @@ HudPlayer:
   stx hpx
   lda hb
   tay
-  ldx #15
+  ldx #8
 @cl:
   lda #FILL
   sta map,y
@@ -3350,10 +3498,13 @@ HudPlayer:
   dec hcnt
   bra @gl
 @txt:
-  ldx #.LOWORD(s_lv)
+  lda hshow
+  bne :+
+  rts
+: ldx #.LOWORD(s_lv)
   lda hb
   clc
-  adc #18
+  adc #16
   tay
   jsr PutText
   ldx hpx
@@ -3361,7 +3512,7 @@ HudPlayer:
   pha
   lda hb
   clc
-  adc #24
+  adc #22
   tay
   pla
   jsr PutDec2
@@ -3370,14 +3521,14 @@ HudPlayer:
   pha
   lda hb
   clc
-  adc #(64 + 18)
+  adc #(64 + 16)
   tay
   pla
   jsr PutDec2
   ldx #.LOWORD(s_slash)
   lda hb
   clc
-  adc #(64 + 22)
+  adc #(64 + 20)
   tay
   jsr PutText
   ldx hpx
@@ -3389,133 +3540,131 @@ HudPlayer:
   pha
   lda hb
   clc
-  adc #(64 + 24)
+  adc #(64 + 22)
   tay
   pla
-  jsr PutDec2
+  jmp PutDec2
+
+; portrait sprite: X = oam byte offset, A = x, Y = attr (palette)
+Portrait:
+  .a16
+  .i16
+  sta tmpa
+  lda #(7 << 8)
+  ora tmpa
+  sta oam,x
+  tya
+  xba
+  sta oam+2,x
   rts
 
 DrawHud:
   .a16
   .i16
-  ldx #64
-: lda tilemap,x
-  sta map,x
+  ldx #0
+  lda #FILL
+: sta map,x
   inx
   inx
   cpx #256
   bcc :-
-  ldx #.LOWORD(s_p1)
-  ldy #((1 * 32 + 1) * 2)
-  jsr PutText
-  ldx #.LOWORD(s_hp)
-  ldy #((1 * 32 + 4) * 2)
-  jsr PutText
-  lda hp+0
-  ldy #((1 * 32 + 7) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_lv)
-  ldy #((1 * 32 + 10) * 2)
-  jsr PutText
-  lda lvl+0
-  ldy #((1 * 32 + 13) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_xp)
-  ldy #((2 * 32 + 1) * 2)
-  jsr PutText
-  lda xp+0
-  ldy #((2 * 32 + 4) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_slash)
-  ldy #((2 * 32 + 6) * 2)
-  jsr PutText
-  lda lvl+0
-  sta tcol
-  asl
-  clc
-  adc tcol
-  ldy #((2 * 32 + 7) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_mp)
-  ldy #((2 * 32 + 10) * 2)
-  jsr PutText
-  lda mp+0
-  ldy #((2 * 32 + 13) * 2)
-  jsr PutDec2
   lda active+2
-  bne @p2
-  ldx #.LOWORD(s_join)
-  ldy #((1 * 32 + 17) * 2)
-  jsr PutText
-  bra @row3
-@p2:
-  ldx #.LOWORD(s_p2)
-  ldy #((1 * 32 + 17) * 2)
-  jsr PutText
-  ldx #.LOWORD(s_hp)
-  ldy #((1 * 32 + 20) * 2)
-  jsr PutText
-  lda hp+2
-  ldy #((1 * 32 + 23) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_lv)
-  ldy #((1 * 32 + 26) * 2)
-  jsr PutText
-  lda lvl+2
-  ldy #((1 * 32 + 29) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_xp)
-  ldy #((2 * 32 + 17) * 2)
-  jsr PutText
-  lda xp+2
-  ldy #((2 * 32 + 20) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_slash)
-  ldy #((2 * 32 + 22) * 2)
-  jsr PutText
-  lda lvl+2
-  sta tcol
-  asl
-  clc
-  adc tcol
-  ldy #((2 * 32 + 23) * 2)
-  jsr PutDec2
-  ldx #.LOWORD(s_mp)
-  ldy #((2 * 32 + 26) * 2)
-  jsr PutText
-  lda mp+2
-  ldy #((2 * 32 + 29) * 2)
-  jsr PutDec2
-@row3:
-  lda #((1 * 32 + 1) * 2)
+  beq :+
+  jmp @two
+: ; ---- one player
+  stz pc0
+  lda #17
+  sta pc1
+  jsr Panel
+  lda #19
+  sta pc0
+  lda #31
+  sta pc1
+  jsr Panel
+  lda #((1 * 32 + 4) * 2)
   sta hb
+  lda #1
+  sta hshow
   ldx #0
   jsr HudPlayer
-  lda active+2
-  beq @nop2
-  lda #((1 * 32 + 17) * 2)
-  sta hb
-  ldx #2
-  jsr HudPlayer
-@nop2:
+  lda #8
+  ldx #128
+  ldy #$20
+  jsr Portrait
+  ldx #.LOWORD(s_piso)
+  ldy #((1 * 32 + 20) * 2)
+  jsr PutText
+  lda floor
+  ldy #((1 * 32 + 25) * 2)
+  jsr PutDec2
   lda msgt
   beq @nomsg
   ldx msgptr
-  ldy #((3 * 32 + 1) * 2)
-  jsr PutText
-  bra @floor
+  jmp PutMsg
 @nomsg:
+  lda ealive+0
+  beq @hint
+  lda etype+0
+  cmp #2
+  bne @hint
+  jmp BossBar
+@hint:
+  lda blink
+  and #$40
+  bne @h2
   ldx #.LOWORD(s_selmap)
-  ldy #((3 * 32 + 1) * 2)
-  jsr PutText
-@floor:
-  ldx #.LOWORD(s_piso)
-  ldy #((3 * 32 + 24) * 2)
+  ldy #((2 * 32 + 20) * 2)
+  jmp PutText
+@h2:
+  ldx #.LOWORD(s_hjoin)
+  ldy #((2 * 32 + 21) * 2)
+  jmp PutText
+; ---- two players
+@two:
+  stz pc0
+  lda #12
+  sta pc1
+  jsr Panel
+  lda #19
+  sta pc0
+  lda #31
+  sta pc1
+  jsr Panel
+  stz hshow
+  lda #((1 * 32 + 4) * 2)
+  sta hb
+  ldx #0
+  jsr HudPlayer
+  lda #((1 * 32 + 20) * 2)
+  sta hb
+  ldx #2
+  jsr HudPlayer
+  lda #8
+  ldx #128
+  ldy #$20
+  jsr Portrait
+  lda #232
+  ldx #132
+  ldy #$22
+  jsr Portrait
+  ldx #.LOWORD(s_pisoc)
+  ldy #((1 * 32 + 14) * 2)
   jsr PutText
   lda floor
-  ldy #((3 * 32 + 29) * 2)
+  ldy #((2 * 32 + 15) * 2)
   jsr PutDec2
-  jmp BossBar
+  lda msgt
+  beq @r2
+  lda #0
+  ldx msgptr
+  jmp PutMsg2
+@r2:
+  rts
+
+; two-player message: single line in the centre row 3 is not available, so
+; show it over the middle panel row 2 (up to 6 chars is too short): skip
+PutMsg2:
+  rts
 
 ; ----------------------------------------------------------------------
 ; full-screen map of the floor (Select toggles)

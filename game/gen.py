@@ -251,6 +251,19 @@ ICON={}
 for nm,pat,f in (('HEART_F',HP,lambda x,on:12 if on else 1),('HEART_H',HP,lambda x,on:(12 if x<4 else 13) if on else 1),('HEART_E',HP,lambda x,on:13 if on else 1),('GEM_F',GM,lambda x,on:14 if on else 1),('GEM_E',GM,lambda x,on:15 if on else 1)):
     ICON[nm]=len(bg)//32
     bg+=tile4(icon(pat,f))
+for nm,a in (('PAN_TL',(1,0,1,0)),('PAN_T',(0,0,1,0)),('PAN_TR',(0,1,1,0)),('PAN_L',(1,0,0,0)),('PAN_R',(0,1,0,0)),('PAN_BL',(1,0,0,1)),('PAN_B',(0,0,0,1)),('PAN_BR',(0,1,0,1))):
+    l,r,t,b=a
+    px=[[1]*8 for _ in range(8)]
+    for y in range(8):
+        for x in range(8):
+            on=False
+            if t and y==3 and (not l or x>=4) and (not r or x<=3): on=True
+            if b and y==4 and (not l or x>=4) and (not r or x<=3): on=True
+            if l and x==4 and (not t or y>=3) and (not b or y<=4): on=True
+            if r and x==3 and (not t or y>=3) and (not b or y<=4): on=True
+            if on: px[y][x]=7
+    ICON[nm]=len(bg)//32
+    bg+=tile4(px)
 fidx={}
 for ch in FONT:
     fidx[ch]=len(bg)//32
