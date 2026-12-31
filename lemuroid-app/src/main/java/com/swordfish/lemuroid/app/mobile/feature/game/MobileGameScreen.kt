@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.OpenInFull
@@ -283,9 +285,26 @@ private fun MenuEditTouchControls(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
+                        .verticalScroll(rememberScrollState())
                         .padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.touch_customize_cuchito_mode),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = touchControllerSettings.cuchitoMode,
+                        onCheckedChange = {
+                            viewModel.updateTouchControllerSettings(touchControllerSettings.copy(cuchitoMode = it))
+                        },
+                    )
+                }
                 MenuEditTouchControlRow(Icons.Default.OpenInFull, "Scale", 0f) {
                     Slider(
                         value = touchControllerSettings.scale,
@@ -330,19 +349,6 @@ private fun MenuEditTouchControls(
                 }
                 DirectionalControlTypeRow(touchControllerSettings) {
                     viewModel.updateTouchControllerSettings(touchControllerSettings.copy(directionalControl = it))
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                ) {
-                    Text(text = stringResource(R.string.touch_customize_cuchito_mode))
-                    Switch(
-                        checked = touchControllerSettings.cuchitoMode,
-                        onCheckedChange = {
-                            viewModel.updateTouchControllerSettings(touchControllerSettings.copy(cuchitoMode = it))
-                        },
-                    )
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
