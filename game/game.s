@@ -763,9 +763,9 @@ TitleFrame:
 @sy:
   xba
   ora #72
-  sta oam+0
+  sta oam+32
   lda #(14 | ($20 << 8))
-  sta oam+2
+  sta oam+34
   lda joy
   and #$0C00
   beq @sel
@@ -808,7 +808,7 @@ RoleSel:
   .a16
   .i16
   lda #$F000
-  sta oam+0
+  sta oam+32
   lda menu_ph
   sec
   sbc #2
