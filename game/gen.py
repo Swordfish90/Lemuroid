@@ -153,7 +153,7 @@ def hud_tile():
     c=canvas();rect(c,0,0,15,15,1)
     rect(c,0,15,15,15,7);rect(c,0,0,15,0,4)
     return c
-FONT={'<':['...#.','..#..','.#...','#....','.#...','..#..','...#.'],'>':['.#...','..#..','...#.','....#','...#.','..#..','.#...'],'=':['#####']*7,
+FONT={'_':['.....','.....','.....','.....','.....','.....','#####'],'<':['...#.','..#..','.#...','#....','.#...','..#..','...#.'],'>':['.#...','..#..','...#.','....#','...#.','..#..','.#...'],'=':['#####']*7,
 'A':['.###.','#...#','#...#','#####','#...#','#...#','#...#'],
 'B':['####.','#...#','#...#','####.','#...#','#...#','####.'],
 'C':['.####','#....','#....','#....','#....','#....','.####'],
@@ -268,6 +268,16 @@ fidx={}
 for ch in FONT:
     fidx[ch]=len(bg)//32
     bg+=tile4(font_tile(FONT[ch]))
+def font_tr(g_):
+    px=[[0]*8 for _ in range(8)]
+    for y,row in enumerate(g_):
+        for x,ch in enumerate(row):
+            if ch=='#': px[y][x+1]=8
+    return px
+fidx_tr={}
+for ch in FONT:
+    fidx_tr[ch]=len(bg)//32
+    bg+=tile4(font_tr(FONT[ch]))
 open('bg_chr.bin','wb').write(bg)
 chartab=[]
 for a in range(32,128):
@@ -275,6 +285,11 @@ for a in range(32,128):
     if c==' ': chartab.append(FILL)
     elif c.upper() in fidx: chartab.append(fidx[c.upper()])
     else: chartab.append(FILL)
+chartab_tr=[]
+for a in range(32,128):
+    c=chr(a)
+    chartab_tr.append(fidx_tr[c.upper()] if (c!=' ' and c.upper() in fidx_tr) else 0)
+open('chartab_tr.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab_tr))
 open('chartab.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab))
 mt=[[0,0,0,0] for _ in range(12)]
 for t,f in ((0,first[0]),(1,first[1]),(2,mt_first[2]),(3,mt_first[3]),(6,mt_first[6]),(8,mt_first[8]),(10,mt_first[10])): mt[t]=[f,f+1,f+2,f+3]
@@ -314,6 +329,10 @@ def objp(main,hi):
     p=[(0,0,0),(16,12,24),(240,200,160),main,hi,(110,70,40),(250,250,250),(170,180,200),(230,240,255),(255,140,30),(255,230,80),(80,200,90),(40,120,60),(50,50,70),(230,60,60),(150,60,180)]
     return p+[(0,0,0)]*(16-len(p))
 pal_bg=b''.join(col(*c) for c in bgp)
+_blank=[(0,0,0)]*16
+_p1=list(_blank);_p1[8]=(110,160,255)
+_p3=list(_blank);_p3[8]=(255,90,90)
+open('pal_txt.bin','wb').write(b''.join(col(*c) for c in _p1+_blank+_p3+_blank))
 pal_obj=b''.join(col(*c) for c in objp((60,100,220),(120,160,255))+objp((200,50,90),(255,120,150))+objp((150,70,210),(200,150,255))+objp((235,140,40),(255,200,110))+objp((50,170,80),(130,230,140))+objp((225,205,60),(255,240,140)))
 open('pal_bg.bin','wb').write(pal_bg);open('pal_obj.bin','wb').write(pal_obj)
 print(len(obj),len(bg),len(rb))
@@ -367,6 +386,9 @@ for role in range(3):
     T=28*16+role*2
     s=split(pc)
     put_tile(T,tile4(s[0]));put_tile(T+1,tile4(s[1]));put_tile(T+16,tile4(s[2]));put_tile(T+17,tile4(s[3]))
+_bx=[[10 if (x in (0,15) or y in (0,15)) else 0 for x in range(16)] for y in range(16)]
+_s=split(_bx)
+put_tile(96,tile4(_s[0]));put_tile(97,tile4(_s[1]));put_tile(112,tile4(_s[2]));put_tile(113,tile4(_s[3]))
 open('obj_chr.bin','wb').write(objb)
 open('pal_art.bin','wb').write(pal_art)
 print('art ok',len(objb)//32,len(pal_art))

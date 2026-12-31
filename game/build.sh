@@ -10,7 +10,7 @@ python3 - <<'P'
 import os
 out=os.environ['OUT']
 d=bytearray(open(out,'rb').read())
-assert len(d)==65536,len(d)
+assert len(d)==262144,len(d)
 d[0x7FDC:0x7FE0]=bytes([0xFF,0xFF,0,0])
 s=sum(d)&0xFFFF
 c=s^0xFFFF

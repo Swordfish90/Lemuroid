@@ -127,6 +127,21 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+scrid: .res 2
+scrvar: .res 2
+scchr: .res 2
+scsize: .res 2
+scpal: .res 2
+scmap: .res 2
+msel: .res 2
+kc: .res 4
+kr: .res 4
+kdone: .res 4
+nlen: .res 4
+pname0: .res 10
+pname1: .res 10
+tattr: .res 2
+tcnt: .res 2
 elem: .res 4
 palp: .res 4
 role: .res 4
@@ -157,7 +172,7 @@ oam:      .res 544
 
 .segment "HEADER"
   .byte "MAZMORRA ARCANA      "
-  .byte $20, $00, $06, $00, $01, $33, $00
+  .byte $20, $00, $08, $00, $01, $33, $00
   .word $0000, $0000
 
 .segment "VECTORS"
@@ -168,7 +183,32 @@ oam:      .res 544
   .word Dummy, 0, Dummy, Dummy
   .word Reset, Dummy
 
+.segment "SCR0"
+s0_chr: .incbin "scr0_chr.bin"
+s0_pal: .incbin "scr0_pal.bin"
+s0_maps: .incbin "scr0_maps.bin"
+.segment "SCR1"
+s1_chr: .incbin "scr1_chr.bin"
+s1_pal: .incbin "scr1_pal.bin"
+s1_maps: .incbin "scr1_maps.bin"
+.segment "SCR2"
+s2_chr: .incbin "scr2_chr.bin"
+s2_pal: .incbin "scr2_pal.bin"
+s2_maps: .incbin "scr2_maps.bin"
+.segment "SCR3"
+s3_chr: .incbin "scr3_chr.bin"
+s3_pal: .incbin "scr3_pal.bin"
+s3_maps: .incbin "scr3_maps.bin"
 .segment "RODATA"
+scr_tab:
+  .word .LOWORD(s0_chr), s0_pal - s0_chr, .LOWORD(s0_pal), .LOWORD(s0_maps)
+  .word .LOWORD(s1_chr), s1_pal - s1_chr, .LOWORD(s1_pal), .LOWORD(s1_maps)
+  .word .LOWORD(s2_chr), s2_pal - s2_chr, .LOWORD(s2_pal), .LOWORD(s2_maps)
+  .word .LOWORD(s3_chr), s3_pal - s3_chr, .LOWORD(s3_pal), .LOWORD(s3_maps)
+chartab_tr: .incbin "chartab_tr.bin"
+pal_txt: .incbin "pal_txt.bin"
+kx_p1: .word 16,35,54,73,92,111
+ky_t:  .word 91,110,129,148,167
 shk_tab: .byte 0,2,0,254,0
 chartab:  .incbin "chartab.bin"
 zeros:    .word 0
@@ -345,6 +385,776 @@ PlaySfx16:
   .a16
   rts
 
+; ======================================================================
+; New title screens (backgrounds are the user's sketches, in BG2)
+; ======================================================================
+
+; A = screen id, X = variant. Loads tiles, palette and map in forced blank.
+LoadScr:
+  .a16
+  .i16
+  sta scrid
+  stx scrvar
+  asl
+  asl
+  asl
+  tay
+  lda scr_tab,y
+  sta scchr
+  lda scr_tab+2,y
+  sta scsize
+  lda scr_tab+4,y
+  sta scpal
+  lda scr_tab+6,y
+  sta scmap
+  A8
+  stz $4200
+  lda #$80
+  sta $2100
+  lda #$80
+  sta $2115
+  ldx #$2000
+  stx $2116
+  lda #$01
+  sta $4300
+  lda #$18
+  sta $4301
+  ldx scchr
+  stx $4302
+  lda scrid
+  clc
+  adc #2
+  sta $4304
+  ldx scsize
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$20
+  sta $2121
+  stz $4300
+  lda #$22
+  sta $4301
+  ldx scpal
+  stx $4302
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$00
+  sta $2121
+  ldx scpal
+  stx $4302
+  ldx #2
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$10
+  sta $2121
+  ldx #.LOWORD(pal_txt)
+  stx $4302
+  lda #^pal_txt
+  sta $4304
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$30
+  sta $2121
+  ldx #(.LOWORD(pal_txt) + 64)
+  stx $4302
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$18
+  sta $2108
+  lda #$20
+  sta $210B
+  lda #$13
+  sta $212C
+  stz $210F
+  stz $210F
+  stz $2110
+  stz $2110
+  A16
+  jsr LoadMapOnlyBody
+  A8
+  lda #$81
+  sta $4200
+  A16
+  rts
+
+; map only (already in forced blank when called from LoadScr, else we make it)
+LoadMap:
+  .a16
+  .i16
+  stx scrvar
+  A8
+  stz $4200
+  lda #$80
+  sta $2100
+  A16
+  jsr LoadMapOnlyBody
+  A8
+  lda #$81
+  sta $4200
+  A16
+  rts
+
+LoadMapOnlyBody:
+  .a16
+  .i16
+  lda scrvar
+  xba
+  asl
+  asl
+  asl
+  and #$FFFF
+  sta tmpa
+  lda scrvar
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc scmap
+  sta tmpa
+  A8
+  lda #$80
+  sta $2115
+  ldx #$1800
+  stx $2116
+  lda #$01
+  sta $4300
+  lda #$18
+  sta $4301
+  ldx tmpa
+  stx $4302
+  lda scrid
+  clc
+  adc #2
+  sta $4304
+  ldx #2048
+  stx $4305
+  lda #$01
+  sta $420B
+  A16
+  rts
+
+ClrMap:
+  .a16
+  .i16
+  ldx #0
+  lda #0
+: sta map,x
+  inx
+  inx
+  cpx #2048
+  bcc :-
+  rts
+
+; X = string, Y = map offset, tattr = palette attr. transparent font.
+PutTr:
+  .a16
+  .i16
+  stx sptr
+@l:
+  ldx sptr
+  lda a:0,x
+  and #$00FF
+  beq @done
+  inc sptr
+  sec
+  sbc #32
+  asl
+  tax
+  lda chartab_tr,x
+  ora tattr
+  sta map,y
+  iny
+  iny
+  bra @l
+@done:
+  rts
+
+; A = mask, X = player offset. Z clear when newly pressed.
+Edge:
+  .a16
+  sta tmpa
+  lda joyold,x
+  eor #$FFFF
+  and joy,x
+  and tmpa
+  rts
+
+InitTitle:
+  .a16
+  .i16
+  stz state
+  stz menu_ph
+  stz menu_sel
+  stz msel
+  jsr ClrMap
+  lda #0
+  ldx #0
+  jmp LoadScr
+
+; draw a cursor box sprite. A = centre x, Y = centre y, X = oam byte offset
+BoxSprite:
+  .a16
+  .i16
+  sec
+  sbc #8
+  and #$00FF
+  sta tmpa
+  tya
+  sec
+  sbc #9
+  xba
+  and #$FF00
+  ora tmpa
+  sta oam,x
+  lda #$2060
+  sta oam+2,x
+  rts
+
+TitleFrame:
+  .a16
+  .i16
+  lda menu_ph
+  asl
+  tax
+  jmp (tf_tab,x)
+tf_tab: .word .LOWORD(TfMenu), .LOWORD(TfPlayers), .LOWORD(TfNames), .LOWORD(TfRole), .LOWORD(TfRole)
+
+TfConfirm:
+  ; A: Z clear if A/Start pressed by player 0 (or 1)
+  .a16
+  ldx #0
+  lda #$1080
+  jsr Edge
+  bne @y
+  ldx #2
+  lda #$1080
+  jsr Edge
+@y:
+  rts
+
+TfMenu:
+  .a16
+  .i16
+  ldx #0
+  lda #$0800
+  jsr Edge
+  beq @nu
+  lda msel
+  beq @nu
+  dec msel
+  SFX 11
+  ldx msel
+  jsr LoadMap
+@nu:
+  ldx #0
+  lda #$0400
+  jsr Edge
+  beq @nd
+  lda msel
+  cmp #2
+  bcs @nd
+  inc msel
+  SFX 11
+  ldx msel
+  jsr LoadMap
+@nd:
+  jsr TfConfirm
+  beq @r
+  lda msel
+  bne @r
+  SFX 12
+  lda #1
+  sta menu_ph
+  stz menu_sel
+  lda #1
+  ldx #0
+  jmp LoadScr
+@r:
+  rts
+
+TfPlayers:
+  .a16
+  .i16
+  ldx #0
+  lda #$0300
+  jsr Edge
+  beq @nm
+  lda menu_sel
+  eor #1
+  sta menu_sel
+  SFX 11
+  ldx menu_sel
+  jsr LoadMap
+@nm:
+  jsr TfConfirm
+  beq @r
+  SFX 12
+  lda #2
+  sta menu_ph
+  stz kc+0
+  stz kc+2
+  stz kr+0
+  stz kr+2
+  stz kdone+0
+  stz nlen+0
+  stz nlen+2
+  stz pname0
+  stz pname1
+  lda menu_sel
+  bne :+
+  lda #1
+  sta kdone+2
+  bra :++
+: stz kdone+2
+: jsr ClrMap
+  lda #2
+  ldx #0
+  jmp LoadScr
+@r:
+  rts
+
+; --------------------------------------------------- name entry
+TfNames:
+  .a16
+  .i16
+  ldx #0
+  jsr NamePlayer
+  ldx #2
+  jsr NamePlayer
+  ; all done?
+  lda kdone+0
+  beq @r
+  lda kdone+2
+  beq @r
+  lda #3
+  sta menu_ph
+  stz role+0
+  stz role+2
+  jsr ClrMap
+  lda #3
+  ldx #0
+  jmp LoadScr
+@r:
+  rts
+
+; X = player offset (0/2)
+NamePlayer:
+  .a16
+  .i16
+  stx hpx
+  lda kdone,x
+  beq @sk753
+  jmp @draw
+@sk753:
+  lda #$0800
+  jsr Edge
+  beq @nu
+  ldx hpx
+  lda kr,x
+  beq @nu
+  dec
+  sta kr,x
+  SFX 11
+@nu:
+  ldx hpx
+  lda #$0400
+  jsr Edge
+  beq @nd
+  ldx hpx
+  lda kr,x
+  cmp #5
+  bcs @nd
+  inc
+  sta kr,x
+  SFX 11
+@nd:
+  ldx hpx
+  lda #$0200
+  jsr Edge
+  beq @nl
+  ldx hpx
+  lda kc,x
+  beq @nl
+  dec
+  sta kc,x
+  SFX 11
+@nl:
+  ldx hpx
+  lda #$0100
+  jsr Edge
+  beq @nr
+  ldx hpx
+  lda kc,x
+  cmp #5
+  bcs @nr
+  inc
+  sta kc,x
+  SFX 11
+@nr:
+  ; B = delete
+  ldx hpx
+  lda #$8000
+  jsr Edge
+  beq @na
+  jsr NameDel
+@na:
+  ldx hpx
+  lda #$0080
+  jsr Edge
+  bne @sk809
+  jmp @draw
+@sk809:
+  ldx hpx
+  lda kr,x
+  cmp #5
+  bne :+
+  jsr NameDel
+  bra @draw
+: cmp #4
+  bne @letter
+  lda kc,x
+  cmp #2
+  bcc @letter
+  ; OK
+  lda nlen,x
+  bne :+
+  jsr NameDefault
+: ldx hpx
+  lda #1
+  sta kdone,x
+  SFX 12
+  bra @draw
+@letter:
+  ; index = kr*6+kc
+  lda kr,x
+  asl
+  sta tmpa
+  asl
+  clc
+  adc tmpa
+  clc
+  adc kc,x
+  sta tcnt
+  lda nlen,x
+  cmp #8
+  bcs @draw
+  ldy hpx
+  tya
+  beq :+
+  ldy #10
+  bra :++
+: ldy #0
+: lda nlen,x
+  sta tmpa
+  tya
+  clc
+  adc tmpa
+  tay
+  lda tcnt
+  clc
+  adc #'A'
+  A8
+  sta pname0,y
+  lda #0
+  sta pname0+1,y
+  A16
+  inc nlen,x
+  SFX 12
+@draw:
+  ldx hpx
+  jsr NameDraw
+  rts
+
+NameDel:
+  .a16
+  .i16
+  lda nlen,x
+  beq @r
+  dec
+  sta nlen,x
+  sta tmpa
+  ldy #0
+  txa
+  beq :+
+  ldy #10
+: tya
+  clc
+  adc tmpa
+  tay
+  A8
+  lda #0
+  sta pname0,y
+  A16
+  SFX 11
+@r:
+  rts
+
+NameDefault:
+  .a16
+  .i16
+  ldy #0
+  txa
+  beq :+
+  ldy #10
+: A8
+  lda #'J'
+  sta pname0,y
+  lda #'U'
+  sta pname0+1,y
+  lda #'G'
+  sta pname0+2,y
+  lda #'1'
+  cpx #0
+  beq :+
+  lda #'2'
+: sta pname0+3,y
+  lda #0
+  sta pname0+4,y
+  A16
+  lda #4
+  sta nlen,x
+  rts
+
+; draw typed text + cursor box for player X
+NameDraw:
+  .a16
+  .i16
+  stx hpx
+  ; clear 8 cells of the field row 8 + '_' marker
+  lda #((8 * 32 + 4) * 2)
+  cpx #0
+  beq :+
+  lda #((8 * 32 + 20) * 2)
+: tay
+  sty hy
+  ldx #9
+  lda #0
+@c:
+  sta map,y
+  iny
+  iny
+  dex
+  bne @c
+  ldx hpx
+  lda #0
+  sta tattr
+  ; text
+  lda #0
+  cpx #0
+  beq :+
+  lda #10
+: clc
+  adc #.LOWORD(pname0)
+  tax
+  ldy hy
+  jsr PutTr
+  ; underscore after the text
+  ldx hpx
+  lda kdone,x
+  bne @box
+  lda nlen,x
+  cmp #8
+  bcs @box
+  asl
+  clc
+  adc hy
+  tay
+  ldx #.LOWORD(s_us)
+  jsr PutTr
+@box:
+  ldx hpx
+  lda kdone,x
+  bne @r
+  ; centre of the cursor box
+  lda kr,x
+  cmp #5
+  beq @borrar
+  cmp #4
+  bne @grid
+  lda kc,x
+  cmp #2
+  bcs @ok
+@grid:
+  lda kc,x
+  asl
+  tay
+  lda kx_p1,y
+  pha
+  lda kr,x
+  asl
+  tay
+  lda ky_t,y
+  tay
+  pla
+  bra @pos
+@ok:
+  lda #94
+  ldy #167
+  bra @pos
+@borrar:
+  lda #69
+  ldy #191
+@pos:
+  cpx #0
+  bne :+
+  pha
+  txa
+  asl
+  asl
+  tax
+  pla
+  jmp BoxSprite
+: clc
+  adc #126
+  pha
+  txa
+  asl
+  asl
+  tax
+  pla
+  jmp BoxSprite
+@r:
+  rts
+
+s_us: .asciiz "_"
+
+; --------------------------------------------------- role select
+TfRole:
+  .a16
+  .i16
+  lda menu_ph
+  sec
+  sbc #3
+  asl
+  tax
+  stx hpx
+  lda #$0300
+  jsr Edge
+  beq @nm
+  ldx hpx
+  lda #$0100
+  jsr Edge
+  beq @left
+  ldx hpx
+  lda role,x
+  inc
+  cmp #3
+  bcc @sv
+  lda #0
+  bra @sv
+@left:
+  ldx hpx
+  lda role,x
+  dec
+  bpl @sv
+  lda #2
+@sv:
+  ldx hpx
+  sta role,x
+  SFX 11
+  ldx hpx
+  lda role,x
+  tax
+  jsr LoadMap
+@nm:
+  ; name under the selected card
+  ldx #((24 * 32 + 0) * 2)
+  lda #0
+@cl:
+  sta map,x
+  inx
+  inx
+  cpx #((26 * 32 + 0) * 2)
+  bcc @cl
+  ldx hpx
+  lda role,x
+  asl
+  tay
+  lda rcx,y
+  sta tmpa
+  ldy #0
+  txa
+  beq :+
+  ldy #10
+: sty hy
+  ; length of the name
+  ldx hpx
+  lda nlen,x
+  asl
+  asl
+  sta tcnt
+  lda tmpa
+  sec
+  sbc tcnt
+  lsr
+  lsr
+  lsr
+  asl
+  clc
+  adc #((25 * 32) * 2)
+  tay
+  ldx hpx
+  lda #$0400
+  cpx #0
+  beq :+
+  lda #$0C00
+: sta tattr
+  lda hy
+  clc
+  adc #.LOWORD(pname0)
+  tax
+  jsr PutTr
+  ; confirm
+  jsr TfConfirm
+  beq @r
+  SFX 12
+  lda menu_ph
+  cmp #3
+  bne @go
+  lda menu_sel
+  beq @go
+  lda #4
+  sta menu_ph
+  stz role+2
+  ldx #0
+  jsr LoadMap
+  rts
+@go:
+  jmp StartGame
+@r:
+  rts
+
+rcx: .word 45,129,214
+
+StartGame:
+  .a16
+  .i16
+  jsr ClrMap
+  A8
+  lda #$11
+  sta $212C
+  stz $2121
+  stz $2122
+  stz $2122
+  A16
+  jmp InitGame
+
+
 Reset:
   sei
   clc
@@ -424,7 +1234,7 @@ Reset:
   DMA_CH0 $00, $22, pal_obj, 192
   A16
   ldx #0
-  lda #$F000
+  lda #$E000
 : sta oam,x
   inx
   inx
@@ -507,7 +1317,7 @@ ClearOam:
   .a16
   .i16
   ldx #0
-  lda #$F000
+  lda #$E000
 : sta oam,x
   inx
   inx
@@ -684,7 +1494,7 @@ BrickFrame:
   rts
 
 
-InitTitle:
+OldInitTitle:
   .a16
   .i16
   stz state
@@ -698,7 +1508,7 @@ InitTitle:
   rts
 
 
-TitleFrame:
+OldTitleFrame:
   .a16
   .i16
   ldy #13
@@ -807,7 +1617,7 @@ s_rok:    .asciiz "A O START: LISTO"
 RoleSel:
   .a16
   .i16
-  lda #$F000
+  lda #$E000
   sta oam+32
   lda menu_ph
   sec
