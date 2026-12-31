@@ -51,6 +51,7 @@ acool:    .res 4
 ex:       .res 12
 ey:       .res 12
 ekx:      .res 12
+bcl:      .res 4
 eky:      .res 12
 ehp:      .res 12
 edir:     .res 12
@@ -126,6 +127,7 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+role: .res 4
 pc0: .res 2
 pc1: .res 2
 pl: .res 2
@@ -412,7 +414,7 @@ Reset:
   DMA_CH0 $00, $22, pal_bg, 32
   lda #$80
   sta $2121
-  DMA_CH0 $00, $22, pal_obj, 64
+  DMA_CH0 $00, $22, pal_obj, 192
   A16
   ldx #0
   lda #$F000
@@ -717,6 +719,10 @@ TitleFrame:
   cpy #22
   bcc @clr
   lda menu_ph
+  cmp #2
+  bcc :+
+  jmp RoleSel
+: lda menu_ph
   bne @menu
   lda blink
   and #$0020
@@ -768,9 +774,107 @@ TitleFrame:
   and #$0080
   bne @done
 @go:
-  jsr InitGame
+  lda #2
+  sta menu_ph
+  stz role+0
+  stz role+2
 @done:
   rts
+
+s_elige:  .asciiz "ELIGE TU ROL"
+s_jug1:   .asciiz "JUGADOR 1"
+s_jug2:   .asciiz "JUGADOR 2"
+s_rn0:    .asciiz "<  ESPADACHIN  >"
+s_rn1:    .asciiz "<     MAGO     >"
+s_rn2:    .asciiz "<   ARQUERO    >"
+s_rd0:    .asciiz "VIDA ALTA  ESPADA"
+s_rd1:    .asciiz "MUCHO MANA  MAGIA"
+s_rd2:    .asciiz "FLECHAS RAPIDAS"
+s_rok:    .asciiz "A O START: LISTO"
+
+RoleSel:
+  .a16
+  .i16
+  lda #$F000
+  sta oam+0
+  lda menu_ph
+  sec
+  sbc #2
+  asl
+  tax
+  stx hpx
+  lda menu_ph
+  cmp #3
+  beq :+
+  TXT s_jug1, 12, 14
+  bra :++
+: TXT s_jug2, 12, 14
+: TXT s_elige, 10, 12
+  ldx hpx
+  lda role,x
+  asl
+  tay
+  lda rn_tab,y
+  tax
+  ldy #((17 * 32 + 8) * 2)
+  jsr PutText
+  ldx hpx
+  lda role,x
+  asl
+  tay
+  lda rd_tab,y
+  tax
+  ldy #((19 * 32 + 7) * 2)
+  jsr PutText
+  TXT s_rok, 8, 21
+  ldx hpx
+  lda joy,x
+  and #$0300
+  beq @nomove
+  lda joyold,x
+  and #$0300
+  bne @nomove
+  lda joy,x
+  and #$0100
+  beq @left
+  lda role,x
+  inc
+  cmp #3
+  bcc @sv
+  lda #0
+  bra @sv
+@left:
+  lda role,x
+  dec
+  bpl @sv
+  lda #2
+@sv:
+  sta role,x
+  SFX 11
+@nomove:
+  ldx hpx
+  lda joy,x
+  and #$1080
+  beq @rd
+  lda joyold,x
+  and #$1080
+  bne @rd
+  SFX 12
+  lda menu_ph
+  cmp #3
+  beq @start
+  lda menu_sel
+  beq @start
+  lda #3
+  sta menu_ph
+  rts
+@start:
+  jmp InitGame
+@rd:
+  rts
+
+rn_tab: .word .LOWORD(s_rn0), .LOWORD(s_rn1), .LOWORD(s_rn2)
+rd_tab: .word .LOWORD(s_rd0), .LOWORD(s_rd1), .LOWORD(s_rd2)
 
 
 OverFrame:
@@ -1030,6 +1134,24 @@ InitPlayerStats:                ; X = player index * 2
   sta bdmg,x
   lda #60
   sta invdur,x
+  lda role,x
+  beq @sw
+  cmp #1
+  beq @mg
+  lda #$0150
+  sta pspd,x
+  rts
+@sw:
+  lda #5
+  sta hp,x
+  sta mhp,x
+  lda #$0128
+  sta pspd,x
+  rts
+@mg:
+  lda #10
+  sta mp,x
+  sta mmp,x
   rts
 
 InitGame:
@@ -1945,12 +2067,22 @@ UpdatePlayer:
   sta swing,x
   bra @bomb
 @newswing:
-  lda joy,x
+  lda bcl,x
+  beq :+
+  dec bcl,x
+: lda joy,x
   and #$8000
   beq @bomb
   lda joyold,x
   and #$8000
   bne @bomb
+  lda role,x
+  beq @sw
+  lda bcl,x
+  bne @bomb
+  jsr RangedShot
+  bra @bomb
+@sw:
   lda #12
   sta swing,x
   SFX 1
@@ -2090,6 +2222,40 @@ UpdatePlayer:
   rts
 
 ; X = player index * 2
+RangedShot:
+  .a16
+  .i16
+  lda face,x
+  tay
+  lda sp_vx,y
+  sta tmpx
+  lda sp_vy,y
+  sta tmpy
+  lda role,x
+  cmp #2
+  beq @arrow
+  lda #26
+  sta bcl,x
+  SFX 4
+  jmp SpawnProj
+@arrow:
+  lda #14
+  sta bcl,x
+  lda tmpx
+  cmp #$8000
+  ror
+  clc
+  adc tmpx
+  sta tmpx
+  lda tmpy
+  cmp #$8000
+  ror
+  clc
+  adc tmpy
+  sta tmpy
+  SFX 1
+  jmp SpawnProj
+
 CastSpell:
   .a16
   .i16
@@ -2444,7 +2610,12 @@ DrawPlayer:
   adc tile
   asl
   sta tile
+  lda role,x
+  asl
+  asl
+  sta tmpn
   txa
+  ora tmpn
   ora attr
   ora #$20
   sta attr
@@ -3587,9 +3758,13 @@ DrawHud:
   sta hshow
   ldx #0
   jsr HudPlayer
+  lda role+0
+  asl
+  asl
+  ora #$20
+  tay
   lda #8
   ldx #128
-  ldy #$20
   jsr Portrait
   ldx #.LOWORD(s_piso)
   ldy #((1 * 32 + 20) * 2)
@@ -3639,13 +3814,21 @@ DrawHud:
   sta hb
   ldx #2
   jsr HudPlayer
+  lda role+0
+  asl
+  asl
+  ora #$20
+  tay
   lda #8
   ldx #128
-  ldy #$20
   jsr Portrait
+  lda role+2
+  asl
+  asl
+  ora #$22
+  tay
   lda #232
   ldx #132
-  ldy #$22
   jsr Portrait
   ldx #.LOWORD(s_pisoc)
   ldy #((1 * 32 + 14) * 2)
