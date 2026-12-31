@@ -127,6 +127,8 @@ rmap:     .res 256
 .segment "BSS"
 sndtog: .res 1
 tmp0: .res 1
+elem: .res 4
+palp: .res 4
 role: .res 4
 pc0: .res 2
 pc1: .res 2
@@ -145,6 +147,7 @@ hpx: .res 2
 hcnt: .res 2
 hrem: .res 2
 tmpa: .res 2
+tmpb: .res 2
 shk: .res 1
 .segment "MAPBUF"
 map:      .res 2048
@@ -154,7 +157,7 @@ oam:      .res 544
 
 .segment "HEADER"
   .byte "MAZMORRA ARCANA      "
-  .byte $20, $00, $05, $00, $01, $33, $00
+  .byte $20, $00, $06, $00, $01, $33, $00
   .word $0000, $0000
 
 .segment "VECTORS"
@@ -167,20 +170,24 @@ oam:      .res 544
 
 .segment "RODATA"
 shk_tab: .byte 0,2,0,254,0
-spc_img: .incbin "spc.bin"
-spc_img_end:
 chartab:  .incbin "chartab.bin"
 zeros:    .word 0
 bg_chr:   .incbin "bg_chr.bin"
 bg_chr_end:
+.segment "RODATA2"
+spc_img: .incbin "spc.bin"
+spc_img_end:
 obj_chr:  .incbin "obj_chr.bin"
 obj_chr_end:
+.segment "RODATA"
 tilemap:  .incbin "tilemap.bin"
 tilemap_end:
 room:     .incbin "room.bin"
 meta_tab: .incbin "meta_tab.bin"
 pal_bg:   .incbin "pal_bg.bin"
 pal_obj:  .incbin "pal_obj.bin"
+pal_art:  .incbin "pal_art.bin"
+.include "frametab.inc"
 face_id:    .word 0, 2, 4, 4
 face_flip:  .word $00, $00, $40, $00
 sword_dx:   .word 0, 0, $FFF2, 14
@@ -289,7 +296,7 @@ UploadSpc:
   ldx #0
   ldy #0
 @lp:
-  lda spc_img,x
+  lda f:spc_img,x
   sta $2141
   tya
   sta $2140
@@ -378,7 +385,7 @@ Reset:
   sta $2107
   lda #$00
   sta $210B
-  lda #$02
+  lda #$62
   sta $2101
   lda #$11
   sta $212C
@@ -427,12 +434,17 @@ Reset:
   cpx #512
   bcc :-
   ldx #0
-  lda #$AAAA
+  lda #$0000
 : sta oam+512,x
   inx
   inx
   cpx #32
   bcc :-
+  lda #$0022
+  sta oam+512
+  lda #.LOWORD(pal_art)
+  sta palp+0
+  sta palp+2
   lda #$ACE1
   sta rng
   lda #15
@@ -1023,6 +1035,27 @@ Nmi:
   lda #$00
   sta $4304
   ldx #$0220
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$A0
+  sta $2121
+  stz $4300
+  lda #$22
+  sta $4301
+  ldx palp+0
+  stx $4302
+  lda #^pal_art
+  sta $4304
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+  lda #$B0
+  sta $2121
+  ldx palp+2
+  stx $4302
+  ldx #32
   stx $4305
   lda #$01
   sta $420B
@@ -2592,37 +2625,77 @@ DrawPlayer:
   and #$00FF
   dec
   sta by
-  lda face,x
-  sta tmpn
-  phx
-  ldx tmpn
-  lda face_id,x
+  lda role,x
+  asl
+  sta tmpa
+  asl
+  clc
+  adc tmpa
+  clc
+  adc elem,x
+  asl
+  tay
+  lda frame_t,y
+  sta tmpa
+  and #$00FF
   sta tile
-  lda face_flip,x
+  lda tmpa
+  xba
+  and #$0001
+  ora #$20
   sta attr
-  plx
+  txa
+  clc
+  adc #4
+  ora attr
+  sta attr
+  lda face,x
+  cmp #2
+  bne :+
+  lda attr
+  ora #$40
+  sta attr
+: ; palette pointer for this player
+  lda tmpa
+  pha
+  lda role,x
+  asl
+  sta tmpa
+  asl
+  clc
+  adc tmpa
+  clc
+  adc elem,x
+  asl
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc #.LOWORD(pal_art)
+  sta palp,x
+  pla
+  sta tmpa
+  lda by
+  sec
+  sbc #16
+  sta tmpb
   lda anim,x
   lsr
   lsr
   lsr
   and #1
-  clc
-  adc tile
-  asl
-  sta tile
-  lda role,x
-  asl
-  asl
-  sta tmpn
-  txa
-  ora tmpn
-  ora attr
-  ora #$20
-  sta attr
-  ldy oo
-  lda by
+  beq :+
+  dec tmpb
+: lda tmpb
   xba
-  ora bx
+  sta tmpb
+  lda bx
+  sec
+  sbc #8
+  and #$00FF
+  ora tmpb
+  ldy oo
   sta oam+0,y
   lda attr
   xba
@@ -3724,8 +3797,16 @@ Portrait:
   lda #(7 << 8)
   ora tmpa
   sta oam,x
+  lda role,y
+  asl
+  clc
+  adc #$00C0
+  sta tmpa
   tya
+  clc
+  adc #$0025
   xba
+  ora tmpa
   sta oam+2,x
   rts
 
@@ -3758,11 +3839,7 @@ DrawHud:
   sta hshow
   ldx #0
   jsr HudPlayer
-  lda role+0
-  asl
-  asl
-  ora #$20
-  tay
+  ldy #0
   lda #8
   ldx #128
   jsr Portrait
@@ -3814,19 +3891,11 @@ DrawHud:
   sta hb
   ldx #2
   jsr HudPlayer
-  lda role+0
-  asl
-  asl
-  ora #$20
-  tay
+  ldy #0
   lda #8
   ldx #128
   jsr Portrait
-  lda role+2
-  asl
-  asl
-  ora #$22
-  tay
+  ldy #2
   lda #232
   ldx #132
   jsr Portrait

@@ -317,3 +317,56 @@ pal_bg=b''.join(col(*c) for c in bgp)
 pal_obj=b''.join(col(*c) for c in objp((60,100,220),(120,160,255))+objp((200,50,90),(255,120,150))+objp((150,70,210),(200,150,255))+objp((235,140,40),(255,200,110))+objp((50,170,80),(130,230,140))+objp((225,205,60),(255,240,140)))
 open('pal_bg.bin','wb').write(pal_bg);open('pal_obj.bin','wb').write(pal_obj)
 print(len(obj),len(bg),len(rb))
+
+# ---------- character art from the user's sketches ----------
+import pickle
+from collections import Counter
+_nat=pickle.load(open('art_nat.pkl','rb'))
+def _arts(ci,ri):
+    nat,m=_nat[(ci,ri)]
+    px={}
+    for y in range(22):
+        for x in range(9,32):
+            if m[y][x]: px[(x-9,y)]=tuple(int(v) for v in nat[y][x])
+    return px
+objb=bytearray(open('obj_chr.bin','rb').read())
+objb+=bytes(32*(32*16)-len(objb))
+pal_art=bytearray()
+def put_tile(T,data): objb[T*32:T*32+32]=data
+for role in range(3):
+    arts=[_arts(role,e) for e in range(6)]
+    sets=[set(a.values()) for a in arts]
+    common=set.intersection(*sets)
+    cnt=Counter(arts[0].values())
+    order=sorted(common,key=lambda c:-cnt[c])
+    pals=[]
+    for e in range(6):
+        extras=sorted(sets[e]-common)
+        pl=order+extras
+        assert len(pl)<=15,(role,e,len(pl))
+        pals.append(pl)
+    for e in range(6):
+        pl=pals[e]; idx={c:i+1 for i,c in enumerate(pl)}
+        f=role*6+e
+        T=(8+4*(f//4))*16+(f%4)*4
+        cv=[[0]*32 for _ in range(32)]
+        for (x,y),c in arts[e].items(): cv[y+10][x+1]=idx[c]
+        for ty in range(4):
+            for tx in range(4):
+                put_tile(T+ty*16+tx,tile4([[cv[ty*8+yy][tx*8+xx] for xx in range(8)] for yy in range(8)]))
+        words=[0]+[ (c[0]>>3)|((c[1]>>3)<<5)|((c[2]>>3)<<10) for c in pl]
+        words+= [0]*(16-len(words))
+        pal_art+=b''.join(struct.pack('<H',w) for w in words)
+    # portrait (normal element) 16x16: rows 1..16, cols 1..16 of canvas coords
+    pl=pals[0]; idx={c:i+1 for i,c in enumerate(pl)}
+    pc=[[0]*16 for _ in range(16)]
+    for (x,y),c in arts[0].items():
+        xx=x-2; yy=y-3
+        xx-=0
+        if 0<=yy<16 and 1<=xx<17: pc[yy][xx-1]=idx[c]
+    T=28*16+role*2
+    s=split(pc)
+    put_tile(T,tile4(s[0]));put_tile(T+1,tile4(s[1]));put_tile(T+16,tile4(s[2]));put_tile(T+17,tile4(s[3]))
+open('obj_chr.bin','wb').write(objb)
+open('pal_art.bin','wb').write(pal_art)
+print('art ok',len(objb)//32,len(pal_art))
