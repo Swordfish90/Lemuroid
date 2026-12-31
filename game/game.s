@@ -620,9 +620,9 @@ BoxSprite:
   xba
   and #$FF00
   ora tmpa
-  sta oam,x
+  sta oam+32,x
   lda #$2060
-  sta oam+2,x
+  sta oam+34,x
   rts
 
 TitleFrame:
@@ -722,8 +722,11 @@ TfPlayers:
   bra :++
 : stz kdone+2
 : jsr ClrMap
-  lda #2
   ldx #0
+  lda menu_sel
+  bne :+
+  ldx #1
+: lda #2
   jmp LoadScr
 @r:
   rts
@@ -940,6 +943,10 @@ NameDraw:
   cpx #0
   beq :+
   lda #((8 * 32 + 20) * 2)
+  bra :++
+: ldy menu_sel
+  bne :+
+  lda #((8 * 32 + 12) * 2)
 : tay
   sty hy
   ldx #9
@@ -1013,6 +1020,13 @@ NameDraw:
   cpx #0
   bne :+
   pha
+  lda menu_sel
+  bne @nos
+  pla
+  clc
+  adc #64
+  pha
+@nos:
   txa
   asl
   asl

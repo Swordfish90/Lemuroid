@@ -113,7 +113,14 @@ PAN=(40,32,56); FLD=(16,10,20)
 n[63:76,20:112]=FLD; n[63:76,146:238]=FLD
 n[80:101,44:65]=n[80:101,44+126:65+126]
 n[137:158,170:191]=n[137:158,170-126:191-126]
-screens['nom']=[n]
+# 1-player variant: only P1 panel, centred (shifted 64 px = 8 tiles)
+n1=n.copy()
+bgcol=n[:,1:2].copy()
+one=np.repeat(bgcol,256,axis=1)
+one[:,64:64+127]=n[:,0:127]
+# keep title row (top 32 px) from original
+one[0:32,:]=n[0:32,:]
+screens['nom']=[n,one]
 from collections import Counter
 def build(name,imgs,idx):
     allpix=np.concatenate([i.reshape(-1,3) for i in imgs])
