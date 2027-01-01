@@ -9,6 +9,22 @@ elbit:   .word 0,2,4,8,16,32
 ElemChord:
   .a16
   .i16
+  lda pfrz,x
+  beq @nf
+  dec pfrz,x
+  stz joy,x
+  rts
+@nf:
+  lda pslow,x
+  beq @ns
+  dec pslow,x
+  lda blink
+  and #$0001
+  beq @ns
+  lda joy,x
+  and #$F0FF
+  sta joy,x
+@ns:
   lda joy,x
   and #$0020
   bne :+
@@ -119,14 +135,36 @@ ApplyElem:
   inc tmpn
   lda etype,x
   cmp #5
-  bne @r
+  bne @rx
+  lda theme
+  cmp #1
+  bne @rx
   lda tmpn
   lsr
   clc
   adc tmpn
   sta tmpn
   rts
+@rx:
+  rts
 @nearth:
+  cmp #2
+  bne :+
+  lda etype,x
+  cmp #5
+  bne @ry
+  lda theme
+  cmp #2
+  bne @ry
+  lda tmpn
+  lsr
+  clc
+  adc tmpn
+  sta tmpn
+  rts
+@ry:
+  rts
+:
   cmp #3
   bne @nice
   lda #90
@@ -150,7 +188,16 @@ ApplyElem:
   lda etype,x
   cmp #5
   bne @r
-  lda efxt,x
+  lda theme
+  cmp #2
+  bne :+
+  lda efxk,x
+  cmp #3
+  bne :+
+  stz efxt,x
+  stz efxk,x
+  rts
+: lda efxt,x
   cmp #120
   bcc @r
   lda #120

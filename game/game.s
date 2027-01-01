@@ -69,6 +69,10 @@ eaux:     .res 12
 evx:      .res 12
 evy:      .res 12
 ebl:      .res 16
+ebk:      .res 16
+fkind:    .res 2
+pslow:    .res 4
+pfrz:     .res 4
 ebx:      .res 16
 eby:      .res 16
 ebvx:     .res 16
@@ -260,6 +264,11 @@ obj_chr:  .incbin "obj_chr.bin"
 obj_chr_end:
 boss_chr:   .incbin "boss_chr.bin"
 boss_chr_end:
+boss2_chr:  .incbin "boss2_chr.bin"
+boss2_chr_end:
+boss2_map:  .incbin "boss2_map.bin"
+boss2_pal:  .incbin "boss2_pal.bin"
+dun_ice:    .incbin "dun_ice.bin"
 boss_map:   .incbin "boss_map.bin"
 boss_pal:   .incbin "boss_pal.bin"
 dun_cave:   .incbin "dun_cave.bin"
@@ -271,6 +280,11 @@ room:     .incbin "room.bin"
 room_f:   .incbin "room_f.bin"
 room_fb:  .incbin "room_fb.bin"
 pal_forest: .incbin "pal_bg_forest.bin"
+pal_ice:  .incbin "pal_bg_ice.bin"
+pal67_forest: .incbin "pal67_forest.bin"
+pal67_ice: .incbin "pal67_ice.bin"
+room_i:   .incbin "room_i.bin"
+room_ib:  .incbin "room_ib.bin"
 meta_tab: .incbin "meta_tab.bin"
 pal_bg:   .incbin "pal_bg.bin"
 pal_obj:  .incbin "pal_obj.bin"
@@ -1959,8 +1973,50 @@ Nmi:
   sta $420B
   stz bigdma
   lda thmdma
-  beq @nothm
+  bne :+
+  jmp @nothm
+: cmp #1
+  beq @st1
+  cmp #2
+  bne @st3chk
+  lda #3
+  sta thmdma
+  jmp @nothm
+@st3chk:
   stz thmdma
+  ; stage 3: boss tiles for this theme
+  lda theme
+  bne :+
+  jmp @nothm
+: lda #$80
+  sta $2115
+  ldx #$1400
+  stx $2116
+  lda #$01
+  sta $4300
+  lda #$18
+  sta $4301
+  lda theme
+  cmp #2
+  beq @b2
+  ldx #.loword(boss_chr)
+  stx $4302
+  ldx #(boss_chr_end - boss_chr)
+  bra @bset
+@b2:
+  ldx #.loword(boss2_chr)
+  stx $4302
+  ldx #(boss2_chr_end - boss2_chr)
+@bset:
+  stx $4305
+  lda #^boss_chr
+  sta $4304
+  lda #$01
+  sta $420B
+  jmp @nothm
+@st1:
+  lda #2
+  sta thmdma
   lda #$80
   sta $2115
   ldx #$0000
@@ -1969,12 +2025,13 @@ Nmi:
   sta $4300
   lda #$18
   sta $4301
-  lda theme
-  bne @thf
   ldx #.loword(dun_cave)
-  bra @thg
-@thf:
+  lda theme
+  beq @thg
   ldx #.loword(dun_forest)
+  cmp #2
+  bne @thg
+  ldx #.loword(dun_ice)
 @thg:
   stx $4302
   lda #^dun_cave
@@ -1987,17 +2044,33 @@ Nmi:
   stz $4300
   lda #$22
   sta $4301
-  lda theme
-  bne @tpf
   ldx #.loword(pal_bg)
-  bra @tpg
-@tpf:
+  lda theme
+  beq @tpg
   ldx #.loword(pal_forest)
+  cmp #2
+  bne @tpg
+  ldx #.loword(pal_ice)
 @tpg:
   stx $4302
   lda #^pal_forest
   sta $4304
   ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+  ; OBJ palettes 6 and 7
+  lda #$E0
+  sta $2121
+  ldx #.loword(pal67_forest)
+  lda theme
+  cmp #2
+  bne :+
+  ldx #.loword(pal67_ice)
+: stx $4302
+  lda #^pal_forest
+  sta $4304
+  ldx #64
   stx $4305
   lda #$01
   sta $420B
@@ -2174,8 +2247,12 @@ NewFloor:
   bcc :+
   lda #1
   sta theme
-: sta thmdma
-  lda #1
+  lda floor
+  cmp #3
+  bcc :+
+  lda #2
+  sta theme
+: lda #1
   sta thmdma
   jsr GenDungeon
   lda #12
@@ -2477,7 +2554,7 @@ BuildRmap:
   .i16
   ldx #0
   lda theme
-  bne @rf
+  bne @rf0
 : lda room,x
   sta rmap,x
   inx
@@ -2485,6 +2562,9 @@ BuildRmap:
   cpx #256
   bcc :-
   bra @rfd
+@rf0:
+  cmp #2
+  beq @ice
 @rf:
   lda ridx
   asl
@@ -2501,6 +2581,28 @@ BuildRmap:
   bra @rfd
 @rfb:
 : lda room_fb,x
+  sta rmap,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+  bra @rfd
+@ice:
+  lda ridx
+  asl
+  tay
+  lda rtype,y
+  cmp #4
+  beq @ib
+: lda room_i,x
+  sta rmap,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+  bra @rfd
+@ib:
+: lda room_ib,x
   sta rmap,x
   inx
   inx
@@ -2572,6 +2674,8 @@ BuildRmap:
   bne @stairs
   lda theme
   beq @r
+  cmp #2
+  beq @ys0
   ldy #0
 @qs:
   lda q_cells,y
@@ -2585,6 +2689,20 @@ BuildRmap:
   cpy #20
   bcc @qs
   rts
+@ys0:
+  ldy #0
+@ys:
+  lda y_cells,y
+  tax
+  lda #7
+  A8
+  sta rmap,x
+  A16
+  iny
+  iny
+  cpy #56
+  bcc @ys
+  rts
 @stairs:
   A8
   lda #10
@@ -2593,6 +2711,7 @@ BuildRmap:
 @r:
   rts
 q_cells: .word 54,55,56,57,58,70,71,72,73,74
+y_cells: .word 53,54,55,56,57,58,59,69,70,71,72,73,74,75,85,86,87,88,89,90,91,101,102,103,104,105,106,107
 
 BuildTilemap:
   .a16
@@ -3651,6 +3770,15 @@ DamageEnemy:
   lda #8
   bra @give
 @one:
+  lda etype,x
+  bne @one1
+  lda theme
+  cmp #2
+  bne @one1
+  lda eaux,x
+  bne @one1
+  jsr SplitSlime
+@one1:
   lda #1
 @give:
   ldy owner
@@ -4403,7 +4531,17 @@ DrawEnemy:
   beq @sl
   clc
   adc #10
+  bra @sl2
 @sl:
+  ldy theme
+  cpy #2
+  bne @sl2
+  sec
+  sbc #32
+  clc
+  adc #102
+  ora #$0C00
+@sl2:
   ora #$2000
   ldy #0
   sta tmpn
@@ -4618,6 +4756,22 @@ SpawnNormal:
   beq @cave
   stz eaux,x
   stz evx,x
+  cmp #2
+  bne @forest
+  jsr Rand
+  and #$0003
+  beq @snow
+  stz etype,x
+  lda #4
+  sta ehp,x
+  bra @next
+@snow:
+  lda #3
+  sta etype,x
+  lda #5
+  sta ehp,x
+  bra @next
+@forest:
   jsr Rand
   and #$0003
 .ifdef FORCEWASP
@@ -5453,9 +5607,14 @@ DrawForestEnemy:
   cmp #4
   beq @wasp
   lda #72
-  ldy evx,x
+  ldy theme
+  cpy #2
+  bne :+
+  lda #98
+: ldy evx,x
   beq :+
-  lda #74
+  clc
+  adc #2
 : bra @set
 @wasp:
   lda eaux,x
@@ -5490,4 +5649,54 @@ DrawForestEnemy:
   tay
   lda tmpn
   sta oam+2,y
+  rts
+
+; X = dying big ice slime: spawn two mini slimes
+SplitSlime:
+  .a16
+  .i16
+  phx
+  lda ex,x
+  sta tmpx
+  lda ey,x
+  sta tmpy
+  ldy #0
+  ldx #6
+@l:
+  lda ealive,x
+  bne @n
+  lda #1
+  sta ealive,x
+  stz etype,x
+  lda #1
+  sta eaux,x
+  sta ehp,x
+  stz eflash,x
+  stz etim,x
+  stz edir,x
+  stz evx,x
+  stz efxt,x
+  stz ekx,x
+  stz eky,x
+  lda tmpx
+  cpy #0
+  bne :+
+  sec
+  sbc #$0800
+  bra :++
+: clc
+  adc #$0800
+: sta ex,x
+  lda tmpy
+  sta ey,x
+  iny
+  cpy #2
+  bcs @d
+@n:
+  inx
+  inx
+  cpx #12
+  bcc @l
+@d:
+  plx
   rts

@@ -562,6 +562,154 @@ def _eye(c):
 def _angry_eye(c): return _eye(_angry(c))
 open('boss_pal.bin','wb').write(_pq(lambda c:c)+_pq(_angry)+_pq(_flash)+_pq(_eye)+_pq(_angry_eye))
 print('queen tiles',len(_uniq),len(_qmap)//4)
+
+# ======================= ICE THEME (floor 3) =======================
+_IDIR='../bocetos/MazmorraArcana_bocetos/03_pisos/piso3_hielo/'
+_isala=_Im.open(_IDIR+'sala.png').convert('RGB')
+_ijefe=_Im.open(_IDIR+'jefe.png').convert('RGB')
+_IP=[(208,232,240),(24,40,80),(72,104,168),(112,184,232),(104,144,200),(56,88,144),(152,208,232),(248,208,48),(240,248,248),(120,176,224),(96,64,32),(176,144,88)]
+def _icell(c,r):
+    out=[[0]*16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            p=_isala.getpixel((c*64+x*4+2,r*64+y*4+2))
+            out[y][x]=min(range(len(_IP)),key=lambda i:sum((p[k]-_IP[i][k])**2 for k in range(3)))
+    return out
+def i_chest(open_):
+    c=_icell(1,3)
+    rect(c,2,5,13,13,10);rect(c,2,5,13,5,11);rect(c,2,9,13,9,1)
+    rect(c,2,5,2,13,1);rect(c,13,5,13,13,1);rect(c,2,13,13,13,1)
+    if open_:
+        rect(c,3,6,12,8,5);rect(c,5,6,10,6,7)
+    else:
+        rect(c,7,8,8,11,7)
+    return c
+def i_stairs():
+    c=_icell(7,3)
+    rect(c,2,2,13,13,1)
+    for i in range(4): rect(c,3+i,3+i*2,12-i,4+i*2,[2,2,5,5][i])
+    return c
+def i_hud():
+    c=canvas();rect(c,0,0,15,15,1)
+    rect(c,0,15,15,15,7);rect(c,0,0,15,0,2)
+    return c
+def dun_ice():
+    bgx=bytearray(tile4([[0]*8 for _ in range(8)]))
+    metas=[_icell(1,3),_icell(0,0),i_hud()]
+    extra={2:_icell(7,3),3:_icell(7,2),4:_icell(7,7),5:_icell(11,4),6:i_chest(False),8:i_chest(True),10:i_stairs()}
+    for m in metas:
+        for t in split(m): bgx+=tile4(t)
+    for t,m in extra.items():
+        for tt in split(m): bgx+=tile4(tt)
+    return bgx
+_bgi=dun_ice()
+assert len(_bgi)==len(_bgf)
+open('dun_ice.bin','wb').write(_bgi)
+_ibg=[(0,0,0)]*16
+_ibg[:12]=_IP
+_ibg[12:16]=bgp[12:16]
+open('pal_bg_ice.bin','wb').write(b''.join(col(*c) for c in _ibg))
+_ri="""
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+################
+#..............#
+#..ppp.....ss..#
+#..ppp......s..#
+#..............#
+#.....ppp......#
+#.....ppp......#
+#........ppp...#
+#..s.....ppp...#
+#..ss..........#
+#..............#
+################""".split()
+_ri=[r for r in _ri if r][:14]
+_ri[4]='#..ppp....ss...#'
+_ri[5]='#..ppp.....s...#'
+_ri[4]='#..ppp...ss....#'
+_ri[5]='#..ppp....s....#'
+_ri[10]='#..s.....ppp...#'
+_ri[11]='#..ss..........#'
+rbi=bytearray([1]*256)
+for r,row in enumerate(_ri):
+    for cc,ch in enumerate(row):
+        rbi[r*16+cc]={'.':0,'#':1,'H':1,'p':4,'s':5}[ch]
+open('room_i.bin','wb').write(rbi)
+rbib=bytearray(rbi)
+for i in range(256):
+    if rbib[i] in (4,5): rbib[i]=0
+open('room_ib.bin','wb').write(rbib)
+
+# ---- ice enemies: sprites 25..28, OBJ palette 6 (ice) ----
+_IS=[(0,0,0),(24,40,80),(240,240,232),(208,48,48),(248,208,48),(24,24,24),(112,184,232),(104,144,200),(72,104,168),(152,208,232),(240,248,248),(56,88,144),(0,0,0),(0,0,0),(0,0,0),(0,0,0)]
+_BGI={(208,232,240)}
+_imap={_IS[i]:i for i in range(1,12)}
+def _ipix(x,y):
+    p=_ijefe.getpixel((x*4+2,y*4+2)) if False else _isala.getpixel((x*4+2,y*4+2))
+    return 0 if p in _BGI else _imap.get(p,0)
+def _isprite(x0,y0,w,h,dy=0,squash=False):
+    out=[[0]*16 for _ in range(16)]
+    for yy in range(h):
+        for xx in range(w):
+            v=_ipix(x0+xx,y0+yy)
+            ox=xx+(16-w)//2; oy=yy+dy
+            if 0<=oy<16 and 0<=ox<16: out[oy][ox]=v
+    return out
+# snowman: game px x 48..62, y 62..85 (23 rows) -> squeeze to 16 rows
+def _snow(frame):
+    src=[[_ipix(48+x,62+y) for x in range(14)] for y in range(23)]
+    out=[[0]*16 for _ in range(16)]
+    for y in range(16):
+        sy=min(22,int(y*23/16))
+        for x in range(14): out[y][x+1]=src[sy][x]
+    if frame:
+        out=out[1:]+[[0]*16]
+    return out
+# slime: game px x 120..136, y 66..78
+def _isl(frame):
+    out=_isprite(120,66,16,12,dy=4)
+    if frame:
+        out=out[1:]+[[0]*16]
+        for x in range(16):
+            if out[14][x]==0 and out[13][x]!=0: out[14][x]=out[13][x]
+    return out
+for i,cv in ((25,_snow(0)),(26,_snow(1)),(27,_isl(0)),(28,_isl(1))): _put(i,cv)
+open('pal6_ice.bin','wb').write(b''.join(col(*c) for c in _IS))
+_p7i=[(0,0,0)]*16
+_p7i[1]=(24,40,80);_p7i[9]=(72,104,168);_p7i[10]=(152,208,232);_p7i[6]=(240,248,248)
+open('pal67_ice.bin','wb').write(b''.join(col(*c) for c in _IS)+b''.join(col(*c) for c in _p7i))
+open('pal67_forest.bin','wb').write(open('pal_forest_obj.bin','rb').read()[:64])
+
+# ---- Yeti Rey (BG tiles 320+), stored in its own bank data ----
+_YC=[(240,240,232),(208,232,240),(24,40,80),(152,208,232),(72,104,168),(104,144,200),(248,208,48),(24,24,24),(208,48,48),(240,248,248),(56,88,144)]
+_YBG={(208,232,240),(240,248,248),(152,208,232)}
+def _yp(x,y): return _ijefe.getpixel((x*4+2,y*4+2))
+_yt={}
+for ty in range(4,16):
+    for tx in range(9,23):
+        t=[[_yp(tx*8+x,ty*8+y) for x in range(8)] for y in range(8)]
+        if all(p in _YBG for r in t for p in r): continue
+        _yt[(tx,ty)]=t
+_yu={};_yq=bytearray();_ym=bytearray()
+for (tx,ty),t in sorted(_yt.items(),key=lambda kv:(kv[0][1],kv[0][0])):
+    k=str(t)
+    if k not in _yu:
+        _yu[k]=len(_yu)
+        _yq+=tile4([[_YC.index(p)+1 for p in r] for r in t])
+    _ym+=struct.pack('<BBH',tx,ty,320+_yu[k])
+open('boss2_chr.bin','wb').write(_yq)
+open('boss2_map.bin','wb').write(_ym+b'\xff\xff\xff\xff')
+def _ypq(fn):
+    pl=[(0,0,0)]+[fn(c) for c in _YC]
+    pl+=[(0,0,0)]*(16-len(pl))
+    return b''.join(col(*c) for c in pl)
+def _yang(c):
+    return {(104,144,200):(130,90,170),(72,104,168):(100,70,150),(208,48,48):(255,90,60)}.get(c,c)
+def _yfl(c): return c if c in _YBG else _mix(c,(255,255,255),0.75)
+def _yey(c): return {(208,48,48):(255,255,255),(248,208,48):(255,255,255)}.get(c,c)
+open('boss2_pal.bin','wb').write(_ypq(lambda c:c)+_ypq(_yang)+_ypq(_yfl)+_ypq(_yey)+_ypq(lambda c:_yey(_yang(c))))
+print('yeti tiles',len(_yu),len(_ym)//4)
 open('obj_chr.bin','wb').write(objb)
 open('pal_art.bin','wb').write(pal_art)
 print('art ok',len(objb)//32,len(pal_art))

@@ -194,6 +194,8 @@ EShootXY:
   sta ebvx,y
   lda fvy
   sta ebvy,y
+  lda fkind
+  sta ebk,y
   lda #150
   sta ebl,y
   SFX 4
@@ -282,6 +284,18 @@ UpdateEBul:
   jsr Near
   bcc @pn
   stz ebl,x
+  lda ebk,x
+  beq @dmg
+  cmp #1
+  bne @fz
+  lda #120
+  sta pslow,y
+  jmp @n
+@fz:
+  lda #60
+  sta pfrz,y
+  jmp @n
+@dmg:
   phx
   jsr HurtP
   plx
@@ -434,7 +448,14 @@ FEnemy:
   lda #$0180
   sta fspd
   jsr FVel
-  jsr EShoot
+  stz fkind
+  lda theme
+  cmp #2
+  bne :+
+  lda #1
+  sta fkind
+: jsr EShoot
+  stz fkind
   bra @pr
 @idle:
   lda etim,x

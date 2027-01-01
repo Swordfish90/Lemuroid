@@ -19,10 +19,17 @@ SpawnQueen:
   stz edir,x
   stz eaux,x
   lda #39
-  ldy active+2
+  ldy theme
+  cpy #2
+  bne :+
+  lda #48
+: ldy active+2
   cpy #1
   bne :+
-  lda #58
+  sta tmpa
+  lsr tmpa
+  clc
+  adc tmpa
 : sta ehp,x
   sta bmax
 .ifdef BOSSHP1
@@ -141,6 +148,41 @@ QueenAI:
   jsr Rand
   and #$0003
   sta qatk
+  lda theme
+  cmp #2
+  bne @nyeti
+  lda qph
+  bne @yp2
+  lda qatk
+  beq @yroot
+  cmp #1
+  beq @yslam
+  jmp QFan
+@yroot:
+  jsr QRoot1
+  jmp QRootLine
+@yslam:
+  jsr QCircle
+  lda #4
+  sta qst
+  lda #100
+  sta qtm
+  rts
+@yp2:
+  lda qatk
+  beq @yslam
+  cmp #1
+  beq @yline
+  cmp #2
+  beq @yroot
+  lda #2
+  sta fkind
+  jsr QFan
+  stz fkind
+  rts
+@yline:
+  jmp QRootLine
+@nyeti:
   lda qph
   bne @ph2
   lda qatk
@@ -325,6 +367,7 @@ QWasps:
   stz eflash,x
   stz eaux,x
   stz evx,x
+  stz efxt,x
   stz edir,x
   lda #20
   sta etim,x
@@ -387,14 +430,28 @@ DrawQueen:
   asl
   clc
   adc #.loword(boss_pal)
-  sta qpsrc
+  ldy theme
+  cpy #2
+  bne :+
+  sec
+  sbc #.loword(boss_pal)
+  clc
+  adc #.loword(boss2_pal)
+: sta qpsrc
   lda #1
   sta qpalon
   sta bigdma
   phx
   ldx #0
 @t:
+  lda theme
+  cmp #2
+  beq @m2
   lda f:boss_map,x
+  bra @m3
+@m2:
+  lda f:boss2_map,x
+@m3:
   cmp #$FFFF
   beq @done
   sta tmpa
@@ -413,7 +470,14 @@ DrawQueen:
   clc
   adc tmpx
   tay
+  lda theme
+  cmp #2
+  beq @m4
   lda f:boss_map+2,x
+  bra @m5
+@m4:
+  lda f:boss2_map+2,x
+@m5:
   ora #$1000
   sta map,y
   inx
