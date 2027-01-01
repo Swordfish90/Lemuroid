@@ -96,6 +96,12 @@ qpalon:   .res 2
 qpsrc:    .res 2
 qsx:      .res 2
 qsy:      .res 2
+eown:     .res 4
+elfl:     .res 2
+hitel:    .res 2
+pelem:    .res 12
+efxk:     .res 12
+efxt:     .res 12
 clr_end:
 rtype:    .res 50
 rvis:     .res 50
@@ -2143,6 +2149,14 @@ InitGame:
   lda #1
 .endif
   sta floor
+.ifdef ALLELEM
+  lda #$003E
+  sta eown+0
+  sta eown+2
+  lda #ALLELEM
+  sta elem+0
+  sta elem+2
+.endif
   stz msgt
   jsr NewFloor
   lda #1
@@ -2153,6 +2167,7 @@ InitGame:
 NewFloor:
   .a16
   .i16
+  stz elfl
   stz theme
   lda floor
   cmp #2
@@ -2643,6 +2658,8 @@ EnterRoom:
   .i16
   ldx #0
 : stz ealive,x
+  stz efxt,x
+  stz efxk,x
   stz plife,x
   inx
   inx
@@ -2898,6 +2915,19 @@ DoChest:
   bcs @r
   lda #2
   sta rclr,x
+  lda elfl
+  bne @rnd
+  jsr GiveElem
+  bcc @rnd
+  lda #1
+  sta elfl
+  SFX 12
+  jsr BuildRmap
+  jsr BuildTilemap
+  lda #1
+  sta bigdma
+  rts
+@rnd:
   jsr Rand
   and #$0007
   sta tmpn
@@ -2994,6 +3024,7 @@ UpdatePlayer:
   .a16
   .i16
   stz moved
+  jsr ElemChord
   lda inv,x
   beq @i0
   dec inv,x
@@ -3103,10 +3134,10 @@ UpdatePlayer:
   beq :+
   dec bcl,x
 : lda joy,x
-  and #$8000
+  and #$8080
   beq @bomb
   lda joyold,x
-  and #$8000
+  and #$8080
   bne @bomb
   lda role,x
   beq @sw
@@ -3173,7 +3204,7 @@ UpdatePlayer:
   bra @cell
 @cast:
   lda joy,x
-  and #$0080
+  and #$0000
   beq @cell
   lda joyold,x
   and #$0080
@@ -3356,6 +3387,8 @@ SpawnProj:
   sta plife,y
   txa
   sta pown,y
+  lda elem,x
+  sta pelem,y
   rts
 
 UpdateProj:
@@ -3456,6 +3489,8 @@ UpdateProj:
   ldx pcur
   lda pown,x
   sta owner
+  lda pelem,x
+  sta hitel
   stz plife,x
   ldx owner
   lda lvl,x
@@ -3562,7 +3597,18 @@ DamageEnemy:
   lda #$FE80
   sta eky,x
 @kdone:
-  lda ehp,x
+  jsr ApplyElem
+  lda hitel
+  cmp #2
+  bne :+
+  lda etype,x
+  cmp #2
+  beq :+
+  cmp #5
+  beq :+
+  asl ekx,x
+  asl eky,x
+: lda ehp,x
   sec
   sbc tmpn
   sta ehp,x
@@ -3847,16 +3893,30 @@ DrawPlayer:
 UpdateEnemy:
   .a16
   .i16
-  lda etype,x
+  jsr EnemyStatus
+  sta tmpb
+  lda ealive,x
+  bne :+
+  rts
+: lda etype,x
   cmp #5
   bne @nq
   lda eflash,x
   beq :+
   dec eflash,x
-: jsr QueenAI
-  ldx ecur
+: lda tmpb
+  bne :+
+  jsr QueenAI
+:   ldx ecur
   jmp @contact
 @nq:
+  lda tmpb
+  beq @nsk
+  lda eflash,x
+  beq :+
+  dec eflash,x
+: rts
+@nsk:
   lda eflash,x
   beq @act
   dec
@@ -4157,6 +4217,7 @@ UpdateEnemy:
 
 .include "forest.inc"
 .include "queen.inc"
+.include "elem.inc"
 
 ; X = enemy index * 2 (alive)
 HitEnemy:
@@ -4238,6 +4299,8 @@ HitEnemy:
   adc swb,y
   sta tmpn
   sty owner
+  lda elem,y
+  sta hitel
   jmp DamageEnemy
 @bomb:
   lda expt,y
@@ -4276,6 +4339,7 @@ HitEnemy:
   ldy owner
   lda bdmg,y
   sta tmpn
+  stz hitel
   jmp DamageEnemy
 @nextp:
   iny

@@ -121,10 +121,10 @@ private data class MagicPower(
 private val MAGIC_POWERS =
     listOf(
         MagicPower("TIERRA", "\uD83E\uDEA8", Color(0xFF9C6B3C), listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_X), 183f),
-        MagicPower("HIELO", "\u2744", Color(0xFF4FB4F0), listOf(KeyEvent.KEYCODE_BUTTON_B), 150f),
-        MagicPower("RAYO", "\u26A1", Color(0xFFF0C828), listOf(KeyEvent.KEYCODE_BUTTON_Y), 123f),
-        MagicPower("AIRE", "\uD83D\uDCA8", Color(0xFF60D098), listOf(KeyEvent.KEYCODE_BUTTON_A), 96f),
-        MagicPower("FUEGO", "\uD83D\uDD25", Color(0xFFE85A20), listOf(KeyEvent.KEYCODE_BUTTON_R1), 69f),
+        MagicPower("HIELO", "\u2744", Color(0xFF4FB4F0), listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_B), 150f),
+        MagicPower("RAYO", "\u26A1", Color(0xFFF0C828), listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_Y), 123f),
+        MagicPower("AIRE", "\uD83D\uDCA8", Color(0xFF60D098), listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_A), 96f),
+        MagicPower("FUEGO", "\uD83D\uDD25", Color(0xFFE85A20), listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1), 69f),
     )
 
 private const val SECTOR_HALF_WIDTH = 13.5f
