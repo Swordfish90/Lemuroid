@@ -230,17 +230,55 @@ def stairs():
     rect(c,2,2,13,13,0)
     for i in range(4): rect(c,3+i,3+i*2,12-i,4+i*2,[9,9,10,10][i])
     return c
-metas=[floor_tile(),wall_tile(),hud_tile()]
-extra={2:door_open(),3:door_closed(),6:chest(False),8:chest(True),10:stairs()}
-bg=bytearray(tile4([[0]*8 for _ in range(8)]))
-first=[]
-for m in metas:
-    first.append(len(bg)//32)
-    for t in split(m): bg+=tile4(t)
-mt_first={}
-for t,m in extra.items():
-    mt_first[t]=len(bg)//32
-    for tt in split(m): bg+=tile4(tt)
+from PIL import Image as _Im
+_FP=[(16,32,16),(24,24,24),(32,72,32),(48,112,48),(64,136,56),(96,64,32),(136,96,48),(248,208,48),(240,240,232),(112,176,64),(176,144,88),(232,120,160)]
+_sala=_Im.open('../bocetos/MazmorraArcana_bocetos/03_pisos/piso2_bosque/sala.png').convert('RGB')
+def _cell(c,r):
+    out=[[0]*16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            p=_sala.getpixel((c*64+x*4+2,r*64+y*4+2))
+            out[y][x]=min(range(len(_FP)),key=lambda i:sum((p[k]-_FP[i][k])**2 for k in range(3)))
+    return out
+def f_chest(open_):
+    c=_cell(1,3)
+    rect(c,2,5,13,13,6);rect(c,2,5,13,5,10);rect(c,2,9,13,9,0)
+    rect(c,2,5,2,13,0);rect(c,13,5,13,13,0);rect(c,2,13,13,13,0)
+    if open_:
+        rect(c,3,6,12,8,5);rect(c,5,6,10,6,7)
+    else:
+        rect(c,7,8,8,11,7)
+    return c
+def f_stairs():
+    c=_cell(7,3)
+    rect(c,2,2,13,13,0)
+    for i in range(4): rect(c,3+i,3+i*2,12-i,4+i*2,[10,10,6,6][i])
+    return c
+def f_hud():
+    c=canvas();rect(c,0,0,15,15,1)
+    rect(c,0,15,15,15,7);rect(c,0,0,15,0,2)
+    return c
+def dun(theme):
+    bgx=bytearray(tile4([[0]*8 for _ in range(8)]))
+    first=[];mt_first={}
+    if theme==0:
+        metas=[floor_tile(),wall_tile(),hud_tile()]
+        extra={2:door_open(),3:door_closed(),4:floor_tile(),5:wall_tile(),6:chest(False),8:chest(True),10:stairs()}
+    else:
+        metas=[_cell(1,3),_cell(0,0),f_hud()]
+        extra={2:_cell(7,3),3:_cell(7,2),4:_cell(7,3),5:_cell(4,5),6:f_chest(False),8:f_chest(True),10:f_stairs()}
+    for m in metas:
+        first.append(len(bgx)//32)
+        for t in split(m): bgx+=tile4(t)
+    for t,m in extra.items():
+        mt_first[t]=len(bgx)//32
+        for tt in split(m): bgx+=tile4(tt)
+    return bgx,first,mt_first
+bg,first,mt_first=dun(0)
+_bgf,_,_=dun(1)
+assert len(_bgf)==len(bg)
+open('dun_forest.bin','wb').write(_bgf)
+open('dun_cave.bin','wb').write(bg)
 FILL=len(bg)//32
 bg+=tile4([[1]*8 for _ in range(8)])
 HP=['.##.##..','########','########','########','.######.','..####..','...##...','........']
@@ -292,7 +330,7 @@ for a in range(32,128):
 open('chartab_tr.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab_tr))
 open('chartab.bin','wb').write(b''.join(struct.pack('<H',v) for v in chartab))
 mt=[[0,0,0,0] for _ in range(12)]
-for t,f in ((0,first[0]),(1,first[1]),(2,mt_first[2]),(3,mt_first[3]),(6,mt_first[6]),(8,mt_first[8]),(10,mt_first[10])): mt[t]=[f,f+1,f+2,f+3]
+for t,f in ((0,first[0]),(1,first[1]),(2,mt_first[2]),(3,mt_first[3]),(4,mt_first[4]),(5,mt_first[5]),(6,mt_first[6]),(7,first[0]),(8,mt_first[8]),(10,mt_first[10])): mt[t]=[f,f+1,f+2,f+3]
 open('meta_tab.bin','wb').write(b''.join(struct.pack('<4H',*m) for m in mt))
 open('consts.inc','w').write(f"STAR = {fidx['*']}\nFILL = {FILL}\nTILE_WALL = {first[1]}\nDIGIT0 = {fidx['0']}\n"+''.join(f"{k} = {v}\n" for k,v in ICON.items()))
 room="""
@@ -334,6 +372,40 @@ _p1=list(_blank);_p1[8]=(110,160,255)
 _p3=list(_blank);_p3[8]=(255,90,90)
 open('pal_txt.bin','wb').write(b''.join(col(*c) for c in _p1+_blank+_p3+_blank))
 pal_obj=b''.join(col(*c) for c in objp((60,100,220),(120,160,255))+objp((200,50,90),(255,120,150))+objp((150,70,210),(200,150,255))+objp((235,140,40),(255,200,110))+objp((50,170,80),(130,230,140))+objp((225,205,60),(255,240,140)))
+_fp=list(_FP)
+_fbg=[(0,0,0)]*16
+_fbg[:12]=_FP
+_fbg[12:16]=bgp[12:16]
+open('pal_bg_forest.bin','wb').write(b''.join(col(*c) for c in _fbg))
+roomf="""
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+################
+#......,,......#
+#......,,......#
+#...bb.,,.bb...#
+#...b..,,...b..#
+#......,,......#
+#,,,,,,,,,,,,,,#
+#,,,,,,,,,,,,,,#
+#...b..,,...b..#
+#...bb.,,.bb...#
+#......,,......#
+################""".split()
+roomf=[r for r in roomf if r][:14]
+# sketch: dirt cross on rows 7-8 (0-based room rows 7,8 are y 448..576)
+roomf[7]='#,,,,,,,,,,,,,,#'
+roomf[8]='#,,,,,,,,,,,,,,#'
+roomf[9]='#......,,......#'
+rbf=bytearray([1]*256)
+for r,row in enumerate(roomf):
+    for cc,ch in enumerate(row):
+        rbf[r*16+cc]={'.':0,'#':1,'H':1,',':4,'b':5}[ch]
+open('room_f.bin','wb').write(rbf)
+rbb=bytearray(rbf)
+for i in range(256):
+    if rbb[i] in (4,5): rbb[i]=0
+open('room_fb.bin','wb').write(rbb)
 open('pal_bg.bin','wb').write(pal_bg);open('pal_obj.bin','wb').write(pal_obj)
 print(len(obj),len(bg),len(rb))
 
@@ -389,6 +461,107 @@ for role in range(3):
 _bx=[[10 if (x in (0,15) or y in (0,15)) else 0 for x in range(16)] for y in range(16)]
 _s=split(_bx)
 put_tile(96,tile4(_s[0]));put_tile(97,tile4(_s[1]));put_tile(112,tile4(_s[2]));put_tile(113,tile4(_s[3]))
+
+# ---------- forest enemies (from sketch) : sprites 20..23, OBJ palette 6 ----------
+_FS=[(0,0,0),(24,24,24),(208,48,48),(128,24,32),(240,240,232),(232,120,160),(112,176,64),(248,208,48),(160,216,232),(96,64,32),(176,144,88),(48,112,48),(32,72,32),(16,32,16),(0,0,0),(0,0,0)]
+_map={(24,24,24):1,(208,48,48):2,(128,24,32):3,(240,240,232):4,(232,120,160):5,(112,176,64):6,(248,208,48):7,(160,216,232):8,(48,112,48):11,(32,72,32):12}
+def _spr(c,r):
+    out=[[0]*16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            p=_sala.getpixel((c*64+x*4+2,r*64+y*4+2))
+            out[y][x]=_map.get(p,0)
+    return out
+def _fix_plant(g):
+    # stem tiles ',' are palette 6; outside plant = grass (0). keep only if connected: rows>=10
+    for y in range(16):
+        for x in range(16):
+            if y<10 and g[y][x]==6: g[y][x]=0
+            if g[y][x]==11 and y<10: g[y][x]=0
+    for y in range(12,16):
+        for x in range(16):
+            if g[y][x] in (6,11) and not(7<=x<=8): g[y][x]=0
+    return g
+plant0=_fix_plant(_spr(2,4))
+# open mouth: upper half up 1, lower half down 1
+plant1=[[0]*16 for _ in range(16)]
+for y in range(0,5):
+    if y>=1: plant1[y-1]=plant0[y][:]
+for y in range(5,8):
+    plant1[y]=[3 if v!=0 else 0 for v in plant0[5]]
+plant1[5]=[ (1 if x in(0,15) else 3) if 0<=x<=15 else 0 for x in range(16)]
+plant1[6]=[ (1 if x in(0,15) else (5 if 5<=x<=10 else 3)) for x in range(16)]
+plant1[7]=[ (1 if x in(0,15) else 3) for x in range(16)]
+for y in range(7,11):
+    plant1[y+1]=plant0[y][:] if y>=7 else plant1[y+1]
+plant1[8]=plant0[7][:];plant1[9]=plant0[8][:];plant1[10]=plant0[9][:]; plant1[11]=plant0[10][:]
+for y in range(12,16): plant1[y]=plant0[y-1][:] if y-1>=11 else plant1[y]
+wasp0=_spr(12,4)
+wasp0=[[ (0 if v in(11,12) else v) for v in row] for row in wasp0]
+wasp1=[[0]*16 for _ in range(16)]
+# wings down: body stays, wings shifted 3 rows
+for y in range(16):
+    for x in range(16):
+        v=wasp0[y][x]
+        if v==8 or (v==4 and y<=4) :
+            ny=y+3
+            if ny<16: wasp1[ny][x]=v
+for y in range(16):
+    for x in range(16):
+        v=wasp0[y][x]
+        if v not in (8,) and not (v==4 and y<=4) and v!=0: wasp1[y][x]=v
+def _put(i,cv):
+    g,k=divmod(i,8)
+    tl=(g*2)*16+k*2
+    sp=split(cv)
+    put_tile(tl,tile4(sp[0]));put_tile(tl+1,tile4(sp[1]));put_tile(tl+16,tile4(sp[2]));put_tile(tl+17,tile4(sp[3]))
+for i,cv in ((20,plant0),(21,plant1),(22,wasp0),(23,wasp1)): _put(i,cv)
+pal_f=b''.join(col(*c) for c in _FS)
+# seed sprite uses fireball (idx 9,10,6): palette entries 9 brown,10 tan,6 green core
+_p7=[(0,0,0)]*16
+_p7[1]=(24,24,24);_p7[9]=(96,64,32);_p7[10]=(48,112,48);_p7[6]=(136,96,48)
+pal_f=pal_f+b''.join(col(*c) for c in _p7)
+open('pal_forest_obj.bin','wb').write(pal_f)
+_po=pal_obj[:192]
+open('pal_obj.bin','wb').write(_po+pal_f)
+
+# ---------- Reina Carnivora (BG tiles 320+) ----------
+_jefe=_Im.open('../bocetos/MazmorraArcana_bocetos/03_pisos/piso2_bosque/jefe.png').convert('RGB')
+def _jp(x,y): return _jefe.getpixel((x*4+2,y*4+2))
+_GR={(64,136,56),(112,176,64),(48,112,48)}
+_qcols=[(48,112,48),(208,48,48),(64,136,56),(32,72,32),(240,240,232),(24,24,24),(128,24,32),(16,32,16),(96,64,32),(112,176,64),(136,96,48),(248,208,48)]
+_qtiles={}
+for ty in range(32//8,120//8):
+    for tx in range(72//8,184//8):
+        t=[[_jp(tx*8+x,ty*8+y) for x in range(8)] for y in range(8)]
+        if all(p in _GR for r in t for p in r): continue
+        _qtiles[(tx,ty)]=t
+_uniq={};_order=[]
+_q=bytearray();_qmap=bytearray()
+for (tx,ty),t in sorted(_qtiles.items(),key=lambda kv:(kv[0][1],kv[0][0])):
+    key=str(t)
+    if key not in _uniq:
+        _uniq[key]=len(_uniq)
+        _q+=tile4([[ _qcols.index(p)+1 for p in r] for r in t])
+    _qmap+=struct.pack('<BBH',tx,ty,320+_uniq[key])
+open('boss_chr.bin','wb').write(_q)
+open('boss_map.bin','wb').write(_qmap+b'\xff\xff\xff\xff')
+def _mix(c,w,a): return tuple(int(c[i]*(1-a)+w[i]*a) for i in range(3))
+def _pq(fn):
+    pl=[(0,0,0)]+[fn(c) for c in _qcols]
+    pl+=[(0,0,0)]*(16-len(pl))
+    return b''.join(col(*c) for c in pl)
+def _angry(c):
+    m={(48,112,48):(140,50,60),(208,48,48):(255,80,50),(128,24,32):(190,20,30),(96,64,32):(110,50,40),(136,96,48):(170,70,50)}
+    return m.get(c,c)
+def _flash(c):
+    return c if c in _GR and c!=(48,112,48) else _mix(c,(255,255,255),0.75)
+def _eye(c):
+    m={(248,208,48):(255,255,255),(208,48,48):(255,120,110)}
+    return m.get(c,c)
+def _angry_eye(c): return _eye(_angry(c))
+open('boss_pal.bin','wb').write(_pq(lambda c:c)+_pq(_angry)+_pq(_flash)+_pq(_eye)+_pq(_angry_eye))
+print('queen tiles',len(_uniq),len(_qmap)//4)
 open('obj_chr.bin','wb').write(objb)
 open('pal_art.bin','wb').write(pal_art)
 print('art ok',len(objb)//32,len(pal_art))

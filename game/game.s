@@ -65,6 +65,37 @@ pdx:      .res 12
 pdy:      .res 12
 plife:    .res 12
 pown:     .res 12
+eaux:     .res 12
+evx:      .res 12
+evy:      .res 12
+ebl:      .res 16
+ebx:      .res 16
+eby:      .res 16
+ebvx:     .res 16
+ebvy:     .res 16
+rootl:      .res 8
+rtx:      .res 8
+rty:      .res 8
+ftdx:     .res 2
+ftdy:     .res 2
+ftd0:     .res 2
+ftd1:     .res 2
+ftd2:     .res 2
+fspd:     .res 2
+fvx:      .res 2
+fvy:      .res 2
+qst:      .res 2
+qtm:      .res 2
+qph:      .res 2
+qatk:     .res 2
+qcnt:     .res 2
+qgap:     .res 2
+qeye:     .res 2
+qpal:     .res 2
+qpalon:   .res 2
+qpsrc:    .res 2
+qsx:      .res 2
+qsy:      .res 2
 clr_end:
 rtype:    .res 50
 rvis:     .res 50
@@ -75,6 +106,8 @@ bright:   .res 2
 transt:   .res 2
 transk:   .res 2
 floor:    .res 2
+theme:    .res 2
+thmdma:   .res 2
 rn:       .res 2
 target:   .res 2
 msgptr:   .res 2
@@ -219,10 +252,19 @@ spc_img: .incbin "spc.bin"
 spc_img_end:
 obj_chr:  .incbin "obj_chr.bin"
 obj_chr_end:
+boss_chr:   .incbin "boss_chr.bin"
+boss_chr_end:
+boss_map:   .incbin "boss_map.bin"
+boss_pal:   .incbin "boss_pal.bin"
+dun_cave:   .incbin "dun_cave.bin"
+dun_forest: .incbin "dun_forest.bin"
 .segment "RODATA"
 tilemap:  .incbin "tilemap.bin"
 tilemap_end:
 room:     .incbin "room.bin"
+room_f:   .incbin "room_f.bin"
+room_fb:  .incbin "room_fb.bin"
+pal_forest: .incbin "pal_bg_forest.bin"
 meta_tab: .incbin "meta_tab.bin"
 pal_bg:   .incbin "pal_bg.bin"
 pal_obj:  .incbin "pal_obj.bin"
@@ -466,7 +508,7 @@ LoadScr:
   stx $4305
   lda #$01
   sta $420B
-  lda #$18
+  lda #$60
   sta $2108
   lda #$20
   sta $210B
@@ -529,7 +571,7 @@ LoadMapOnlyBody:
   A8
   lda #$80
   sta $2115
-  ldx #$1800
+  ldx #$6000
   stx $2116
   lda #$01
   sta $4300
@@ -1241,11 +1283,14 @@ Reset:
   ldx #$4000
   stx $2116
   DMA_CH0 $01, $18, obj_chr, (obj_chr_end - obj_chr)
+  ldx #$1400
+  stx $2116
+  DMA_CH0 $01, $18, boss_chr, (boss_chr_end - boss_chr)
   stz $2121
   DMA_CH0 $00, $22, pal_bg, 32
   lda #$80
   sta $2121
-  DMA_CH0 $00, $22, pal_obj, 192
+  DMA_CH0 $00, $22, pal_obj, 256
   A16
   ldx #0
   lda #$E000
@@ -1337,7 +1382,7 @@ ClearOam:
   inx
   inx
   inx
-  cpx #136
+  cpx #256
   bcc :-
   rts
 
@@ -1907,6 +1952,67 @@ Nmi:
   lda #$01
   sta $420B
   stz bigdma
+  lda thmdma
+  beq @nothm
+  stz thmdma
+  lda #$80
+  sta $2115
+  ldx #$0000
+  stx $2116
+  lda #$01
+  sta $4300
+  lda #$18
+  sta $4301
+  lda theme
+  bne @thf
+  ldx #.loword(dun_cave)
+  bra @thg
+@thf:
+  ldx #.loword(dun_forest)
+@thg:
+  stx $4302
+  lda #^dun_cave
+  sta $4304
+  ldx #1312
+  stx $4305
+  lda #$01
+  sta $420B
+  stz $2121
+  stz $4300
+  lda #$22
+  sta $4301
+  lda theme
+  bne @tpf
+  ldx #.loword(pal_bg)
+  bra @tpg
+@tpf:
+  ldx #.loword(pal_forest)
+@tpg:
+  stx $4302
+  lda #^pal_forest
+  sta $4304
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+@nothm:
+  lda qpalon
+  beq @noq
+  stz qpalon
+  lda #$40
+  sta $2121
+  stz $4300
+  lda #$22
+  sta $4301
+  ldx qpsrc
+  stx $4302
+  lda #^boss_pal
+  sta $4304
+  ldx #32
+  stx $4305
+  lda #$01
+  sta $420B
+@noq:
   lda #1
   sta nmiflag
   rep #$30
@@ -2031,7 +2137,11 @@ InitGame:
   jsr InitPlayerStats
   ldx #2
   jsr InitPlayerStats
+.ifdef START_FLOOR
+  lda #START_FLOOR
+.else
   lda #1
+.endif
   sta floor
   stz msgt
   jsr NewFloor
@@ -2043,6 +2153,15 @@ InitGame:
 NewFloor:
   .a16
   .i16
+  stz theme
+  lda floor
+  cmp #2
+  bcc :+
+  lda #1
+  sta theme
+: sta thmdma
+  lda #1
+  sta thmdma
   jsr GenDungeon
   lda #12
   sta ridx
@@ -2342,12 +2461,37 @@ BuildRmap:
   .a16
   .i16
   ldx #0
+  lda theme
+  bne @rf
 : lda room,x
   sta rmap,x
   inx
   inx
   cpx #256
   bcc :-
+  bra @rfd
+@rf:
+  lda ridx
+  asl
+  tay
+  lda rtype,y
+  cmp #4
+  beq @rfb
+: lda room_f,x
+  sta rmap,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+  bra @rfd
+@rfb:
+: lda room_fb,x
+  sta rmap,x
+  inx
+  inx
+  cpx #256
+  bcc :-
+@rfd:
   lda ridx
   asl
   tax
@@ -2410,13 +2554,30 @@ BuildRmap:
   cmp #4
   bne @r
   lda rclr,x
+  bne @stairs
+  lda theme
   beq @r
+  ldy #0
+@qs:
+  lda q_cells,y
+  tax
+  lda #7
+  A8
+  sta rmap,x
+  A16
+  iny
+  iny
+  cpy #20
+  bcc @qs
+  rts
+@stairs:
   A8
   lda #10
   sta rmap+119
   A16
 @r:
   rts
+q_cells: .word 54,55,56,57,58,70,71,72,73,74
 
 BuildTilemap:
   .a16
@@ -2491,6 +2652,18 @@ EnterRoom:
   stz bombt+2
   stz expt+0
   stz expt+2
+  ldx #0
+: stz ebl,x
+  inx
+  inx
+  cpx #16
+  bcc :-
+  ldx #0
+: stz rootl,x
+  inx
+  inx
+  cpx #8
+  bcc :-
   lda ridx
   asl
   tax
@@ -2583,6 +2756,8 @@ PlayFrame:
   cpx #12
   bcc @eloop
   jsr UpdateProj
+  jsr UpdateEBul
+  jsr UpdateRoots
   ; room cleared?
   lda cnt
   beq :+
@@ -3225,10 +3400,12 @@ UpdateProj:
   ldy #0
 @el:
   lda ealive,y
-  beq @en
-  lda eflash,y
-  bne @en
-  sty eidx
+  bne :+
+  jmp @en
+: lda eflash,y
+  beq :+
+  jmp @en
+: sty eidx
   lda ex,y
   xba
   and #$00FF
@@ -3245,8 +3422,23 @@ UpdateProj:
   sta nw
   sta nh
   lda etype,y
-  cmp #2
-  bcc @nb
+  cmp #5
+  bne :+
+  lda nx2
+  clc
+  adc #8
+  sta nx2
+  lda ny2
+  clc
+  adc #7
+  sta ny2
+  lda #46
+  sta nw
+  lda #42
+  sta nh
+  bra @nb
+: cmp #2
+  bne @nb
   lda nx2
   clc
   adc #8
@@ -3380,8 +3572,36 @@ DamageEnemy:
 @die:
   stz ealive,x
   lda etype,x
+  cmp #5
+  beq @qd
   cmp #2
   bne @one
+  lda #8
+  bra @give
+@qd:
+  ldy #0
+@qh:
+  lda mhp,y
+  cmp #14
+  bcs @qn
+  clc
+  adc #2
+  sta mhp,y
+  lda hp,y
+  clc
+  adc #2
+  sta hp,y
+@qn:
+  iny
+  iny
+  cpy #4
+  bcc @qh
+  ldx #0
+: stz ebl,x
+  inx
+  inx
+  cpx #16
+  bcc :-
   lda #8
   bra @give
 @one:
@@ -3627,6 +3847,16 @@ DrawPlayer:
 UpdateEnemy:
   .a16
   .i16
+  lda etype,x
+  cmp #5
+  bne @nq
+  lda eflash,x
+  beq :+
+  dec eflash,x
+: jsr QueenAI
+  ldx ecur
+  jmp @contact
+@nq:
   lda eflash,x
   beq @act
   dec
@@ -3644,6 +3874,12 @@ UpdateEnemy:
   lda etype,x
   cmp #2
   beq @kbd
+  cmp #3
+  beq @kbd
+  cmp #4
+  beq @kbd
+  cmp #5
+  beq @kbd
   jsr BoxFree
   bcs @kbd
   lda tmpx
@@ -3653,6 +3889,13 @@ UpdateEnemy:
 @kbd:
   jmp @contact
 @act:
+  lda etype,x
+  cmp #3
+  bcc @old
+  jsr FEnemy
+  ldx ecur
+  jmp @contact
+@old:
   lda etim,x
   beq @newdir
   dec
@@ -3833,8 +4076,23 @@ UpdateEnemy:
   sta nw
   sta nh
   lda etype,x
-  cmp #2
-  bcc @cn
+  cmp #5
+  bne :+
+  lda nx1
+  clc
+  adc #8
+  sta nx1
+  lda ny1
+  clc
+  adc #7
+  sta ny1
+  lda #40
+  sta nw
+  lda #34
+  sta nh
+  bra @cn
+: cmp #2
+  bne @cn
   lda nx1
   clc
   adc #8
@@ -3897,6 +4155,9 @@ UpdateEnemy:
   bcc @pl
   rts
 
+.include "forest.inc"
+.include "queen.inc"
+
 ; X = enemy index * 2 (alive)
 HitEnemy:
   .a16
@@ -3921,8 +4182,23 @@ HitEnemy:
   sta nw
   sta nh
   lda etype,x
-  cmp #2
-  bcc @sm
+  cmp #5
+  bne :+
+  lda nx2
+  clc
+  adc #8
+  sta nx2
+  lda ny2
+  clc
+  adc #7
+  sta ny2
+  lda #44
+  sta nw
+  lda #40
+  sta nh
+  bra @sm
+: cmp #2
+  bne @sm
   lda nx2
   clc
   adc #8
@@ -4014,6 +4290,11 @@ HitEnemy:
 DrawEnemy:
   .a16
   .i16
+  lda etype,x
+  cmp #5
+  bne :+
+  jmp DrawQueen
+:
   lda eflash,x
   beq @s
   and #$0002
@@ -4031,8 +4312,12 @@ DrawEnemy:
   sta by
   lda etype,x
   cmp #2
-  beq @boss
-  txa
+  bne :+
+  jmp @boss
+: cmp #3
+  bcc :+
+  jmp DrawForestEnemy
+: txa
   asl
   clc
   adc #16
@@ -4104,6 +4389,10 @@ DrawEnemy:
 SpawnBoss:
   .a16
   .i16
+  lda theme
+  beq :+
+  jmp SpawnQueen
+:
   ldx #0
   lda #(104 << 8)
   sta ex,x
@@ -4261,6 +4550,31 @@ SpawnNormal:
   stz eflash,x
   stz etim,x
   stz edir,x
+  lda theme
+  beq @cave
+  stz eaux,x
+  stz evx,x
+  jsr Rand
+  and #$0003
+.ifdef FORCEWASP
+  lda #3
+.endif
+  cmp #2
+  bcs @wasp
+  lda #3
+  sta etype,x
+  lda #5
+  sta ehp,x
+  bra @next
+@wasp:
+  lda #4
+  sta etype,x
+  lda #3
+  sta ehp,x
+  lda #20
+  sta etim,x
+  bra @next
+@cave:
   jsr Rand
   and #$0003
   bne @slime
@@ -4682,7 +4996,10 @@ DrawHud:
   beq @hint
   lda etype+0
   cmp #2
+  beq @bb
+  cmp #5
   bne @hint
+@bb:
   jmp BossBar
 @hint:
   lda blink
@@ -5053,4 +5370,60 @@ TransFrame:
   jsr PutDec2
   lda #1
   sta bigdma
+  rts
+
+; X = enemy*2, bx/by set: draw plant / wasp
+DrawForestEnemy:
+  .a16
+  .i16
+  txa
+  asl
+  clc
+  adc #16
+  tay
+  lda by
+  xba
+  ora bx
+  sta oam+0,y
+  lda etype,x
+  cmp #4
+  beq @wasp
+  lda #72
+  ldy evx,x
+  beq :+
+  lda #74
+: bra @set
+@wasp:
+  lda eaux,x
+  cmp #1
+  bne @wf
+  lda blink
+  and #$0002
+  beq @wf
+  txa
+  asl
+  clc
+  adc #16
+  tay
+  lda #$E000
+  sta oam+0,y
+  rts
+@wf:
+  lda blink
+  lsr
+  lsr
+  and #1
+  asl
+  clc
+  adc #76
+@set:
+  ora #$2C00
+  sta tmpn
+  txa
+  asl
+  clc
+  adc #16
+  tay
+  lda tmpn
+  sta oam+2,y
   rts
