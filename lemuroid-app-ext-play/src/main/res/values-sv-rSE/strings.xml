@@ -28,8 +28,8 @@
     <string name="game_loading_download_core">Hämtar kärna …</string>
     <string name="installing_core_notification_title">Uppdaterar kärnor från Play</string>
     <string name="installing_core_notification_message">Kontrollera Google Play Store-appen för att se aktuell status</string>
-    <string name="game_loader_error_load_core">Libretro-kärnan kunde inte läsas in. Prova följande:\n
-        \n\u2022 Aktivera internetanslutningen och sök igenom spelen igen
-        \n\u2022 Se till att Google Play Butik är installerad och körs
-        \n\u2022 Vänta tills pågående åtgärder i Google Play Butik är klara</string>
+    <string name="game_loader_error_load_core">Libretro-kärnan lästes inte in. Prova följande:\n
+        \n\u2022 Aktivera internetanslutningen och sök igenom dina spel på nytt
+        \n\u2022 Se till att Google Play Store är installerad och körs
+        \n\u2022 Vänta tills pågående åtgärder i Google Play Store är klara</string>
 </resources>
