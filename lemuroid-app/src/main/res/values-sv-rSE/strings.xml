@@ -54,7 +54,7 @@
     <string name="settings_gamepad_title_game_menu">Meny</string>
     <string name="settings_title_open_cores_selection">Ändra kärnor</string>
     <string name="settings_description_open_cores_selection">Välj vilken kärna som är kopplad till ett system</string>
-    <string name="settings_core_selection_ds_info">DeSmuME är föråldrat och kommer snart att tas bort. Spara i spelet och byt sedan till melonDS: sparade spel läses in automatiskt där, men sparningstillstånden förblir på den kärna som skapade dem.</string>
+    <string name="settings_core_selection_ds_info">DeSmuME är föråldrat och kommer att tas bort i någon av de kommande uppdateringarna. Spara dina framsteg i spelet och byt sedan till melonDS. Sparfiler från spelet läses in automatiskt i melonDS, men sparade tillstånd kan bara användas med den kärna som skapade dem.</string>
     <string name="settings_core_selection_3ds_info">Citra har fasats ut och tas bort i en kommande uppdatering. Sparfiler från Citra överförs inte till Azahar.</string>
     <string name="settings_core_selection_desmume_warning">Den här kärnan tas bort i en kommande uppdatering. Byt till melonDS. Sparfiler från spelen överförs automatiskt, men sparade tillstånd gör det inte.</string>
     <string name="settings_core_selection_citra_warning">Den här kärnan tas bort i en kommande uppdatering. Byt till Azahar. Dina sparfiler överförs inte.</string>
