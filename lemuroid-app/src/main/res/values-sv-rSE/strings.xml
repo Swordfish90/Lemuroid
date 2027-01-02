@@ -84,7 +84,7 @@
     <string name="settings_save_sync_include_saves">Synkronisera sparfiler från spelet</string>
     <string name="settings_save_sync_include_saves_description">%1$s på enheten</string>
     <string name="settings_save_sync_include_states">Synkronisera sparlägen</string>
-    <string name="settings_save_sync_include_states_description">Enklare men mer resurskrävande och mindre tillförlitligt. Välj vilka kärnor eller system du vill synkronisera.</string>
+    <string name="settings_save_sync_include_states_description">Bekvämare, men mer resurskrävande och mindre tillförlitligt. Välj vilka kärnor eller system du vill synkronisera.</string>
     <string name="game_context_menu_add_to_favorites">Lägg till i favoriter</string>
     <string name="game_context_menu_remove_from_favorites">Ta bort från favoriter</string>
     <string name="game_context_menu_resume">Återuppta</string>
